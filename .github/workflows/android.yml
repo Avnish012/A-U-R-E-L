@@ -36,10 +36,13 @@ jobs:
       - name: Generate Android platform project if missing
         run: flutter create --platforms=android .
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools, platforms;android-36'
+
       - name: Configure Android compile SDK 36
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-36"
           python3 - <<'PY'
           from pathlib import Path
           import re
