@@ -41,22 +41,56 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36'
 
-      - name: Configure Android compile SDK 36
+      - name: Configure Android compile SDK 36 for app and plugins
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
-          gradle_file = next((path for path in candidates if path.exists()), None)
-          if gradle_file is None:
+          app_candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in app_candidates if path.exists()), None)
+          if app_gradle is None:
               raise SystemExit("Could not find generated Android app Gradle file")
-          source = gradle_file.read_text()
-          updated, count = re.subn(r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)", r"\g<1>36", source, count=1)
+
+          source = app_gradle.read_text()
+          updated, count = re.subn(
+              r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)",
+              r"\g<1>36",
+              source,
+              count=1,
+          )
           if count != 1:
-              raise SystemExit(f"Could not update compileSdk in {gradle_file}")
-          gradle_file.write_text(updated)
-          print(f"Configured {gradle_file} to compile against Android API 36")
+              raise SystemExit(f"Could not update app compileSdk in {app_gradle}")
+          app_gradle.write_text(updated)
+          print(f"Configured {app_gradle} to compile against Android API 36")
+
+          root_candidates = [Path("android/build.gradle"), Path("android/build.gradle.kts")]
+          root_gradle = next((path for path in root_candidates if path.exists()), None)
+          if root_gradle is None:
+              raise SystemExit("Could not find generated Android root Gradle file")
+
+          marker = "// AUREL: enforce Android API 36 for every Android plugin module"
+          root_source = root_gradle.read_text()
+          if marker not in root_source:
+              block = """
+          // AUREL: enforce Android API 36 for every Android plugin module
+          subprojects {
+              val childProject = this
+              afterEvaluate {
+                  val androidExtension = childProject.extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val compileSdkSetter = androidExtension.javaClass.methods.firstOrNull {
+                          (it.name == "setCompileSdk" || it.name == "setCompileSdkVersion") &&
+                              it.parameterCount == 1
+                      } ?: error("No compileSdk setter found for ${childProject.path}")
+                      compileSdkSetter.invoke(androidExtension, 36)
+                      println("Configured ${childProject.path} compileSdk=36")
+                  }
+              }
+          }
+          """
+              root_gradle.write_text(root_source.rstrip() + "\n\n" + block.lstrip())
+          print(f"Configured Android plugin modules in {root_gradle} to compile against API 36")
           PY
 
       - name: Install Flutter dependencies
