@@ -49,7 +49,7 @@ For desktop development, enable the Windows desktop target in your Flutter insta
 
 A GitHub Actions workflow is configured at `.github/workflows/android.yml`.
 It generates the Android platform scaffolding when needed, configures the Android SDK
-with the official setup action, installs Android API 36, and sets `compileSdk` to 36
+with the official setup action (separate package entries), installs Android API 36, and sets `compileSdk` to 36
 to satisfy the current `file_picker` Android dependency,
 builds a release APK, and uploads it as the **AUREL-android-apk** workflow artifact.
 
