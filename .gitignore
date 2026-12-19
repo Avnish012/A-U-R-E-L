@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Android
+/android/local.properties
+/android/key.properties
+/android/.gradle/
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Windows
+/windows/flutter/ephemeral/
+
+# OS
+.DS_Store
+Thumbs.db
