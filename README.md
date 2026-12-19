@@ -42,6 +42,20 @@ flutter run
 
 For desktop development, enable the Windows desktop target in your Flutter installation. Android builds require the Android SDK.
 
+## Android APK build
+
+A GitHub Actions workflow is configured at `.github/workflows/android.yml`.
+It generates the Android platform scaffolding when needed, builds a release APK,
+and uploads it as the **AUREL-android-apk** workflow artifact.
+
+To create a build manually, open the repository's **Actions** tab, select
+**Android APK**, choose **Run workflow**, and download the artifact from the
+completed run. Workflow artifacts are temporary (14 days). This initial build
+is for testing and is not yet a production-signed distribution release.
+
+The APK build does not add music streaming rights or real audio playback;
+those remain separate development tasks.
+
 ## Repository workflow
 
 Before adding a feature, check this README and the existing implementation to avoid duplicates. Update this README when a feature is added, changed, or removed.
