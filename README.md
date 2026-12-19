@@ -13,13 +13,16 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 ### Current foundation
 - Premium dark graphite interface with champagne-gold accents.
 - Home, Search, Library, and Now Playing views.
-- Selectable demo tracks and working local UI playback state (play/pause and track selection).
+- Import audio files from the device with the system file picker.
+- Real local-file audio playback using just_audio, with play/pause and previous/next controls for imported tracks.
+- Demo tracks remain visual placeholders and do not contain audio.
 - Responsive navigation for compact and wide screens.
 - No external music provider or streaming catalogue is connected yet.
 
 ### Planned development
-1. Connect lawful music sources and user-owned audio files.
-2. Implement real playback, background audio, queue management, and media controls.
+1. Add persistent library storage, metadata/duration reading, and robust playlist/queue management.
+2. Add background playback, lock-screen/media controls, and audio focus handling.
+3. Connect lawful online music sources where licensing and provider terms permit.
 3. Add playlists, favourites, search, and listening history.
 4. Add synchronized lyrics where a permitted lyrics provider is available.
 5. Add equalizer and audio-quality controls where supported by the platform.
@@ -53,8 +56,7 @@ To create a build manually, open the repository's **Actions** tab, select
 completed run. Workflow artifacts are temporary (14 days). This initial build
 is for testing and is not yet a production-signed distribution release.
 
-The APK build does not add music streaming rights or real audio playback;
-those remain separate development tasks.
+The app now supports playback of audio files selected from the device. Background playback, persistent library storage, online catalogues, and music streaming rights remain separate development tasks.
 
 ## Repository workflow
 
