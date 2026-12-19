@@ -36,6 +36,26 @@ jobs:
       - name: Generate Android platform project if missing
         run: flutter create --platforms=android .
 
+      - name: Configure Android compile SDK 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-36"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          gradle_file = next((path for path in candidates if path.exists()), None)
+          if gradle_file is None:
+              raise SystemExit("Could not find generated Android app Gradle file")
+          source = gradle_file.read_text()
+          updated, count = re.subn(r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)", r"\\g<1>36", source, count=1)
+          if count != 1:
+              raise SystemExit(f"Could not update compileSdk in {gradle_file}")
+          gradle_file.write_text(updated)
+          print(f"Configured {gradle_file} to compile against Android API 36")
+          PY
+
       - name: Install Flutter dependencies
         run: flutter pub get
 
