@@ -61,3 +61,8 @@ The app now supports playback of audio files selected from the device. Backgroun
 ## Repository workflow
 
 Before adding a feature, check this README and the existing implementation to avoid duplicates. Update this README when a feature is added, changed, or removed.
+
+
+## Interface refresh
+
+The mobile experience has been redesigned with an original AUREL visual identity: editorial hero panel, colorful mood mixes, clean track rows, a compact now-playing bar, and bottom navigation inspired by modern music apps. This is a design direction inspired by familiar music-player usability, not a copy of Spotify or another product.
