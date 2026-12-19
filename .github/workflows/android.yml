@@ -49,7 +49,7 @@ jobs:
           if gradle_file is None:
               raise SystemExit("Could not find generated Android app Gradle file")
           source = gradle_file.read_text()
-          updated, count = re.subn(r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)", r"\\g<1>36", source, count=1)
+          updated, count = re.subn(r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)", r"\g<1>36", source, count=1)
           if count != 1:
               raise SystemExit(f"Could not update compileSdk in {gradle_file}")
           gradle_file.write_text(updated)
