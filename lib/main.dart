@@ -141,10 +141,46 @@ class _AurelShellState extends State<AurelShell> {
         allowMultiple: true,
       );
       if (result == null) return;
-      final imported = result.files.where((file) => file.path != null).map((file) {
+
+      final imported = result.files
+          .where((file) => file.path != null)
+          .map((file) {
         final name = file.name.contains('.')
             ? file.name.substring(0, file.name.lastIndexOf('.'))
             : file.name;
+        return Track(
+          title: name,
+          artist: 'Local audio',
+          album: 'On this device',
+          duration: '--:--',
+          path: file.path,
+          colors: const [Color(0xFF80684F), Color(0xFF292A38)],
+        );
+      }).toList();
+
+      if (!mounted) return;
+      setState(() => _tracks.insertAll(0, imported));
+      if (imported.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${imported.length} audio file(s) added to your library.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not import audio: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _playTrack(Track track) async {
+    if (track.path == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This is a demo track. Import an audio file to play real music.'),
+        ),
+      );
       return;
     }
     try {
