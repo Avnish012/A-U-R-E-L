@@ -23,12 +23,12 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 1. Add persistent library storage, metadata/duration reading, and robust playlist/queue management.
 2. Add background playback, lock-screen/media controls, and audio focus handling.
 3. Connect lawful online music sources where licensing and provider terms permit.
-3. Add playlists, favourites, search, and listening history.
-4. Add synchronized lyrics where a permitted lyrics provider is available.
-5. Add equalizer and audio-quality controls where supported by the platform.
-6. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
-7. Add offline downloads only for audio that the selected source explicitly permits downloading.
-8. Complete Android, Android TV, and Windows packaging and testing.
+4. Add playlists, favourites, search, and listening history.
+5. Add synchronized lyrics where a permitted lyrics provider is available.
+6. Add equalizer and audio-quality controls where supported by the platform.
+7. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
+8. Add offline downloads only for audio that the selected source explicitly permits downloading.
+9. Complete Android, Android TV, and Windows packaging and testing.
 
 ## Music rights and sources
 
