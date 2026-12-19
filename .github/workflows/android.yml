@@ -73,20 +73,21 @@ jobs:
           root_source = root_gradle.read_text()
           if marker not in root_source:
               block = """
-          // AUREL: enforce Android API 36 for every Android plugin module
+          // AUREL: enforce Android API 36 for every Android plugin module.
+          // Configure immediately when each Android plugin is applied; do not use afterEvaluate.
           subprojects {
               val childProject = this
-              afterEvaluate {
-                  val androidExtension = childProject.extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val compileSdkSetter = androidExtension.javaClass.methods.firstOrNull {
-                          (it.name == "setCompileSdk" || it.name == "setCompileSdkVersion") &&
-                              it.parameterCount == 1
-                      } ?: error("No compileSdk setter found for ${childProject.path}")
-                      compileSdkSetter.invoke(androidExtension, 36)
-                      println("Configured ${childProject.path} compileSdk=36")
-                  }
+              fun applyApi36() {
+                  val androidExtension = childProject.extensions.findByName("android") ?: return
+                  val compileSdkSetter = androidExtension.javaClass.methods.firstOrNull {
+                      (it.name == "setCompileSdk" || it.name == "setCompileSdkVersion") &&
+                          it.parameterCount == 1
+                  } ?: error("No compileSdk setter found for ${childProject.path}")
+                  compileSdkSetter.invoke(androidExtension, 36)
+                  println("Configured ${childProject.path} compileSdk=36")
               }
+              childProject.plugins.withId("com.android.library") { applyApi36() }
+              childProject.plugins.withId("com.android.application") { applyApi36() }
           }
           """
               root_gradle.write_text(root_source.rstrip() + "\n\n" + block.lstrip())
