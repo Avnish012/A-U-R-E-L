@@ -142,13 +142,9 @@ class _AurelShellState extends State<AurelShell> {
       );
       if (result == null) return;
       final imported = result.files.where((file) => file.path != null).map((file) {
-        final name = file.name.replaceAll(RegExp(r'\\.[^.]+
-
-  Future<void> _playTrack(Track track) async {
-    if (track.path == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This is a demo track. Import an audio file to play real music.')),
-      );
+        final name = file.name.contains('.')
+            ? file.name.substring(0, file.name.lastIndexOf('.'))
+            : file.name;
       return;
     }
     try {
