@@ -30,7 +30,7 @@ Write-Host ''
 Write-Host 'Dossier multimédia :' $env:MEDIA_LIBRARY_PATH -ForegroundColor Cyan
 Write-Host 'Clé privée à saisir dans AUREL :' $token -ForegroundColor Yellow
 Write-Host 'Ne partage pas cette clé. Le serveur démarre maintenant.' -ForegroundColor Yellow
-Write-Host 'Ouvre ensuite http://localhost:8096 dans ton navigateur.' -ForegroundColor Green
+Write-Host 'Ouvre AUREL sur ton telephone et connecte-le a ce serveur.' -ForegroundColor Green
 Write-Host ''
 & $node (Join-Path $PSScriptRoot 'server.mjs')
 if ($LASTEXITCODE -ne 0) {
