@@ -272,7 +272,7 @@ class _AurelHomeState extends State<AurelHome> {
           builder: (context, snapshot) {
             final total = player.duration ?? Duration.zero;
             final position = snapshot.data ?? Duration.zero;
-            final value = total.inMilliseconds <= 0 ? 0.0 : (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+            final value = total.inMilliseconds <= 0 ? 0.0 : (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0).toDouble();
             return LinearProgressIndicator(value: value, minHeight: 2, color: gold, backgroundColor: Colors.white12);
           },
         ),
@@ -354,9 +354,9 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
       StreamBuilder<Duration>(stream: widget.player.positionStream, builder: (context, snapshot) {
         final duration = widget.player.duration ?? Duration.zero;
         final position = snapshot.data ?? Duration.zero;
-        final max = duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
+        final max = duration.inMilliseconds.toDouble().clamp(1.0, double.infinity).toDouble();
         return Column(children: [
-          Slider(value: position.inMilliseconds.toDouble().clamp(0.0, max), max: max, onChanged: duration == Duration.zero ? null : (v) => widget.player.seek(Duration(milliseconds: v.round())), activeColor: gold, inactiveColor: panel),
+          Slider(value: position.inMilliseconds.toDouble().clamp(0.0, max).toDouble(), max: max, onChanged: duration == Duration.zero ? null : (v) => widget.player.seek(Duration(milliseconds: v.round())), activeColor: gold, inactiveColor: panel),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(time(position), style: const TextStyle(color: muted, fontSize: 11)), Text(time(duration), style: const TextStyle(color: muted, fontSize: 11))]),
         ]);
       }),
