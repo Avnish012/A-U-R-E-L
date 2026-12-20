@@ -1,152 +1,18 @@
-import http from "node:http";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import crypto from "node:crypto";
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const WEB_ROOT = path.join(ROOT, "web");
-const DATA_ROOT = path.join(ROOT, "data");
-const LIBRARIES_FILE = path.join(DATA_ROOT, "libraries.json");
-const HOST = process.env.AUREL_HOST || "0.0.0.0";
-const PORT = Number(process.env.PORT || process.env.AUREL_PORT || 8096);
-
-const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml"
-};
-
-async function ensureData() {
-  await fs.mkdir(DATA_ROOT, { recursive: true });
-  try { await fs.access(LIBRARIES_FILE); }
-  catch { await fs.writeFile(LIBRARIES_FILE, "[]\n", "utf8"); }
-}
-
-async function readLibraries() {
-  await ensureData();
-  return JSON.parse(await fs.readFile(LIBRARIES_FILE, "utf8"));
-}
-
-async function writeLibraries(items) {
-  await fs.writeFile(LIBRARIES_FILE, JSON.stringify(items, null, 2) + "\n", "utf8");
-}
-
-function send(res, status, data) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff"
-  });
-  res.end(JSON.stringify(data));
-}
-
-async function readBody(req) {
-  let raw = "";
-  for await (const chunk of req) {
-    raw += chunk;
-    if (raw.length > 32_000) throw new Error("Requête trop volumineuse.");
-  }
-  return raw ? JSON.parse(raw) : {};
-}
-
-async function handleApi(req, res, url) {
-  if (req.method === "GET" && url.pathname === "/api/health") {
-    return send(res, 200, { ok: true, name: "AUREL Media", version: "0.1.0" });
-  }
-
-  if (req.method === "GET" && url.pathname === "/api/libraries") {
-    return send(res, 200, { libraries: await readLibraries() });
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/libraries") {
-    const body = await readBody(req);
-    const name = String(body.name || "").trim();
-    const type = String(body.type || "").trim().toLowerCase();
-    const folderPath = String(body.path || "").trim();
-
-    if (!name || name.length > 60) return send(res, 400, { error: "Le nom est obligatoire (60 caractères maximum)." });
-    if (!["movies", "shows", "music", "photos", "other"].includes(type)) return send(res, 400, { error: "Type de bibliothèque invalide." });
-    if (!folderPath) return send(res, 400, { error: "Indique le chemin du dossier sur cet ordinateur." });
-
-    let resolved;
-    try {
-      resolved = path.resolve(folderPath);
-      const stat = await fs.stat(resolved);
-      if (!stat.isDirectory()) return send(res, 400, { error: "Le chemin indiqué n'est pas un dossier." });
-    } catch {
-      return send(res, 400, { error: "Dossier introuvable. Vérifie le chemin sur le PC qui héberge AUREL." });
-    }
-
-    const libraries = await readLibraries();
-    if (libraries.some(item => item.path.toLowerCase() === resolved.toLowerCase())) {
-      return send(res, 409, { error: "Ce dossier est déjà associé à une bibliothèque." });
-    }
-
-    const library = {
-      id: crypto.randomUUID(),
-      name,
-      type,
-      path: resolved,
-      createdAt: new Date().toISOString()
-    };
-    libraries.push(library);
-    await writeLibraries(libraries);
-    return send(res, 201, { library });
-  }
-
-  if (req.method === "DELETE" && url.pathname.startsWith("/api/libraries/")) {
-    const id = decodeURIComponent(url.pathname.slice("/api/libraries/".length));
-    const libraries = await readLibraries();
-    const next = libraries.filter(item => item.id !== id);
-    if (next.length === libraries.length) return send(res, 404, { error: "Bibliothèque introuvable." });
-    await writeLibraries(next);
-    return send(res, 200, { ok: true, message: "Bibliothèque retirée. Les fichiers du dossier n'ont pas été supprimés." });
-  }
-
-  return send(res, 404, { error: "Route API introuvable." });
-}
-
-async function serveStatic(req, res, url) {
-  let pathname = decodeURIComponent(url.pathname);
-  if (pathname === "/") pathname = "/index.html";
-  const filePath = path.resolve(WEB_ROOT, "." + pathname);
-  if (!filePath.startsWith(WEB_ROOT + path.sep) && filePath !== path.join(WEB_ROOT, "index.html")) {
-    res.writeHead(403); return res.end("Forbidden");
-  }
-  try {
-    const content = await fs.readFile(filePath);
-    res.writeHead(200, {
-      "Content-Type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream",
-      "X-Content-Type-Options": "nosniff"
-    });
-    res.end(content);
-  } catch {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Page introuvable");
-  }
-}
-
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    if (url.pathname.startsWith("/api/")) await handleApi(req, res, url);
-    else await serveStatic(req, res, url);
-  } catch (error) {
-    console.error(error);
-    if (!res.headersSent) send(res, 500, { error: "Erreur interne du serveur." });
-    else res.end();
-  }
-});
-
-await ensureData();
-server.listen(PORT, HOST, () => {
-  console.log("");
-  console.log("  AUREL Media est démarré.");
-  console.log(`  Sur ce PC : http://localhost:${PORT}`);
-  console.log(`  Réseau local : http://ADRESSE-IP-DU-PC:${PORT}`);
-  console.log("  Arrêt : Ctrl + C");
-  console.log("");
-});
+import http from "node:http";import fs from "node:fs/promises";import path from "node:path";import {createReadStream} from "node:fs";import {fileURLToPath} from "node:url";import crypto from "node:crypto";
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."),WEB=path.join(ROOT,"web"),DATA=path.join(ROOT,"data"),DB=path.join(DATA,"libraries.json"),HOST=process.env.AUREL_HOST||"0.0.0.0",PORT=Number(process.env.PORT||process.env.AUREL_PORT||8096);
+const TYPES={movies:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mpg",".mpeg"],shows:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mpg",".mpeg"],music:[".mp3",".m4a",".aac",".flac",".ogg",".opus",".wav"],photos:[".jpg",".jpeg",".png",".webp",".gif",".avif",".bmp"],other:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mp3",".m4a",".flac",".ogg",".jpg",".jpeg",".png",".webp"]};
+const MIME={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".mp4":"video/mp4",".m4v":"video/mp4",".mkv":"video/x-matroska",".avi":"video/x-msvideo",".mov":"video/quicktime",".webm":"video/webm",".mp3":"audio/mpeg",".m4a":"audio/mp4",".aac":"audio/aac",".flac":"audio/flac",".ogg":"audio/ogg",".opus":"audio/ogg",".wav":"audio/wav",".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp",".gif":"image/gif",".avif":"image/avif",".bmp":"image/bmp"};
+async function ensure(){await fs.mkdir(DATA,{recursive:true});try{await fs.access(DB)}catch{await fs.writeFile(DB,"[]\n")}}
+async function libs(){await ensure();return JSON.parse(await fs.readFile(DB,"utf8"))}
+async function save(x){await fs.writeFile(DB,JSON.stringify(x,null,2)+"\n")}
+function json(res,s,obj){res.writeHead(s,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(JSON.stringify(obj))}
+async function body(req){let s="";for await(const c of req){s+=c;if(s.length>32000)throw Error("Requête trop volumineuse.")}return s?JSON.parse(s):{}}
+async function scan(root,type){const ok=new Set(TYPES[type]||TYPES.other),q=[root],out=[];while(q.length&&out.length<3000){const dir=q.shift();let es=[];try{es=await fs.readdir(dir,{withFileTypes:true})}catch{}for(const e of es){if(e.name.startsWith(".")||["$RECYCLE.BIN","System Volume Information"].includes(e.name)||e.isSymbolicLink())continue;const f=path.join(dir,e.name);if(e.isDirectory()){q.push(f);continue}if(!e.isFile()||!ok.has(path.extname(e.name).toLowerCase()))continue;try{const st=await fs.stat(f),rel=path.relative(root,f).split(path.sep).join("/");out.push({id:rel,name:path.basename(e.name,path.extname(e.name)),fileName:e.name,relativePath:rel,extension:path.extname(e.name).toLowerCase(),size:st.size,modifiedAt:st.mtime.toISOString()})}catch{}if(out.length>=3000)break}}return out.sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}))}
+async function stream(req,res,lib,relative){const root=path.resolve(lib.path),file=path.resolve(root,relative);if(file!==root&&!file.startsWith(root+path.sep))return json(res,403,{error:"Chemin interdit."});let st;try{st=await fs.stat(file)}catch{return json(res,404,{error:"Fichier introuvable."})}if(!st.isFile())return json(res,404,{error:"Fichier introuvable."});const h={"Content-Type":MIME[path.extname(file).toLowerCase()]||"application/octet-stream","Accept-Ranges":"bytes","Cache-Control":"no-store"};if(req.headers.range){const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);if(!m)return res.writeHead(416).end();let a=m[1]?+m[1]:0,b=m[2]?+m[2]:st.size-1;if(!m[1]&&m[2])a=Math.max(0,st.size-(+m[2]));b=Math.min(b,st.size-1);if(a>b||a>=st.size){res.writeHead(416,{"Content-Range":`bytes */${st.size}`});return res.end()}res.writeHead(206,{...h,"Content-Length":b-a+1,"Content-Range":`bytes ${a}-${b}/${st.size}`});return createReadStream(file,{start:a,end:b}).pipe(res)}res.writeHead(200,{...h,"Content-Length":st.size});createReadStream(file).pipe(res)}
+async function api(req,res,u){if(req.method==="GET"&&u.pathname==="/api/health")return json(res,200,{ok:true,name:"AUREL Media",version:"0.2.0"});if(req.method==="GET"&&u.pathname==="/api/libraries")return json(res,200,{libraries:await libs()});
+if(req.method==="GET"&&u.pathname==="/api/items"){const l=(await libs()).find(x=>x.id===u.searchParams.get("library"));if(!l)return json(res,404,{error:"Bibliothèque introuvable."});const items=await scan(l.path,l.type);return json(res,200,{library:{id:l.id,name:l.name,type:l.type},items,total:items.length,limit:3000})}
+if(req.method==="GET"&&u.pathname==="/api/stream"){const l=(await libs()).find(x=>x.id===u.searchParams.get("library"));if(!l)return json(res,404,{error:"Bibliothèque introuvable."});const f=u.searchParams.get("file")||"";if(!f||f.includes("\0"))return json(res,400,{error:"Fichier invalide."});return stream(req,res,l,f)}
+if(req.method==="POST"&&u.pathname==="/api/libraries"){const b=await body(req),name=String(b.name||"").trim(),type=String(b.type||"").trim().toLowerCase(),p=String(b.path||"").trim();if(!name||name.length>60)return json(res,400,{error:"Le nom est obligatoire (60 caractères maximum)."});if(!TYPES[type])return json(res,400,{error:"Type de bibliothèque invalide."});let real;try{real=await fs.realpath(path.resolve(p));if(!(await fs.stat(real)).isDirectory())return json(res,400,{error:"Le chemin n'est pas un dossier."})}catch{return json(res,400,{error:"Dossier introuvable sur le PC serveur."})}const all=await libs();if(all.some(x=>x.path.toLowerCase()===real.toLowerCase()))return json(res,409,{error:"Ce dossier est déjà associé."});const item={id:crypto.randomUUID(),name,type,path:real,createdAt:new Date().toISOString()};all.push(item);await save(all);return json(res,201,{library:item})}
+if(req.method==="DELETE"&&u.pathname.startsWith("/api/libraries/")){const id=decodeURIComponent(u.pathname.slice(15)),all=await libs(),next=all.filter(x=>x.id!==id);if(next.length===all.length)return json(res,404,{error:"Bibliothèque introuvable."});await save(next);return json(res,200,{ok:true})}return json(res,404,{error:"Route API introuvable."})}
+async function staticFile(req,res,u){let p;try{p=decodeURIComponent(u.pathname)}catch{return res.writeHead(400).end()}if(p==="/")p="/index.html";const f=path.resolve(WEB,"."+p);if(!f.startsWith(WEB+path.sep))return res.writeHead(403).end();try{const d=await fs.readFile(f);res.writeHead(200,{"Content-Type":MIME[path.extname(f).toLowerCase()]||"application/octet-stream"});res.end(d)}catch{res.writeHead(404).end("Page introuvable")}}
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,`http://${req.headers.host||"localhost"}`);if(u.pathname.startsWith("/api/"))await api(req,res,u);else await staticFile(req,res,u)}catch(e){console.error(e);if(!res.headersSent)json(res,500,{error:"Erreur interne du serveur."});else res.end()}});await ensure();server.listen(PORT,HOST,()=>console.log(`AUREL Media 0.2.0 prêt : http://localhost:${PORT}\nArrêt : Ctrl+C`));
