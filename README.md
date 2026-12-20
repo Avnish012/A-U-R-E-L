@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.1.0 — Bibliothèques intelligentes
+- Les dossiers déjà enregistrés sont rescannés automatiquement toutes les 30 secondes lorsque les pages Accueil, Films ou Séries sont ouvertes : les nouveaux fichiers vidéo sont ajoutés sans recréer ni reconfigurer les bibliothèques.
+- Les pages évitent de reconstruire inutilement le catalogue lorsqu'aucun fichier n'a changé.
+- La page Séries regroupe les épisodes par série et détecte les saisons/numéros d'épisodes à partir des formats S01E02, Season 1 et Saison 1 ; les épisodes sont triés naturellement.
+- Le scan du serveur reste à la demande de l'interface et parcourt jusqu'à 3 000 fichiers vidéo par bibliothèque.
+
 ## Version 1.0.1 — Titres TMDB sur l'accueil
 - Correction de la récupération des métadonnées de l'accueil : les noms de fichiers/dossiers sont nettoyés avant la recherche TMDB, et l'année détectée est transmise pour améliorer l'identification.
 - Les cartes « Ajouts récents » et le grand bandeau affichent en priorité le titre officiel TMDB ; le nom local nettoyé sert uniquement de solution de secours si TMDB ne trouve aucune correspondance.
@@ -54,12 +60,15 @@ Dans l'administration, ajoutez une bibliothèque avec un nom, un type et le chem
 Formats vidéo reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MPG et MPEG. La lecture dépend des codecs pris en charge par le navigateur.
 
 ## Limites actuelles
-La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et peut nécessiter une correction manuelle pour les titres ambigus. La détection avancée des saisons/épisodes, progression de lecture, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
+La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et peut nécessiter une correction manuelle pour les titres ambigus. La surveillance automatique fonctionne lorsque les pages du catalogue sont ouvertes (vérification toutes les 30 secondes) ; un service de surveillance en arrière-plan même lorsque le navigateur est fermé reste à développer. Les conventions de saison/épisode non standard peuvent nécessiter un ajustement. Progression de lecture, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
 
 ## Sécurité
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.1.0 — Bibliothèques intelligentes
+- Ajout du rafraîchissement automatique des catalogues toutes les 30 secondes sans nouvelle configuration des dossiers.
+- Classement des épisodes par saison et détection des numéros depuis les noms de fichiers et dossiers.
 ### 1.0.1 — Titres TMDB sur l'accueil
 - Correction du nettoyage des noms de fichiers/dossiers et ajout de l'année à la recherche TMDB sur l'accueil.
 - Les titres des cartes et du bandeau privilégient désormais les titres TMDB.
