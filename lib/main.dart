@@ -73,6 +73,8 @@ class _AurelHomeState extends State<AurelHome> {
   late final AudioPlayer player = AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [equalizer]));
   final List<Song> songs = [];
   final Set<String> liked = {};
+  final List<Song> listeningHistory = [];
+  List<Song> activeQueue = [];
   AppTab tab = AppTab.home;
   Song current = Song('', '', const [Color(0xFF343746), Color(0xFF171923)]);
   int _importTotal = 0;
@@ -149,12 +151,54 @@ class _AurelHomeState extends State<AurelHome> {
     }
   }
 
-  Future<void> playSong(Song song) async {
+  void _recordListen(Song song) {
+    listeningHistory.removeWhere((item) => item.path == song.path);
+    listeningHistory.insert(0, song);
+    if (listeningHistory.length > 30) listeningHistory.removeRange(30, listeningHistory.length);
+  }
+
+  List<Song> get recommendations {
+    if (songs.isEmpty) return [];
+    final preferredArtists = <String, int>{};
+    for (final song in songs.where((item) => liked.contains(item.title))) {
+      final key = song.artist.toLowerCase();
+      preferredArtists[key] = (preferredArtists[key] ?? 0) + 4;
+    }
+    for (final song in listeningHistory.take(8)) {
+      final key = song.artist.toLowerCase();
+      preferredArtists[key] = (preferredArtists[key] ?? 0) + 2;
+    }
+    final recentPaths = listeningHistory.take(4).map((song) => song.path).toSet();
+    final ranked = songs.where((song) => song.path != null && !recentPaths.contains(song.path)).toList();
+    ranked.sort((a, b) {
+      final scoreA = preferredArtists[a.artist.toLowerCase()] ?? 0;
+      final scoreB = preferredArtists[b.artist.toLowerCase()] ?? 0;
+      return scoreB.compareTo(scoreA);
+    });
+    return ranked.take(12).toList();
+  }
+
+  Future<void> playRecommendationMix() async {
+    final picks = recommendations;
+    if (picks.isEmpty) {
+      if (songs.isNotEmpty) {
+        activeQueue = List<Song>.from(songs)..shuffle();
+        await playSong(activeQueue.first, keepQueue: true);
+      } else {
+        await importSongs();
+      }
+      return;
+    }
+    activeQueue = List<Song>.from(picks)..shuffle();
+    await playSong(activeQueue.first, keepQueue: true);
+  }
+
+  Future<void> playSong(Song song, {bool keepQueue = false}) async {
     if (song.path == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Importez un fichier audio pour commencer la lecture.')));
       return;
     }
-    try { setState(() => current = song); await player.setFilePath(song.path!); await player.play(); }
+    try { setState(() { current = song; _recordListen(song); if (!keepQueue) activeQueue = List<Song>.from(songs); }); await player.setFilePath(song.path!); await player.play(); }
     catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur de lecture : $e'))); }
   }
 
@@ -200,6 +244,34 @@ class _AurelHomeState extends State<AurelHome> {
         MoodCard('Jours dorés', 'Une humeur lumineuse', [Color(0xFFB27A42), Color(0xFF573B32)], Icons.wb_sunny_outlined),
       ])),
       const SizedBox(height: 27),
+      Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          sectionTitle('Recommandé pour vous'),
+          const SizedBox(height: 3),
+          const Text('Un mix basé sur vos favoris et vos écoutes', style: TextStyle(color: muted, fontSize: 11)),
+        ])),
+        IconButton(onPressed: songs.isEmpty ? null : playRecommendationMix, tooltip: 'Lancer votre mix', icon: const Icon(Icons.shuffle_rounded, color: gold)),
+      ]),
+      const SizedBox(height: 8),
+      if (recommendations.isNotEmpty)
+        SizedBox(height: 160, child: ListView(scrollDirection: Axis.horizontal, children: recommendations.take(8).map((song) => GestureDetector(
+          onTap: () { activeQueue = recommendations; playSong(song, keepQueue: true); },
+          child: Container(width: 116, margin: const EdgeInsets.only(right: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            artwork(song, 112),
+            const SizedBox(height: 7),
+            Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: white, fontWeight: FontWeight.w700, fontSize: 12)),
+            Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+          ])),
+        )).toList())),
+      if (recommendations.isEmpty && songs.isNotEmpty)
+        const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Écoutez quelques titres et ajoutez vos favoris pour personnaliser ce mix.', style: TextStyle(color: muted, fontSize: 12))),
+      const SizedBox(height: 20),
+      if (listeningHistory.isNotEmpty) ...[
+        sectionTitle('Écoutés récemment'),
+        const SizedBox(height: 8),
+        ...listeningHistory.take(4).map(songRow),
+        const SizedBox(height: 18),
+      ],
       sectionTitle('Votre musique'),
       const SizedBox(height: 8),
       if (songs.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 18), child: Text('Votre bibliothèque est vide. Importez vos morceaux pour commencer.', style: TextStyle(color: muted))),
@@ -287,7 +359,7 @@ class _AurelHomeState extends State<AurelHome> {
 
   Widget miniPlayer() => GestureDetector(
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AurelFullPlayer(
-      song: current, player: player, queue: songs, onSongChanged: (song) => setState(() => current = song),
+      song: current, player: player, queue: activeQueue.isEmpty ? songs : activeQueue, onSongChanged: (song) => setState(() { current = song; _recordListen(song); }),
       isLiked: liked.contains(current.title), onLike: () => toggleLike(current), equalizer: equalizer,
     ))),
     child: Container(
