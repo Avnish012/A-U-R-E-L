@@ -12,11 +12,14 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 
 ### Current foundation
 - Premium dark graphite interface with champagne-gold accents.
-- Home, Search, Library, and Now Playing views.
+- Home, Search, Library, a compact now-playing bar, and a full-screen player opened from the mini-player.
 - Import audio files from the device with the system file picker.
 - File import prevents duplicate picker launches, disables import controls while the native picker is active, and reports an already-open picker without crashing.
-- Real local-file audio playback using just_audio, with play/pause and previous/next controls for imported tracks.
-- Demo tracks remain visual placeholders and do not contain audio.
+- Real local-file audio playback using just_audio, with play/pause, previous/next, seeking, and a queue in the full-screen player.
+- No demo tracks are shown: the library starts empty and lists only music imported by the user.
+- Embedded cover art and common title/artist tags are read from supported local audio formats using the cross-platform `audio_metadata_reader` package. A gradient artwork fallback is used when a file has no embedded cover.
+- The mini-player shows the track artwork and a live playback progress bar; tapping it opens the full-screen player.
+- Library import displays the number of tracks processed out of the selected total.
 - Responsive navigation for compact and wide screens.
 - No external music provider or streaming catalogue is connected yet.
 
@@ -60,7 +63,7 @@ To create a build manually, open the repository's **Actions** tab, select
 completed run. Workflow artifacts are temporary (14 days). This initial build
 is for testing and is not yet a production-signed distribution release.
 
-The app now supports playback of audio files selected from the device. Background playback, persistent library storage, online catalogues, and music streaming rights remain separate development tasks.
+The app supports playback of audio files selected from the device, embedded artwork and basic tags for supported formats, and a full-screen player. Background playback, persistent library storage, online catalogues, and music streaming rights remain separate development tasks.
 
 ## Repository workflow
 
