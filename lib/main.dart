@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,7 +104,7 @@ class _LibraryPageState extends State<LibraryPage> {
         const SizedBox(height: 14),
         if (loading) const Padding(padding: EdgeInsets.all(35), child: Center(child: CircularProgressIndicator())),
         if (error != null) Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(14)), child: Column(children: [const Icon(Icons.cloud_off, size: 35, color: accent), const SizedBox(height: 10), Text(error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton(onPressed: _settings, child: const Text('Configurer le serveur'))])),
-        if (!loading && error == null && visibleItems.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Column(children: [const Icon(Icons.movie_filter_outlined, size: 48, color: accent), const SizedBox(height: 12), const Text('Aucune vidéo trouvée', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)), const SizedBox(height: 5), const Text('Ajoute des films dans le dossier surveillé par ton serveur, puis actualise.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60))])),
+        if (!loading && error == null && visibleItems.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Column(children: [Icon(Icons.movie_filter_outlined, size: 48, color: accent), SizedBox(height: 12), Text('Aucune vidéo trouvée', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)), SizedBox(height: 5), Text('Ajoute des films dans le dossier surveillé par ton serveur, puis actualise.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60))])),
         ...visibleItems.map((item) => Card(color: surface, margin: const EdgeInsets.only(bottom: 9), child: ListTile(
           leading: Container(width: 52, height: 62, decoration: BoxDecoration(color: const Color(0xFF26383C), borderRadius: BorderRadius.circular(9)), child: Icon(item.type == 'episode' ? Icons.live_tv : Icons.movie, color: accent, size: 27)),
           title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
