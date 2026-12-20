@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.4.2 — Bandeau cinéma plus élégant
+- Les titres longs du grand bandeau sont automatiquement réduits et équilibrés pour éviter qu'ils prennent toute la place.
+- Lorsque TMDB fournit un logo officiel du film ou de la série, AUREL l'affiche à la place du grand titre ; sinon le titre reste affiché avec une taille adaptée.
+- Les logos sont recherchés en français puis en anglais, avec une solution de repli si aucun logo n'est disponible.
+- Mise en page ajustée pour les écrans mobiles et les grands écrans.
+
 ## Version 1.4.1 — Fiabilité du lecteur
 - Refonte de la gestion des changements de source : le lecteur attend maintenant les métadonnées du nouveau flux avant de reprendre à la position demandée.
 - Le changement de piste audio et le retour à la piste par défaut conservent la position et l'état lecture/pause.
