@@ -1,0 +1,9 @@
+{
+  "name": "aurel-media-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur multimédia privé AUREL pour Windows et réseau local",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" }
+}
