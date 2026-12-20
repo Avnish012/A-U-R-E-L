@@ -61,6 +61,9 @@ La session web utilise un cookie HttpOnly après validation de la clé du serveu
 
 ## Développement Flutter
 
+L’interface Flutter utilise désormais le package Material autonome `material_ui`, conformément à la migration introduite dans Flutter 3.50. Les widgets statiques de l’écran vide sont également déclarés `const` pour garder `flutter analyze` propre.
+
+
 ```bash
 flutter pub get
 flutter run
