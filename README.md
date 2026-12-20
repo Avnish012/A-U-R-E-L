@@ -1,5 +1,10 @@
 # AUREL Media
 
+## Version 1.0.1 — Titres TMDB sur l'accueil
+- Correction de la récupération des métadonnées de l'accueil : les noms de fichiers/dossiers sont nettoyés avant la recherche TMDB, et l'année détectée est transmise pour améliorer l'identification.
+- Les cartes « Ajouts récents » et le grand bandeau affichent en priorité le titre officiel TMDB ; le nom local nettoyé sert uniquement de solution de secours si TMDB ne trouve aucune correspondance.
+- Le bandeau ne sélectionne plus de médias sans résultat TMDB lorsqu'aucune affiche ou image de fond n'est disponible ; un message explique alors qu'aucune correspondance n'a été trouvée.
+
 ## Version 1.0.0 — Accueil dynamique
 - Le grand bandeau d'accueil sélectionne automatiquement des films et séries réellement présents dans les bibliothèques locales.
 - Le titre à la une change toutes les 5 secondes, avec affiche/fond TMDB, résumé, boutons Lecture et Plus d'informations, ainsi que commandes manuelles.
@@ -55,6 +60,9 @@ La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.0.1 — Titres TMDB sur l'accueil
+- Correction du nettoyage des noms de fichiers/dossiers et ajout de l'année à la recherche TMDB sur l'accueil.
+- Les titres des cartes et du bandeau privilégient désormais les titres TMDB.
 ### 1.0.0 — Accueil dynamique
 - Ajout d'un carrousel automatique de films et séries du serveur, rotation de cinq secondes, commandes, résumé et lecture locale.
 ### 0.9.0 — Profils des acteurs
