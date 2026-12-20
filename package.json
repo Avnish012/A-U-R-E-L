@@ -1,0 +1,12 @@
+{
+  "name": "aurel-media-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AUREL Media - serveur multimédia personnel et interface web locale",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "dev": "node --watch server/server.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
