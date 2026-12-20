@@ -1,7 +1,7 @@
-name: aurel
-description: AUREL — The art of sound. An independent premium music player.
+name: aurel_media
+description: AUREL Media — serveur multimédia privé et application Android.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -9,10 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  file_picker: ^8.1.7
-  just_audio: ^0.9.46
   http: ^1.2.2
-  audio_metadata_reader: ^1.8.1
+  video_player: ^2.9.2
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
