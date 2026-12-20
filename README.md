@@ -20,7 +20,7 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 - Embedded cover art and common title/artist tags are read from supported local audio formats using the cross-platform `audio_metadata_reader` package. A gradient artwork fallback is used when a file has no embedded cover.
 - The mini-player shows the track artwork and a live playback progress bar; tapping it opens the full-screen player.
 - The full-screen player includes a dedicated Lyrics view with a karaoke-style layout, a bright softly glowing active line, smooth auto-follow for timestamped lyrics, and tap-to-seek.
-- Lyrics can be fetched online from LRCLIB using the track title and artist, or loaded from local `.lrc`/`.txt` files. Lyrics loaded for a track are kept in memory during the current app session.
+- Lyrics can be read from supported embedded audio metadata, loaded from local `.lrc`/`.txt` files, or fetched online from LRCLIB using the track title and artist. Timestamped lyrics auto-follow playback; untimed lyrics are displayed without pretending to be synchronized. Lyrics loaded for a track are kept in memory during the current app session.
 - Library import displays the number of tracks processed out of the selected total.
 - Responsive navigation for compact and wide screens.
 - No external music provider or streaming catalogue is connected yet.
@@ -30,7 +30,7 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 2. Add background playback, lock-screen/media controls, and audio focus handling.
 3. Connect lawful online music sources where licensing and provider terms permit.
 4. Add playlists, favourites, search, and listening history.
-5. Expand lyrics support with embedded-tag extraction, provider fallback and persistent caching; current implementation supports LRCLIB online lookup and local timestamped `.lrc` files.
+5. Expand lyrics support with embedded-tag extraction, provider fallback and persistent caching; current implementation supports embedded lyrics, LRCLIB online lookup and local `.lrc`/`.txt` files.
 6. Add equalizer and audio-quality controls where supported by the platform.
 7. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
 8. Add offline downloads only for audio that the selected source explicitly permits downloading.
