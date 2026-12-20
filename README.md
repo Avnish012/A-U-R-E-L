@@ -1,5 +1,12 @@
 # AUREL Media
 
+## Version 1.4.0 — Fiches de saison enrichies
+- La page d'une saison présente maintenant son affiche, son synopsis, son numéro, sa date de première diffusion et le nombre d'épisodes.
+- Chaque épisode possède une carte avec image TMDB (si disponible), titre, numéro, date de diffusion, résumé et durée.
+- Depuis une carte, ouverture de la fiche complète de l'épisode ou lecture directe du fichier local correspondant.
+- La détection locale prend en charge les noms SxxExx ainsi que les dossiers Season/Saison avec un numéro d'épisode.
+- Les données de saison et d'épisodes sont récupérées depuis TMDB ; aucun fichier vidéo n'est déplacé.
+
 ## Version 1.3.0 — Lecteur avancé
 - Nouveau lecteur dédié ouvert depuis les fiches de films et d'épisodes.
 - Reprise de lecture enregistrée côté serveur dans `data/playback.json`, par bibliothèque et chemin de fichier ; la progression est restaurée au prochain lancement.
@@ -82,6 +89,9 @@ La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.4.0 — Fiches de saison enrichies
+- Refonte de la page saison en guide visuel avec images, dates, résumés et durées des épisodes.
+- Ajout du bouton de lecture directe lorsque le fichier local est identifié.
 ### 1.3.0 — Lecteur avancé
 - Ajout de la reprise de lecture, des contrôles de vitesse et de plein écran.
 - Ajout de la détection des pistes audio/sous-titres, des sous-titres externes et du transcodage FFmpeg à la demande.
