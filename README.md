@@ -47,6 +47,10 @@ La session web utilise un cookie HttpOnly après validation de la clé du serveu
 - Interface web : connexion, navigation dans la bibliothèque, filtres, lecteur intégré et administration de base.
 - Administration : état de la bibliothèque et relance de l'analyse.
 
+### Qualité et tests
+- Le test widget vérifie que l'écran principal AUREL Media se construit et affiche ses éléments essentiels.
+- Le workflow Android lance `flutter analyze` avant de compiler l'APK. Le test personnalisé remplace le test modèle généré automatiquement par `flutter create`.
+
 ### Prochaines étapes
 1. Tester le site web et le serveur sur un PC Windows réel et plusieurs navigateurs.
 2. Ajouter affiches, fiches de films, saisons et épisodes mieux identifiés.
