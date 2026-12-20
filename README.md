@@ -52,7 +52,7 @@ It generates the Android platform scaffolding when needed, installs Android API 
 downloads Flutter dependencies first, then updates `compileSdk` to 36 in the generated
 Android app and in Android Gradle files inside the Flutter Pub plugin cache. The workflow
 verifies that `file_picker` is configured for API 36 before starting the APK build.
-The APK is signed with a temporary Android debug key for direct installation/testing, then verified with `apksigner` before it is uploaded as the **AUREL-android-apk** workflow artifact. This is not a production signing key; a private release keystore must be configured before public distribution.
+The APK is signed with a temporary Android debug key for direct installation/testing, then verified with `apksigner` before it is uploaded as the **AUREL-android-apk** workflow artifact. The signing step uses single-line shell commands to avoid YAML/shell line-continuation parsing errors. This is not a production signing key; a private release keystore must be configured before public distribution.
 
 To create a build manually, open the repository's **Actions** tab, select
 **Android APK**, choose **Run workflow**, and download the artifact from the
