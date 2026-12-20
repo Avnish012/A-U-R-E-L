@@ -2,6 +2,10 @@
 
 Serveur multimédia personnel pour organiser et lire les médias stockés sur votre PC, avec une interface web inspirée des grandes plateformes de streaming.
 
+## Version 0.4.1 — Grand bandeau d'accueil
+- Grand bandeau panoramique façon plateforme de streaming, avec visuel graphique original AUREL, titre et accès direct aux Films et Séries.
+- Mise en page adaptée aux écrans mobiles et grands écrans.
+
 ## Version 0.4.0 — Accueil, Films et Séries
 - Nouvel accueil AUREL avec navigation principale, bannière éditoriale, accès rapide aux Films et Séries et section des médias récemment modifiés.
 - Refonte visuelle des pages Films et Séries dans un style streaming premium : thème nuit, accents violets, grandes bannières, cartes et navigation commune.
@@ -33,6 +37,8 @@ Les affiches et illustrations sont des visuels temporaires, pas des affiches off
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 0.4.1 — Grand bandeau d'accueil
+- Bandeau principal panoramique et responsive ajouté à l'accueil.
 ### 0.4.0 — Accueil, Films et Séries
 - Accueil de navigation et page Séries ajoutés.
 - Navigation commune et nouvelle direction visuelle streaming pour Films et Séries.
