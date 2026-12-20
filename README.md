@@ -14,6 +14,7 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 - Premium dark graphite interface with champagne-gold accents.
 - Home, Search, Library, and Now Playing views.
 - Import audio files from the device with the system file picker.
+- File import prevents duplicate picker launches, disables import controls while the native picker is active, and reports an already-open picker without crashing.
 - Real local-file audio playback using just_audio, with play/pause and previous/next controls for imported tracks.
 - Demo tracks remain visual placeholders and do not contain audio.
 - Responsive navigation for compact and wide screens.
