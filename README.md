@@ -45,7 +45,7 @@ L'installateur ajoute un raccourci Windows. Au premier lancement, l'assistant de
 
 - Serveur local et API de bibliothèque : présents dans le dépôt.
 - Application Android : connexion, bibliothèque, filtres Films/Séries et lecture vidéo.
-- Installateur Windows : workflow de compilation présent ; sa première compilation avait échoué à cause du chemin du compilateur Inno Setup. Une nouvelle compilation doit réussir avant que l'EXE soit disponible.
+- Installateur Windows : workflow de compilation présent ; la première compilation a révélé un chemin incorrect vers le compilateur Inno Setup. Le chemin est corrigé ; une nouvelle compilation automatique doit réussir avant publication du fichier EXE.
 - Accès distant sécurisé : pas encore configuré ni testé.
 
 ## Compilation Android
