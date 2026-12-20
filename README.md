@@ -25,18 +25,23 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 - Lyrics can be read from supported embedded audio metadata, loaded from local `.lrc`/`.txt` files, or fetched online from LRCLIB using the track title and artist. Timestamped lyrics auto-follow playback; untimed lyrics are displayed without pretending to be synchronized. Lyrics loaded for a track are kept in memory during the current app session.
 - Library import displays the number of tracks processed out of the selected total.
 - Responsive navigation for compact and wide screens.
+- Local personalized recommendations rank imported tracks using liked artists and recent listening activity, with a one-tap shuffled recommendation mix and a recently played section. Recommendations are generated on-device from the user's own library; no external catalogue is implied.
 - No external music provider or streaming catalogue is connected yet.
 
 ### Planned development
 1. Add persistent library storage, metadata/duration reading, and robust playlist/queue management.
 2. Add background playback, lock-screen/media controls, and audio focus handling.
 3. Connect lawful online music sources where licensing and provider terms permit.
-4. Add playlists, favourites, search, and listening history.
+4. Persist playlists, favourites, search, and listening history; the current recommendation profile is session-only.
 5. Expand lyrics support with embedded-tag extraction, provider fallback and persistent caching; current implementation supports embedded lyrics, LRCLIB online lookup and local `.lrc`/`.txt` files.
 6. Expand equalizer and audio-quality controls to other platforms; the current native equalizer is Android-only.
 7. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
 8. Add offline downloads only for audio that the selected source explicitly permits downloading.
 9. Complete Android, Android TV, and Windows packaging and testing.
+
+## Recommendations and provider connections
+
+The current recommendation engine works with music imported by the user and uses favourites plus recent plays to rank a personal mix. It does not require an account. YouTube Music does not provide a general public API for accessing a user's personalized recommendations or queues, so AUREL does not claim to sign in to YouTube Music or reproduce its private recommendation feed. Any future provider integration must use an officially supported authorization and playback route.
 
 ## Music rights and sources
 
