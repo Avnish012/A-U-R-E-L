@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   file_picker: ^8.1.7
   just_audio: ^0.9.46
+  audio_metadata_reader: ^1.8.1
 
 dev_dependencies:
   flutter_test:
