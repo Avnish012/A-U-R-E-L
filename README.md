@@ -1,5 +1,13 @@
 # AUREL Media
 
+## Version 1.4.1 — Fiabilité du lecteur
+- Refonte de la gestion des changements de source : le lecteur attend maintenant les métadonnées du nouveau flux avant de reprendre à la position demandée.
+- Le changement de piste audio et le retour à la piste par défaut conservent la position et l'état lecture/pause.
+- Amélioration de la sauvegarde de progression, avec confirmation de l'enregistrement avant mise à jour du dernier point sauvegardé.
+- Messages d'erreur plus explicites pour les erreurs réseau, les codecs non pris en charge et le mode compatibilité.
+- Chargement et activation des sous-titres avec gestion des erreurs ; les pistes intégrées restent extraites côté serveur par FFmpeg.
+- Ces améliorations ont été vérifiées statiquement ; elles doivent encore être testées sur le PC serveur avec de vrais fichiers et les codecs installés.
+
 ## Version 1.4.0 — Fiches de saison enrichies
 - La page d'une saison présente maintenant son affiche, son synopsis, son numéro, sa date de première diffusion et le nombre d'épisodes.
 - Chaque épisode possède une carte avec image TMDB (si disponible), titre, numéro, date de diffusion, résumé et durée.
