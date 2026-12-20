@@ -1,1 +1,1 @@
-location.replace("/admin.html");
+location.replace("/home.html");
