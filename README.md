@@ -2,52 +2,60 @@
 
 **Votre cinéma privé. Chez vous.**
 
-AUREL Media est un projet indépendant composé d'un serveur multimédia auto-hébergé et d'une application Android. Le serveur fonctionne sur l'ordinateur privé de l'utilisateur et diffuse les vidéos depuis les dossiers choisis par celui-ci. Les fichiers ne sont pas téléversés sur GitHub ni sur un hébergement cloud.
+AUREL Media est un serveur multimédia auto-hébergé avec une application Android et une interface web de streaming. Les vidéos restent sur les disques de l'ordinateur de l'utilisateur : elles ne sont pas téléversées sur GitHub ni sur un hébergement cloud.
 
-## Architecture actuelle
+## Architecture
 
-- `server/server.mjs` : serveur HTTP Node.js sans dépendance externe.
-- `server/start-windows.ps1` : assistant Windows pour choisir le dossier vidéo, générer une clé d'accès et démarrer le serveur.
-- `lib/main.dart` : application Flutter Android en français.
-- Le téléphone se connecte au serveur par son adresse IP locale et une clé d'accès.
-- Le serveur analyse récursivement les dossiers et détecte les formats MP4, MKV, AVI, MOV, M4V, WebM, MPEG, MPG et TS.
-- La lecture vidéo utilise des réponses HTTP avec prise en charge des requêtes Range pour permettre la navigation dans la vidéo.
-- L'accès aux routes de bibliothèque et de lecture est protégé par une clé Bearer. Les comparaisons de clés utilisent une comparaison à temps constant.
+- `server/server.mjs` : serveur Node.js, bibliothèque locale, authentification et diffusion vidéo HTTP Range.
+- `server/start-windows.ps1` : assistant Windows pour choisir le dossier multimédia et démarrer le serveur.
+- `web/` : site web AUREL Media et espace d'administration.
+- `lib/main.dart` : application Flutter Android utilisant la même API et la même bibliothèque.
 
-## Démarrer le serveur sur Windows 11
+## Interface web
+
+Lorsque le serveur est lancé, ouvre dans ton navigateur :
+
+- Sur le PC : `http://localhost:8096`
+- Sur un autre appareil du même Wi-Fi : `http://ADRESSE-IP-DU-PC:8096`
+
+Connecte-toi avec la clé privée affichée au démarrage. Le site permet de parcourir les vidéos, filtrer Films/Séries, lancer le lecteur intégré, actualiser la bibliothèque et ouvrir l'espace Administration. L'administration actuelle permet de consulter le nombre de vidéos et relancer une analyse. Les fonctions avancées (comptes multiples, rôles, gestion des dossiers depuis le navigateur, affiches et métadonnées) restent à développer.
+
+## Démarrer sur Windows 11
 
 1. Installe Node.js 20 ou plus récent.
 2. Ouvre PowerShell dans le dossier `server` du dépôt.
 3. Lance : `powershell -ExecutionPolicy Bypass -File .\\start-windows.ps1`.
 4. Choisis le dossier qui contient tes films et tes séries.
-5. Le serveur affiche une clé privée et le port 8096. Conserve la clé.
-6. Trouve l'adresse IPv4 locale de ton ordinateur avec `ipconfig` (par exemple `192.168.1.25`).
-7. Sur le téléphone connecté au même Wi-Fi, ouvre AUREL Media et configure `http://192.168.1.25:8096` avec la clé affichée.
+5. Garde la clé privée affichée dans PowerShell.
+6. Ouvre `http://localhost:8096` sur le PC ou utilise l'adresse IP locale depuis ton Wi-Fi.
 
-Le serveur écoute sur le réseau local. Pour l'instant, utilise-le uniquement sur un réseau privé de confiance. N'expose pas directement le port 8096 sur Internet. L'accès distant avec HTTPS/VPN et une gestion de comptes devra être ajouté avant toute utilisation hors du domicile.
+L'application Android se connecte au même serveur avec l'adresse et la clé d'accès.
+
+## Accès local et distant
+
+- **Local :** fonctionne sur le réseau Wi-Fi domestique, même si la connexion Internet est coupée, tant que le PC serveur et l'appareil client restent connectés au même réseau.
+- **Distant :** l'architecture permet de passer par un VPN privé ou un tunnel HTTPS sécurisé. Cette configuration n'est pas encore incluse ni activée. Ne redirige pas le port 8096 directement sur Internet. Le PC doit rester allumé et connecté pour regarder les vidéos à distance.
+
+La session web utilise un cookie HttpOnly après validation de la clé du serveur. La version actuelle reste une première version à clé partagée, pas encore une gestion complète de comptes individuels. Pour un accès distant, utilise uniquement un VPN/tunnel privé correctement protégé jusqu'à ce que l'authentification multi-utilisateur et la configuration HTTPS soient finalisées.
 
 ## État du développement
 
-### Première fondation livrée dans le dépôt
-- Remplacement de l'ancien lecteur musical par une application Android orientée vidéo.
-- Écran de connexion au serveur et mémorisation locale de l'adresse et de la clé.
-- Liste de la bibliothèque, filtres Films/Séries, actualisation et lancement du lecteur.
-- Serveur local avec analyse récursive de dossiers et diffusion vidéo HTTP Range.
-- Assistant Windows qui permet de choisir le dossier sans modifier manuellement un fichier de configuration.
+### Déjà présent dans le dépôt
+- Serveur local avec analyse récursive des dossiers vidéo.
+- Lecture vidéo HTTP Range, nécessaire pour le streaming et la navigation dans la vidéo.
+- Application Android : connexion, bibliothèque, filtres Films/Séries et lecteur vidéo.
+- Interface web : connexion, navigation dans la bibliothèque, filtres, lecteur intégré et administration de base.
+- Administration : état de la bibliothèque et relance de l'analyse.
 
 ### Prochaines étapes
-1. Tester le serveur sur un vrai PC Windows et vérifier la lecture sur le téléphone.
-2. Améliorer l'identification des films/séries, saisons et épisodes et ajouter les métadonnées/affiches via une source autorisée.
-3. Ajouter profils, comptes, reprise de lecture, favoris et historique persistants.
-4. Ajouter sous-titres, sélection de pistes audio et transcodage pour les formats non compatibles.
-5. Créer une interface d'administration du serveur.
-6. Préparer l'accès distant sécurisé et les applications Android TV et Windows.
-
-## Sécurité et droits
-AUREL Media ne fournit aucun catalogue de films. L'utilisateur configure ses propres dossiers et doit disposer des droits nécessaires pour accéder aux vidéos qu'il diffuse. La clé du serveur est un secret : ne la publie pas dans le dépôt GitHub. La version initiale est conçue pour le réseau local privé, pas pour une exposition Internet directe.
+1. Tester le site web et le serveur sur un PC Windows réel et plusieurs navigateurs.
+2. Ajouter affiches, fiches de films, saisons et épisodes mieux identifiés.
+3. Ajouter des comptes individuels, profils, rôles et historique de lecture.
+4. Ajouter une gestion des dossiers et paramètres depuis l'administration.
+5. Configurer et tester l'accès distant sécurisé (VPN/tunnel HTTPS), sans exposer le port brut.
+6. Ajouter sous-titres, pistes audio, transcodage et clients Android TV/Windows.
 
 ## Développement Flutter
-Installe Flutter, puis lance :
 
 ```bash
 flutter pub get
@@ -55,3 +63,7 @@ flutter run
 ```
 
 Le workflow GitHub Actions `.github/workflows/android.yml` construit l'APK Android de test.
+
+## Sécurité et droits
+
+AUREL Media ne fournit aucun catalogue de films. L'utilisateur configure ses propres dossiers et doit disposer des droits nécessaires pour diffuser les vidéos. Ne publie jamais la clé du serveur. L'interface web est servie par le PC lui-même et n'héberge pas les fichiers vidéo sur GitHub.
