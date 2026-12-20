@@ -44,6 +44,10 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
+          # Flutter checks the literal android:name/android:value attribute prefixes.
+          # Preserve the Android namespace prefix when ElementTree writes the manifest.
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           tree = ET.parse(manifest)
           root = tree.getroot()
@@ -69,7 +73,10 @@ jobs:
           embedding.set(android + "value", "2")
           ET.indent(tree, space="    ")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
-          print("Configured INTERNET permission and HTTP access for the private LAN server.")
+          written = manifest.read_text(encoding="utf-8")
+          if 'android:name="flutterEmbedding"' not in written or 'android:value="2"' not in written:
+              raise SystemExit("Android embedding v2 marker is missing from the written manifest")
+          print("Verified Android embedding v2 marker and configured INTERNET/HTTP access.")
           PY
 
       - name: Set up Android SDK
