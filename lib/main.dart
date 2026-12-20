@@ -108,15 +108,20 @@ class _AurelHomeState extends State<AurelHome> {
         String title = fallbackTitle;
         String artist = 'Unknown artist';
         Uint8List? cover;
+        List<LyricLine>? embeddedLyrics;
         try {
           final metadata = readMetadata(File(path), getImage: true);
           title = metadata.title?.trim().isNotEmpty == true ? metadata.title!.trim() : fallbackTitle;
           artist = metadata.artist?.trim().isNotEmpty == true ? metadata.artist!.trim() : 'Unknown artist';
           if (metadata.pictures.isNotEmpty) cover = metadata.pictures.first.bytes;
+          final lyricText = metadata.lyrics?.trim();
+          if (lyricText != null && lyricText.isNotEmpty) embeddedLyrics = LyricLine.parseLrc(lyricText);
         } catch (_) {
           // Keep playable files even when their format has no readable tags.
         }
-        added.add(Song(title, artist, const [Color(0xFF80684F), Color(0xFF292A38)], path: path, artwork: cover));
+        final importedSong = Song(title, artist, const [Color(0xFF80684F), Color(0xFF292A38)], path: path, artwork: cover);
+        importedSong.lyrics = embeddedLyrics;
+        added.add(importedSong);
         if (mounted) setState(() => _importedCount++);
       }
       if (!mounted) return;
@@ -484,7 +489,7 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
             ? LyricLine.parseLrc(synced)
             : (plain ?? '').split('\n').where((line) => line.trim().isNotEmpty).map((line) => LyricLine(null, line.trim())).toList();
         if (found.isNotEmpty && mounted) {
-          setState(() { _lines = found; _message = null; });
+          setState(() { _lines = found; _active = found.any((line) => line.time != null) ? -1 : 0; _message = null; });
           widget.song.lyrics = found;
           _syncActiveLine();
         } else if (mounted) {
@@ -512,7 +517,7 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
         setState(() => _message = 'This file contains no readable LRC timestamps or lyrics.');
         return;
       }
-      setState(() { _lines = parsed; _active = -1; _message = null; });
+      setState(() { _lines = parsed; _active = parsed.any((line) => line.time != null) ? -1 : 0; _message = null; });
       widget.song.lyrics = parsed;
       _syncActiveLine();
     } catch (error) {
