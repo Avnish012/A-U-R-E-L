@@ -27,7 +27,7 @@ Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDesc
 
 [Files]
 Source: "..\build\package\server\*"; DestDir: "{app}\server"; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "..\build\package\runtime\node.exe"; DestDir: "{app}\runtime"; Flags: ignoreversion
+Source: "..\build\package\runtime\node.exe"; DestDir: "{app}\server\runtime"; Flags: ignoreversion
 Source: "..\build\package\Start-AUREL-Media.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
