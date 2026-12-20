@@ -1,4 +1,4 @@
-name: Android APK
+name: AUREL Media Android APK
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
       - 'lib/**'
       - 'pubspec.yaml'
       - 'analysis_options.yaml'
+      - 'server/**'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build installable Android APK
+    name: Build AUREL Media Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,6 +37,30 @@ jobs:
       - name: Generate Android platform project if missing
         run: flutter create --platforms=android .
 
+      - name: Allow local-network media server connections
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          if not any(node.tag == "uses-permission" and node.get(android + "name") == "android.permission.INTERNET" for node in root):
+              permission = ET.Element("uses-permission")
+              permission.set(android + "name", "android.permission.INTERNET")
+              root.insert(0, permission)
+          application = root.find("application")
+          if application is None:
+              raise SystemExit("Android application element not found")
+          application.set(android + "usesCleartextTraffic", "true")
+          application.set(android + "label", "AUREL Media")
+          ET.indent(tree, space="    ")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          print("Configured INTERNET permission and HTTP access for the private LAN server.")
+          PY
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -44,47 +69,8 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Configure Android compile SDK 36 for app and Flutter plugins
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          roots = [Path("android"), Path.home() / ".pub-cache" / "hosted"]
-          gradle_files = []
-          for root in roots:
-              if root.exists():
-                  gradle_files.extend(
-                      path for path in root.rglob("*")
-                      if path.is_file() and path.name in ("build.gradle", "build.gradle.kts")
-                      and (path.parent.name == "android" or root == Path("android"))
-                  )
-
-          changed = []
-          for gradle_file in gradle_files:
-              source = gradle_file.read_text()
-              updated, count = re.subn(
-                  r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)",
-                  r"\g<1>36",
-                  source,
-              )
-              if count:
-                  gradle_file.write_text(updated)
-                  changed.append(str(gradle_file))
-
-          picker_files = [
-              path for path in gradle_files
-              if path.parent.name == "android" and path.parent.parent.name.startswith("file_picker-")
-          ]
-          if not picker_files:
-              raise SystemExit("Could not locate file_picker Android Gradle file in the Pub cache")
-          picker_text = "\n".join(path.read_text() for path in picker_files)
-          if not re.search(r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?36\s*$", picker_text):
-              raise SystemExit("file_picker compileSdk was not successfully set to 36")
-
-          print("compileSdk=36 configured in: " + ", ".join(changed))
-          print("Verified file_picker Android plugin compileSdk=36")
-          PY
+      - name: Analyze Flutter application
+        run: flutter analyze
 
       - name: Build APK
         run: flutter build apk --release
@@ -100,13 +86,13 @@ jobs:
           APK="build/app/outputs/flutter-apk/app-release.apk"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
-          "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey "$APK"
+          "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --key-alias androiddebugkey "$APK"
           "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AUREL-android-apk
+          name: AUREL-Media-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
