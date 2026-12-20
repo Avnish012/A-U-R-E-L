@@ -2,7 +2,7 @@
 
 Serveur multimédia personnel pour organiser et lire les médias stockés sur votre PC, avec une interface web inspirée des grandes plateformes de streaming.
 
-## Version 0.4.1 — Grand bandeau d'accueil
+## Version 0.5.0 — Fiches de films\n- Chaque carte de film ouvre désormais une fiche dédiée avec le titre nettoyé depuis le nom du fichier, l'année lorsqu'elle est présente, le format et la bibliothèque.\n- Bouton Lecture sur la fiche : lancement direct du fichier correspondant, sans revenir parcourir le dossier.\n- Les affiches officielles, dates de sortie confirmées et résumés nécessitent encore la connexion à un fournisseur de métadonnées TMDB avec une clé API.\n\n## Version 0.4.1 — Grand bandeau d'accueil
 - Grand bandeau panoramique façon plateforme de streaming, avec visuel graphique original AUREL, titre et accès direct aux Films et Séries.
 - Mise en page adaptée aux écrans mobiles et grands écrans.
 
@@ -37,7 +37,7 @@ Les affiches et illustrations sont des visuels temporaires, pas des affiches off
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
-### 0.4.1 — Grand bandeau d'accueil
+### 0.5.0 — Fiches de films\n- Cartes de films ouvrant une fiche dédiée et lecture directe depuis cette fiche.\n### 0.4.1 — Grand bandeau d'accueil
 - Bandeau principal panoramique et responsive ajouté à l'accueil.
 ### 0.4.0 — Accueil, Films et Séries
 - Accueil de navigation et page Séries ajoutés.
