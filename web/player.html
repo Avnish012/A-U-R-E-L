@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b17"><title>AUREL · Lecteur</title><link rel="stylesheet" href="/style.css"></head>
+<body class="aurel-player-body">
+<main class="aurel-player">
+  <header class="aurel-player-header"><a href="javascript:history.back()" class="player-back-link">← Retour</a><div><span class="stream-eyebrow">AUREL MEDIA</span><h1 id="player-title">Chargement du média…</h1></div><button id="player-close" class="player-close">Fermer</button></header>
+  <div class="video-stage"><video id="aurel-video" controls playsinline preload="metadata"></video><div id="player-error" class="player-error" hidden></div></div>
+  <section class="player-tools">
+    <label>Audio <select id="audio-select"><option value="">Piste par défaut</option></select></label>
+    <label>Sous-titres <select id="subtitle-select"><option value="">Désactivés</option></select></label>
+    <label>Vitesse <select id="speed-select"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>Normale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select></label>
+    <button id="fullscreen-button" class="player-tool-button">⛶ Plein écran</button>
+    <button id="transcode-button" class="player-tool-button">Lire en mode compatibilité</button>
+  </section>
+  <p id="player-status" class="player-status">Préparation de la lecture…</p>
+</main>
+<script src="/player.js"></script>
+</body></html>
