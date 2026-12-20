@@ -31,6 +31,19 @@ Connecte-toi avec la clé privée affichée au démarrage. Le site permet de par
 
 L'application Android se connecte au même serveur avec l'adresse et la clé d'accès.
 
+
+## Installateur Windows (.exe)
+
+Le dépôt contient maintenant la recette de construction d'un installateur Windows 64 bits :
+- Inno Setup crée un assistant d'installation et les raccourcis Windows.
+- Le runtime Node.js portable est inclus dans l'installation : il n'est pas nécessaire d'installer Node.js séparément.
+- Le lanceur demande de sélectionner le dossier des films/séries, génère une clé privée, puis démarre le serveur local.
+- Les fichiers vidéo restent dans le dossier choisi sur le PC.
+
+Pour obtenir le fichier : ouvre l'onglet **Actions** du dépôt GitHub, sélectionne **AUREL Media Windows Installer**, lance **Run workflow**, puis télécharge l'artefact **AUREL-Media-Windows-Installer-x64** lorsque l'exécution est terminée. Le fichier produit est `AUREL-Media-Setup-Windows-x64.exe`.
+
+Au premier démarrage, autorise l'accès réseau privé dans le pare-feu Windows si Windows le demande. Conserve la clé affichée : elle est nécessaire pour connecter l'application Android et l'interface web. L'installateur est en cours d'automatisation et doit encore réussir sa première compilation CI avant que le téléchargement soit disponible.
+
 ## Accès local et distant
 
 - **Local :** fonctionne sur le réseau Wi-Fi domestique, même si la connexion Internet est coupée, tant que le PC serveur et l'appareil client restent connectés au même réseau.
