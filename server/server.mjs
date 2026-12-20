@@ -2,11 +2,12 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.MEDIA_SERVER_PORT || 8096);
 const HOST = process.env.MEDIA_SERVER_HOST || '0.0.0.0';
 const ROOT = path.resolve(process.env.MEDIA_LIBRARY_PATH || '');
-const WEB_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../web');
+const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
 const TOKEN = process.env.MEDIA_SERVER_TOKEN || '';
 const VIDEO_EXT = new Set(['.mp4','.mkv','.avi','.mov','.m4v','.webm','.mpeg','.mpg','.ts']);
 const sessions = new Map();
