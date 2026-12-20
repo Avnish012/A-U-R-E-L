@@ -7,7 +7,6 @@ on:
     tags: ['v*']
     paths:
       - 'server/**'
-      - 'web/**'
       - 'installer/**'
       - '.github/workflows/windows-installer.yml'
       - 'README.md'
@@ -33,12 +32,11 @@ jobs:
           New-Item -ItemType Directory -Force build\package\runtime | Out-Null
           Copy-Item "$env:RUNNER_TEMP\node-runtime\node-$version-win-x64\node.exe" build\package\runtime\node.exe
 
-      - name: Assemble AUREL Media application
+      - name: Assemble AUREL Media server
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force build\package\server, build\package\web | Out-Null
+          New-Item -ItemType Directory -Force build\package\server | Out-Null
           Copy-Item server\server.mjs, server\package.json, server\start-windows.ps1 build\package\server\
-          Copy-Item web\* build\package\web\ -Recurse -Force
           @'
           @echo off
           cd /d "%~dp0server"
@@ -52,7 +50,7 @@ jobs:
       - name: Compile installer
         shell: pwsh
         run: |
-          $compiler = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler installer\AUREL-Media.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
