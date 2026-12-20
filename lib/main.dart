@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
@@ -6,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:http/http.dart' as http;
 
 void main() => runApp(const AurelApp());
 
@@ -34,6 +36,30 @@ class Song {
   final List<Color> colors;
   final String? path;
   final Uint8List? artwork;
+  List<LyricLine>? lyrics;
+}
+
+class LyricLine {
+  const LyricLine(this.time, this.text);
+  final Duration? time;
+  final String text;
+  static List<LyricLine> parseLrc(String source) {
+    final lines = <LyricLine>[];
+    final stamp = RegExp(r'\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]');
+    for (final raw in const LineSplitter().convert(source)) {
+      final matches = stamp.allMatches(raw).toList();
+      final lyric = raw.replaceAll(stamp, '').trim();
+      if (matches.isEmpty) { if (lyric.isNotEmpty) lines.add(LyricLine(null, lyric)); continue; }
+      for (final match in matches) {
+        final minutes = int.tryParse(match.group(1) ?? '') ?? 0;
+        final seconds = int.tryParse(match.group(2) ?? '') ?? 0;
+        final fraction = (match.group(3) ?? '').padRight(3, '0');
+        lines.add(LyricLine(Duration(minutes: minutes, seconds: seconds, milliseconds: int.tryParse(fraction) ?? 0), lyric));
+      }
+    }
+    lines.sort((a, b) => (a.time ?? Duration.zero).compareTo(b.time ?? Duration.zero));
+    return lines;
+  }
 }
 
 class AurelHome extends StatefulWidget {
@@ -360,7 +386,14 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(time(position), style: const TextStyle(color: muted, fontSize: 11)), Text(time(duration), style: const TextStyle(color: muted, fontSize: 11))]),
         ]);
       }),
-      const SizedBox(height: 16),
+      const SizedBox(height: 10),
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AurelLyricsPage(song: song, player: widget.player))),
+        icon: const Icon(Icons.lyrics_outlined, color: white, size: 18),
+        label: const Text('Lyrics', style: TextStyle(color: white, fontWeight: FontWeight.w700)),
+        style: TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .07), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9)),
+      )),
+      const SizedBox(height: 8),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         IconButton(onPressed: () { final i = widget.queue.indexOf(song); if (i > 0) select(widget.queue[i - 1]); }, icon: const Icon(Icons.skip_previous_rounded, color: white, size: 38)),
         StreamBuilder<PlayerState>(stream: widget.player.playerStateStream, builder: (context, snap) {
@@ -375,6 +408,195 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
   );
 
   Widget _fallback() => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: song.colors)), child: const Center(child: Icon(Icons.graphic_eq_rounded, color: Colors.white70, size: 100)));
+}
+
+
+class AurelLyricsPage extends StatefulWidget {
+  const AurelLyricsPage({super.key, required this.song, required this.player});
+  final Song song;
+  final AudioPlayer player;
+  @override
+  State<AurelLyricsPage> createState() => _AurelLyricsPageState();
+}
+
+class _AurelLyricsPageState extends State<AurelLyricsPage> {
+  final ScrollController _scroll = ScrollController();
+  List<LyricLine> _lines = [];
+  bool _loading = false;
+  bool _onlineAttempted = false;
+  String? _message;
+  int _active = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _lines = widget.song.lyrics ?? [];
+    if (_lines.isEmpty) _loadOnline();
+    widget.player.positionStream.listen((_) { if (mounted) _syncActiveLine(); });
+  }
+  @override
+  void dispose() { _scroll.dispose(); super.dispose(); }
+
+  int _indexAt(Duration position) {
+    var index = -1;
+    for (var i = 0; i < _lines.length; i++) {
+      final at = _lines[i].time;
+      if (at == null) continue;
+      if (at <= position) index = i; else break;
+    }
+    return index;
+  }
+
+  void _syncActiveLine() {
+    final next = _indexAt(widget.player.position);
+    if (next == _active || next < 0) return;
+    setState(() => _active = next);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final target = (next * 76.0 - 150).clamp(0.0, _scroll.position.maxScrollExtent);
+      _scroll.animateTo(target, duration: const Duration(milliseconds: 550), curve: Curves.easeOutCubic);
+    });
+  }
+
+  Future<void> _loadOnline() async {
+    if (_loading || _onlineAttempted) return;
+    if (widget.song.title.trim().isEmpty || widget.song.artist.trim().isEmpty) {
+      setState(() => _message = 'Track title and artist are needed to search online.');
+      return;
+    }
+    setState(() { _loading = true; _message = null; });
+    _onlineAttempted = true;
+    try {
+      final duration = widget.player.duration?.inSeconds;
+      final uri = Uri.https('lrclib.net', '/api/get', {
+        'track_name': widget.song.title,
+        'artist_name': widget.song.artist,
+        if (duration != null && duration > 0) 'duration': '$duration',
+      });
+      final response = await http.get(uri, headers: {
+        'User-Agent': 'AUREL/0.1.0 (https://github.com/Avnish012/A-U-R-E-L)',
+      }).timeout(const Duration(seconds: 12));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final synced = data['syncedLyrics'] as String?;
+        final plain = data['plainLyrics'] as String?;
+        final found = synced != null && synced.trim().isNotEmpty
+            ? LyricLine.parseLrc(synced)
+            : (plain ?? '').split('\n').where((line) => line.trim().isNotEmpty).map((line) => LyricLine(null, line.trim())).toList();
+        if (found.isNotEmpty && mounted) {
+          setState(() { _lines = found; _message = null; });
+          widget.song.lyrics = found;
+          _syncActiveLine();
+        } else if (mounted) {
+          setState(() => _message = 'No lyrics are available for this track.');
+        }
+      } else if (mounted) {
+        setState(() => _message = response.statusCode == 404
+            ? 'No online lyrics found. You can load an .lrc file instead.'
+            : 'Lyrics service is temporarily unavailable (' + response.statusCode.toString() + ').');
+      }
+    } catch (_) {
+      if (mounted) setState(() => _message = 'Could not reach the lyrics service. Check your internet connection or load an .lrc file.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadLocalLrc() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['lrc', 'txt']);
+      if (result == null || result.files.single.path == null) return;
+      final content = await File(result.files.single.path!).readAsString();
+      final parsed = LyricLine.parseLrc(content);
+      if (parsed.isEmpty) {
+        setState(() => _message = 'This file contains no readable LRC timestamps or lyrics.');
+        return;
+      }
+      setState(() { _lines = parsed; _active = -1; _message = null; });
+      widget.song.lyrics = parsed;
+      _syncActiveLine();
+    } catch (error) {
+      if (mounted) setState(() => _message = 'Could not open this lyrics file: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: bg,
+    appBar: AppBar(
+      backgroundColor: bg,
+      leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: white)),
+      title: const Text('LYRICS', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 2.4, fontWeight: FontWeight.w800)),
+      centerTitle: true,
+      actions: [IconButton(onPressed: _loadLocalLrc, tooltip: 'Load local .lrc file', icon: const Icon(Icons.folder_open_rounded, color: gold))],
+    ),
+    body: SafeArea(child: Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+        child: Row(children: [
+          Container(width: 48, height: 48, decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.graphic_eq_rounded, color: gold, size: 25)),
+          const SizedBox(width: 13),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: white, fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(widget.song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12)),
+          ])),
+          if (_loading) const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2, color: gold)),
+        ]),
+      ),
+      const Divider(color: Colors.white10, height: 1),
+      Expanded(child: _lines.isEmpty
+        ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(_loading ? Icons.graphic_eq_rounded : Icons.lyrics_outlined, color: gold, size: 38),
+            const SizedBox(height: 14),
+            Text(_loading ? 'Finding your lyrics…' : (_message ?? 'No lyrics loaded yet.'), textAlign: TextAlign.center, style: const TextStyle(color: white, fontSize: 14, height: 1.5)),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(onPressed: _loadLocalLrc, icon: const Icon(Icons.folder_open_rounded), label: const Text('Open an .LRC file')),
+            if (!_loading) TextButton(onPressed: _loadOnline, child: const Text('Try online search again', style: TextStyle(color: gold))),
+          ])))
+        : ListView.builder(
+            controller: _scroll,
+            padding: const EdgeInsets.fromLTRB(25, 70, 25, 110),
+            itemCount: _lines.length,
+            itemBuilder: (context, index) {
+              final line = _lines[index];
+              final active = index == _active;
+              final timed = line.time != null;
+              return GestureDetector(
+                onTap: timed ? () => widget.player.seek(line.time!) : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    style: TextStyle(
+                      color: active ? Colors.white : Colors.white.withValues(alpha: .34),
+                      fontSize: active ? 25 : 21,
+                      height: 1.28,
+                      fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                      shadows: active ? [Shadow(color: Colors.white.withValues(alpha: .72), blurRadius: 19), Shadow(color: Colors.white.withValues(alpha: .28), blurRadius: 32)] : [],
+                    ),
+                    child: Text(line.text),
+                  ),
+                ),
+              );
+            },
+          )),
+      Container(
+        padding: const EdgeInsets.fromLTRB(20, 9, 20, 14),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Colors.white10))),
+        child: Row(children: [
+          const Icon(Icons.auto_awesome, color: gold, size: 15),
+          const SizedBox(width: 8),
+          Expanded(child: Text(_lines.any((line) => line.time != null) ? 'SYNCED LYRICS  •  TAP A LINE TO SEEK' : 'LYRICS', style: const TextStyle(color: muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: _loadLocalLrc, child: const Text('LOCAL .LRC', style: TextStyle(color: gold, fontSize: 10, letterSpacing: 1))),
+        ]),
+      ),
+    ])),
+  );
 }
 
 class MoodCard extends StatelessWidget {
