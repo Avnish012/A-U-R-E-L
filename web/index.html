@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <title>AUREL Media</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="AUREL Media accueil"><span class="brand-mark">A</span><span>AUREL<span class="brand-light"> MEDIA</span></span></a>
+      <div class="side-label">ESPACE PERSONNEL</div>
+      <a class="nav-link active" href="/"><span>▦</span> Bibliothèques</a>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="server-status">Connexion au serveur…</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">TON ESPACE MULTIMÉDIA</div><h1>Bibliothèques</h1></div>
+        <div class="server-pill"><span class="status-dot"></span> Serveur local</div>
+      </header>
+
+      <section class="welcome">
+        <div class="welcome-copy"><div class="eyebrow">BIENVENUE CHEZ TOI</div><h2>Tous tes médias.<br><span>Au même endroit.</span></h2><p>Crée tes bibliothèques et relie les dossiers de ton ordinateur. Tes fichiers restent à leur emplacement d'origine.</p></div>
+        <div class="welcome-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-core">A</div></div>
+      </section>
+
+      <section class="section-heading"><div><div class="eyebrow">ORGANISATION</div><h2>Mes bibliothèques</h2></div><button class="primary-button" id="open-modal"><span>＋</span> Nouvelle bibliothèque</button></section>
+      <div id="library-grid" class="library-grid"></div>
+      <div id="empty-state" class="empty-state"><div class="empty-icon">▤</div><h3>Ton espace est prêt</h3><p>Crée ta première bibliothèque pour commencer à organiser tes médias.</p><button class="secondary-button" id="empty-create">Créer une bibliothèque</button></div>
+      <footer> AUREL MEDIA <span>•</span> Ton serveur, chez toi.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="close-button" id="close-modal" aria-label="Fermer">×</button>
+      <div class="eyebrow">NOUVELLE COLLECTION</div><h2 id="modal-title">Créer une bibliothèque</h2>
+      <p class="modal-intro">Donne-lui un nom et indique le dossier média présent sur le PC qui exécute AUREL.</p>
+      <form id="library-form">
+        <label for="library-name">Nom de la bibliothèque</label>
+        <input id="library-name" name="name" placeholder="Ex. : Films, Cinéma, Mes séries…" maxlength="60" required>
+        <label for="library-type">Type de contenu</label>
+        <select id="library-type" name="type"><option value="movies">Films</option><option value="shows">Séries</option><option value="music">Musique</option><option value="photos">Photos</option><option value="other">Autre</option></select>
+        <label for="library-path">Chemin du dossier sur le PC serveur</label>
+        <input id="library-path" name="path" placeholder="Ex. : D:\Medias\Films" required>
+        <div class="path-hint">Le dossier doit déjà exister sur l'ordinateur qui héberge le serveur.</div>
+        <div id="form-error" class="form-error" role="alert"></div>
+        <button class="primary-button submit-button" type="submit">Créer la bibliothèque <span>→</span></button>
+      </form>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
