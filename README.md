@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.2.0 — Fiches médias complètes
+- Fiches individuelles de séries avec affiche, synopsis, note, genres, bande-annonce YouTube si disponible, distribution, créateurs, saisons et recommandations TMDB.
+- Pages dédiées aux saisons et épisodes avec résumés, images, dates, durées et navigation entre les fiches.
+- Un épisode local correspondant au numéro SxxExx peut être lancé depuis sa fiche.
+- Les fiches de films exposent aussi réalisateurs et recommandations dans les données TMDB ; les profils d'acteurs existants sont conservés.
+
 ## Version 1.1.0 — Bibliothèques intelligentes
 - Les dossiers déjà enregistrés sont rescannés automatiquement toutes les 30 secondes lorsque les pages Accueil, Films ou Séries sont ouvertes : les nouveaux fichiers vidéo sont ajoutés sans recréer ni reconfigurer les bibliothèques.
 - Les pages évitent de reconstruire inutilement le catalogue lorsqu'aucun fichier n'a changé.
@@ -66,6 +72,8 @@ La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.2.0 — Fiches médias complètes
+- Ajout des pages série, saison et épisode ainsi que des recommandations et informations de réalisation.
 ### 1.1.0 — Bibliothèques intelligentes
 - Ajout du rafraîchissement automatique des catalogues toutes les 30 secondes sans nouvelle configuration des dossiers.
 - Classement des épisodes par saison et détection des numéros depuis les noms de fichiers et dossiers.
