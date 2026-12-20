@@ -50,8 +50,12 @@ jobs:
       - name: Compile installer
         shell: pwsh
         run: |
-          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $compiler = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) {
+            $compiler = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          }
+          if (!$compiler -or !(Test-Path $compiler)) { throw "Inno Setup compiler not found. Checked: $programFilesX86\Inno Setup 6\ISCC.exe" }
           & $compiler installer\AUREL-Media.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
 
