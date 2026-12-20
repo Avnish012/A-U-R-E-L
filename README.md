@@ -1,40 +1,42 @@
 # AUREL Media
 
-Serveur multimédia personnel avec interface web pour parcourir et lire les médias stockés sur le PC serveur.
+Serveur multimédia personnel avec deux espaces web : administration du serveur et interface cinéma.
 
-## Version 0.2.0
-- Navigation Accueil, Films, Séries, Musique, Photos et gestion des bibliothèques.
-- Scan à la demande des dossiers associés (maximum 3 000 fichiers par bibliothèque).
-- Détection des formats vidéo, audio et image courants.
-- Grille de médias, recherche dans les éléments chargés et actualisation.
-- Lecture audio/vidéo dans le navigateur avec requêtes HTTP Range pour avancer dans les vidéos.
-- Affichage des photos. Les fichiers restent dans leurs dossiers d'origine.
+## Version 0.3.0 — Administration + Films
+- La page principale ouvre le centre d'administration.
+- Tableau de bord : état du serveur, nombre de bibliothèques et total de fichiers détectés.
+- Gestion des bibliothèques : ajout, consultation et retrait sans supprimer les fichiers originaux.
+- Interface Films séparée : navigation cinéma, recherche, filtres par bibliothèque, grille de médias et lecteur vidéo.
+- Scan à la demande, maximum 3 000 éléments par bibliothèque.
+- Visuels de remplacement en attendant les affiches et métadonnées automatiques.
+
+## Accès
+- Administration : http://localhost:8096/ ou http://localhost:8096/admin.html
+- Interface Films : http://localhost:8096/movies.html
 
 ## Installation Windows
-1. Télécharge ou clone le dépôt sur le PC serveur.
+1. Télécharge le dépôt et extrais-le sur le PC serveur.
 2. Installe Node.js 20+ : https://nodejs.org/
 3. Double-clique sur `start-aurel.bat`.
-4. Ouvre http://localhost:8096.
+4. Ouvre l'une des adresses ci-dessus. Depuis un autre appareil du même Wi-Fi, remplace localhost par l'adresse IP locale du PC serveur.
 
-Depuis un autre appareil du même Wi-Fi, ouvre `http://ADRESSE-IP-DU-PC:8096`.
+## Bibliothèques
+Dans l'administration, ajoute un nom, un type et le chemin d'un dossier existant sur le PC (ex. `D:\Medias\Films`). Les bibliothèques de type Films apparaissent dans l'interface Films.
 
-## Ajouter des médias
-Dans « Gérer les bibliothèques », crée une bibliothèque, choisis son type et indique un dossier existant sur le PC (ex. `D:\Medias\Films`). Ensuite, ouvre Films, Séries, Musique ou Photos dans le menu. Le scan se fait à la demande.
-
-Formats reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MP3, M4A, AAC, FLAC, OGG, OPUS, WAV, JPG, PNG, WebP, GIF, AVIF et BMP. La compatibilité de lecture dépend du navigateur et de ses codecs : certains fichiers MKV/AVI/FLAC peuvent ne pas être lus nativement.
+Formats vidéo reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MPG et MPEG. La lecture dépend des codecs pris en charge par le navigateur.
 
 ## Limites actuelles
-Les affiches et métadonnées automatiques, le regroupement intelligent des saisons/épisodes, les sous-titres, le transcodage, les comptes et les applications natives restent à développer. Le scan est effectué à la demande, sans index persistant.
+Les visuels sont des placeholders. Les affiches TMDB, fiches détaillées, regroupement des sagas, saisons/épisodes, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer.
 
 ## Sécurité
-Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est encore configuré. Ne redirige pas le port 8096 sur le routeur et n'expose pas ce serveur à Internet. N'ajoute que les dossiers que tu souhaites partager sur ton réseau local.
+Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirige pas le port 8096 sur le routeur et n'expose pas le serveur à Internet.
 
 ## Journal
+### 0.3.0 — Administration et Films
+- Deux espaces web distincts.
+- Tableau de bord et gestion des bibliothèques.
+- Interface cinéma dédiée aux bibliothèques de films.
 ### 0.2.0 — Interface multimédia
-- Ajout de l'accueil et de la navigation par catégories.
-- Ajout du scan des fichiers locaux, de la grille et de la recherche.
-- Ajout du lecteur audio/vidéo et de l'affichage des photos.
-- Ajout du streaming HTTP avec prise en charge des plages d'octets.
-
+- Scan des fichiers, grille et lecture navigateur.
 ### 0.1.0 — Fondation
 - Serveur local et gestion des bibliothèques.
