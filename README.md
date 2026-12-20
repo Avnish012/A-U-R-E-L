@@ -82,7 +82,7 @@ flutter pub get
 flutter run
 ```
 
-Le workflow GitHub Actions `.github/workflows/android.yml` construit l'APK Android de test.
+Le workflow GitHub Actions `.github/workflows/android.yml` génère le projet Android si nécessaire, impose explicitement le marqueur Android embedding v2 dans le manifeste (obligatoire avec Flutter 3.50), puis analyse et compile l'APK. Le dossier `android/` est généré dans le runner et n'est pas encore versionné dans le dépôt.
 
 ## Sécurité et droits
 
