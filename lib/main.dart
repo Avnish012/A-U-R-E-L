@@ -31,7 +31,7 @@ class AurelApp extends StatelessWidget {
 enum AppTab { home, search, library }
 
 class Song {
-  const Song(this.title, this.artist, this.colors, {this.path, this.artwork});
+  Song(this.title, this.artist, this.colors, {this.path, this.artwork});
   final String title, artist;
   final List<Color> colors;
   final String? path;
