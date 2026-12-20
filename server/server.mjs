@@ -15,7 +15,7 @@ async function stream(req,res,lib,relative){const root=path.resolve(lib.path),fi
 async function tmdbMetadata(type,title,year){
  const cfg=await readTmdb();if(!cfg.token)throw Error("TMDB n'est pas configuré. Ouvrez Administration.");
  const cacheFile=path.join(DATA,"tmdb-cache.json");let cache={};try{cache=JSON.parse(await fs.readFile(cacheFile,"utf8"))}catch{}
- const key=[type,title.toLocaleLowerCase("fr"),year||""].join("|");if(cache[key]&&cache[key].castDetails&&cache[key].directors&&cache[key].recommendations)return cache[key];
+ const key=[type,title.toLocaleLowerCase("fr"),year||""].join("|");if(cache[key]&&Object.hasOwn(cache[key],"logo")&&cache[key].castDetails&&cache[key].directors&&cache[key].recommendations)return cache[key];
  const endpoint=type==="tv"?"tv":"movie",params=new URLSearchParams({query:title,language:"fr-FR",include_adult:"false"});if(year)params.set(type==="tv"?"first_air_date_year":"year",year);
  const headers={Authorization:"Bearer "+cfg.token,Accept:"application/json"};
  async function request(url){const r=await fetch(url,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("TMDB a répondu "+r.status);return r.json()}
