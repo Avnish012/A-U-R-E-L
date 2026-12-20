@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 void main() => runApp(const AurelApp());
@@ -50,6 +51,7 @@ class _AurelHomeState extends State<AurelHome> {
   AppTab tab = AppTab.home;
   Song current = samples.first;
   bool playing = false;
+  bool _isPickingFiles = false;
   String query = '';
 
   @override
@@ -61,18 +63,39 @@ class _AurelHomeState extends State<AurelHome> {
   void dispose() { player.dispose(); super.dispose(); }
 
   Future<void> importSongs() async {
+    // Prevent a second native picker request while Android is still displaying one.
+    if (_isPickingFiles || !mounted) return;
+    setState(() => _isPickingFiles = true);
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: true);
-      if (result == null) return;
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.audio,
+        allowMultiple: true,
+      );
+      if (result == null || !mounted) return;
       final added = result.files.where((f) => f.path != null).map((f) {
         final title = f.name.contains('.') ? f.name.substring(0, f.name.lastIndexOf('.')) : f.name;
         return Song(title, 'On this device', const [Color(0xFF80684F), Color(0xFF292A38)], path: f.path);
       }).toList();
-      if (!mounted) return;
       setState(() => songs.insertAll(0, added));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${added.length} audio files imported')));
+      if (added.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${added.length} audio files imported')),
+        );
+      }
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final message = e.code == 'already_active'
+          ? 'The file picker is already open. Finish or close the current selection first.'
+          : 'Import failed: ${e.message ?? e.code}';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Import failed: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Import failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isPickingFiles = false);
     }
   }
 
@@ -103,7 +126,7 @@ class _AurelHomeState extends State<AurelHome> {
       const SizedBox(width: 10),
       const Text('AUREL', style: TextStyle(color: white, fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 3)),
       const Spacer(),
-      IconButton(onPressed: importSongs, tooltip: 'Import music', icon: const Icon(Icons.add_circle_outline, color: gold)),
+      IconButton(onPressed: _isPickingFiles ? null : importSongs, tooltip: 'Import music', icon: _isPickingFiles ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_circle_outline, color: gold)),
       const CircleAvatar(radius: 17, backgroundColor: panel, child: Icon(Icons.person_outline, color: gold, size: 19)),
     ]),
   );
@@ -143,7 +166,7 @@ class _AurelHomeState extends State<AurelHome> {
         const SizedBox(height: 8),
         const Text('A soundtrack\nfor right now.', style: TextStyle(color: white, fontSize: 25, height: 1.08, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
-        FilledButton.icon(onPressed: importSongs, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: bg), icon: const Icon(Icons.add, size: 18), label: const Text('Add your music')),
+        FilledButton.icon(onPressed: _isPickingFiles ? null : importSongs, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: bg), icon: const Icon(Icons.add, size: 18), label: const Text('Add your music')),
       ])),
     ]),
   );
@@ -171,7 +194,7 @@ class _AurelHomeState extends State<AurelHome> {
       ])),
       const SizedBox(height: 14),
       Expanded(child: ListView(children: (favourites.isNotEmpty ? favourites : local).map(songRow).toList())),
-      TextButton.icon(onPressed: importSongs, icon: const Icon(Icons.add, color: gold), label: const Text('Import music', style: TextStyle(color: gold))),
+      TextButton.icon(onPressed: _isPickingFiles ? null : importSongs, icon: const Icon(Icons.add, color: gold), label: const Text('Import music', style: TextStyle(color: gold))),
     ]);
   }
 
