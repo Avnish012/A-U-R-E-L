@@ -73,7 +73,7 @@ class _AurelHomeState extends State<AurelHome> {
   final List<Song> songs = [];
   final Set<String> liked = {};
   AppTab tab = AppTab.home;
-  Song current = const Song('', '', [Color(0xFF343746), Color(0xFF171923)]);
+  Song current = Song('', '', const [Color(0xFF343746), Color(0xFF171923)]);
   int _importTotal = 0;
   int _importedCount = 0;
   bool playing = false;
