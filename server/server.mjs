@@ -35,7 +35,7 @@ async function tmdbPerson(id){
  const d=await request("https://api.themoviedb.org/3/person/"+encodeURIComponent(id)+"?language=fr-FR&append_to_response=combined_credits");
  const credits=(d.combined_credits?.cast||[]).filter(x=>x.poster_path||x.title||x.name).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,80).map(x=>({id:x.id,type:x.media_type,title:x.title||x.name,year:(x.release_date||x.first_air_date||"").slice(0,4),character:x.character||"",poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",overview:x.overview||""}));
  const result={id:d.id,name:d.name,biography:d.biography||"",birthday:d.birthday||"",place:d.place_of_birth||"",knownFor:d.known_for_department||"",profile:d.profile_path?"https://image.tmdb.org/t/p/w500"+d.profile_path:"",credits};
- cache[key]=result;await fs.writeFile(cacheFile,JSON.stringify(cache,null,2)+"\\n",{mode:0o600});return result
+ cache[key]=result;await fs.writeFile(cacheFile,JSON.stringify(cache,null,2)+"\n",{mode:0o600});return result
 }
 async function api(req,res,u){if(req.method==="GET"&&u.pathname==="/api/health")return json(res,200,{ok:true,name:"AUREL Media",version:"0.9.0"});
 if(u.pathname==="/api/tmdb"&&req.method==="GET"){const cfg=await readTmdb();return json(res,200,{configured:!!cfg.token,masked:cfg.token?"••••••••"+cfg.token.slice(-6):""})}
