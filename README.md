@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 0.6.0 — Configuration TMDB dans l’administration
+- Ajout d’un champ d’administration pour enregistrer le TMDB Read Access Token (v4), avec vérification réelle de la connexion avant sauvegarde.
+- Le token est stocké localement dans `data/tmdb.json` (dossier déjà exclu de Git par `.gitignore`) et n’est jamais renvoyé au navigateur. Les opérations de modification/suppression sont limitées au navigateur local du PC serveur.
+- Cette étape configure la connexion ; l’utilisation du service pour enrichir automatiquement les fiches, affiches et métadonnées sera ajoutée ensuite.
+
+
 Serveur multimédia personnel pour organiser et lire les médias stockés sur votre PC, avec une interface web inspirée des grandes plateformes de streaming.
 
 ## Version 0.5.0 — Fiches de films\n- Chaque carte de film ouvre désormais une fiche dédiée avec le titre nettoyé depuis le nom du fichier, l'année lorsqu'elle est présente, le format et la bibliothèque.\n- Bouton Lecture sur la fiche : lancement direct du fichier correspondant, sans revenir parcourir le dossier.\n- Les affiches officielles, dates de sortie confirmées et résumés nécessitent encore la connexion à un fournisseur de métadonnées TMDB avec une clé API.\n\n## Version 0.4.1 — Grand bandeau d'accueil
@@ -37,6 +43,8 @@ Les affiches et illustrations sont des visuels temporaires, pas des affiches off
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 0.6.0 — Configuration TMDB
+- Ajout du stockage local sécurisé du token TMDB et du test de connexion depuis l’administration.
 ### 0.5.0 — Fiches de films\n- Cartes de films ouvrant une fiche dédiée et lecture directe depuis cette fiche.\n### 0.4.1 — Grand bandeau d'accueil
 - Bandeau principal panoramique et responsive ajouté à l'accueil.
 ### 0.4.0 — Accueil, Films et Séries
