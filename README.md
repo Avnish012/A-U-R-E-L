@@ -1,84 +1,57 @@
-# AUREL
+# AUREL Media
 
-**The art of sound.**
+**Votre cinéma privé. Chez vous.**
 
-AUREL is an independent, premium music-player project. It is being built from its own codebase; it does not copy LastWave's source code or branding.
+AUREL Media est un projet indépendant composé d'un serveur multimédia auto-hébergé et d'une application Android. Le serveur fonctionne sur l'ordinateur privé de l'utilisateur et diffuse les vidéos depuis les dossiers choisis par celui-ci. Les fichiers ne sont pas téléversés sur GitHub ni sur un hébergement cloud.
 
-## Project status
+## Architecture actuelle
 
-**Phase 1 — Flutter foundation:** in progress.
+- `server/server.mjs` : serveur HTTP Node.js sans dépendance externe.
+- `server/start-windows.ps1` : assistant Windows pour choisir le dossier vidéo, générer une clé d'accès et démarrer le serveur.
+- `lib/main.dart` : application Flutter Android en français.
+- Le téléphone se connecte au serveur par son adresse IP locale et une clé d'accès.
+- Le serveur analyse récursivement les dossiers et détecte les formats MP4, MKV, AVI, MOV, M4V, WebM, MPEG, MPG et TS.
+- La lecture vidéo utilise des réponses HTTP avec prise en charge des requêtes Range pour permettre la navigation dans la vidéo.
+- L'accès aux routes de bibliothèque et de lecture est protégé par une clé Bearer. Les comparaisons de clés utilisent une comparaison à temps constant.
 
-The first commit establishes the Flutter app shell and a responsive premium dark interface for Android, Android TV layouts, and Windows.
+## Démarrer le serveur sur Windows 11
 
-### Current foundation
-- Premium dark graphite interface refreshed with deep blue-green panels and bright turquoise accents.
-- French-language interface for navigation, library actions, playback controls, lyrics tools, and import feedback.
-- Home, Search, Library, a compact now-playing bar, and a full-screen player opened from the mini-player.
-- Import audio files from the device with the system file picker.
-- File import prevents duplicate picker launches, disables import controls while the native picker is active, and reports an already-open picker without crashing.
-- Real local-file audio playback using just_audio, with play/pause, previous/next, seeking, and a queue in the full-screen player.
-- No demo tracks are shown: the library starts empty and lists only music imported by the user.
-- Embedded cover art and common title/artist tags are read from supported local audio formats using the cross-platform `audio_metadata_reader` package. A gradient artwork fallback is used when a file has no embedded cover.
-- The mini-player shows the track artwork and a live playback progress bar; tapping it opens the full-screen player.
-- The full-screen player exposes an Android native audio equalizer with per-band gain sliders and Flat, Bass, Voice, and Treble presets. Equalizer processing is applied to the player's audio pipeline on supported Android devices; it is not a decorative-only control.
-- The full-screen player includes a dedicated Lyrics view with a karaoke-style layout, a bright softly glowing active line, smooth auto-follow for timestamped lyrics, and tap-to-seek.
-- Lyrics can be read from supported embedded audio metadata, loaded from local `.lrc`/`.txt` files, or fetched online from LRCLIB using the track title and artist. Timestamped lyrics auto-follow playback; untimed lyrics are displayed without pretending to be synchronized. Lyrics loaded for a track are kept in memory during the current app session.
-- Library import displays the number of tracks processed out of the selected total.
-- Responsive navigation for compact and wide screens.
-- Local personalized recommendations rank imported tracks using liked artists and recent listening activity, with a one-tap shuffled recommendation mix and a recently played section. Recommendations are generated on-device from the user's own library; no external catalogue is implied.
-- No external music provider or streaming catalogue is connected yet.
+1. Installe Node.js 20 ou plus récent.
+2. Ouvre PowerShell dans le dossier `server` du dépôt.
+3. Lance : `powershell -ExecutionPolicy Bypass -File .\\start-windows.ps1`.
+4. Choisis le dossier qui contient tes films et tes séries.
+5. Le serveur affiche une clé privée et le port 8096. Conserve la clé.
+6. Trouve l'adresse IPv4 locale de ton ordinateur avec `ipconfig` (par exemple `192.168.1.25`).
+7. Sur le téléphone connecté au même Wi-Fi, ouvre AUREL Media et configure `http://192.168.1.25:8096` avec la clé affichée.
 
-### Planned development
-1. Add persistent library storage, metadata/duration reading, and robust playlist/queue management.
-2. Add background playback, lock-screen/media controls, and audio focus handling.
-3. Connect lawful online music sources where licensing and provider terms permit.
-4. Persist playlists, favourites, search, and listening history; the current recommendation profile is session-only.
-5. Expand lyrics support with embedded-tag extraction, provider fallback and persistent caching; current implementation supports embedded lyrics, LRCLIB online lookup and local `.lrc`/`.txt` files.
-6. Expand equalizer and audio-quality controls to other platforms; the current native equalizer is Android-only.
-7. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
-8. Add offline downloads only for audio that the selected source explicitly permits downloading.
-9. Complete Android, Android TV, and Windows packaging and testing.
+Le serveur écoute sur le réseau local. Pour l'instant, utilise-le uniquement sur un réseau privé de confiance. N'expose pas directement le port 8096 sur Internet. L'accès distant avec HTTPS/VPN et une gestion de comptes devra être ajouté avant toute utilisation hors du domicile.
 
-## Recommendations and provider connections
+## État du développement
 
-The current recommendation engine works with music imported by the user and uses favourites plus recent plays to rank a personal mix. It does not require an account. YouTube Music does not provide a general public API for accessing a user's personalized recommendations or queues, so AUREL does not claim to sign in to YouTube Music or reproduce its private recommendation feed. Any future provider integration must use an officially supported authorization and playback route.
+### Première fondation livrée dans le dépôt
+- Remplacement de l'ancien lecteur musical par une application Android orientée vidéo.
+- Écran de connexion au serveur et mémorisation locale de l'adresse et de la clé.
+- Liste de la bibliothèque, filtres Films/Séries, actualisation et lancement du lecteur.
+- Serveur local avec analyse récursive de dossiers et diffusion vidéo HTTP Range.
+- Assistant Windows qui permet de choisir le dossier sans modifier manuellement un fichier de configuration.
 
-## Music rights and sources
+### Prochaines étapes
+1. Tester le serveur sur un vrai PC Windows et vérifier la lecture sur le téléphone.
+2. Améliorer l'identification des films/séries, saisons et épisodes et ajouter les métadonnées/affiches via une source autorisée.
+3. Ajouter profils, comptes, reprise de lecture, favoris et historique persistants.
+4. Ajouter sous-titres, sélection de pistes audio et transcodage pour les formats non compatibles.
+5. Créer une interface d'administration du serveur.
+6. Préparer l'accès distant sécurisé et les applications Android TV et Windows.
 
-AUREL will only play or cache audio through sources the app is authorized to use, user-owned local files, or catalogues whose terms permit the intended use. A UI prototype is not a licensed music catalogue.
+## Sécurité et droits
+AUREL Media ne fournit aucun catalogue de films. L'utilisateur configure ses propres dossiers et doit disposer des droits nécessaires pour accéder aux vidéos qu'il diffuse. La clé du serveur est un secret : ne la publie pas dans le dépôt GitHub. La version initiale est conçue pour le réseau local privé, pas pour une exposition Internet directe.
 
-## Getting started
-
-Install the Flutter SDK, then run:
+## Développement Flutter
+Installe Flutter, puis lance :
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-For desktop development, enable the Windows desktop target in your Flutter installation. Android builds require the Android SDK.
-
-## Android APK build
-
-A GitHub Actions workflow is configured at `.github/workflows/android.yml`.
-It generates the Android platform scaffolding when needed, installs Android API 36,
-downloads Flutter dependencies first, then updates `compileSdk` to 36 in the generated
-Android app and in Android Gradle files inside the Flutter Pub plugin cache. The workflow
-verifies that `file_picker` is configured for API 36 before starting the APK build.
-The APK is signed with a temporary Android debug key for direct installation/testing, then verified with `apksigner` before it is uploaded as the **AUREL-android-apk** workflow artifact. The signing step uses single-line shell commands to avoid YAML/shell line-continuation parsing errors. This is not a production signing key; a private release keystore must be configured before public distribution.
-
-To create a build manually, open the repository's **Actions** tab, select
-**Android APK**, choose **Run workflow**, and download the artifact from the
-completed run. Workflow artifacts are temporary (14 days). This initial build
-is for testing and is not yet a production-signed distribution release.
-
-The app supports playback of audio files selected from the device, embedded artwork and basic tags for supported formats, and a full-screen player. Background playback, persistent library storage, online catalogues, and music streaming rights remain separate development tasks.
-
-## Repository workflow
-
-Before adding a feature, check this README and the existing implementation to avoid duplicates. Update this README when a feature is added, changed, or removed.
-
-
-## Interface refresh
-
-The mobile experience has been redesigned with an original AUREL visual identity: editorial hero panel, colorful mood mixes, clean track rows, a compact now-playing bar, and bottom navigation inspired by modern music apps. This is a design direction inspired by familiar music-player usability, not a copy of Spotify or another product.
+Le workflow GitHub Actions `.github/workflows/android.yml` construit l'APK Android de test.
