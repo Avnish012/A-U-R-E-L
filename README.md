@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 0.9.0 — Profils des acteurs
+- Les fiches de films affichent la distribution sous forme de portraits ronds cliquables avec le nom et le rôle.
+- Chaque portrait ouvre une page acteur dédiée avec photo, biographie, date/lieu de naissance et filmographie TMDB (films et séries, affiches et rôles).
+- Les profils et filmographies sont mis en cache dans `data/tmdb-cache.json` pour limiter les requêtes. Les informations sont fournies par TMDB.
+
+
 ## Version 0.8.0 — Distribution visible sur les cartes et chargement des fiches
 - Les petites cartes de films affichent maintenant les deux premiers acteurs fournis par TMDB, en plus du titre, de l'année et des genres.
 - La fiche détaillée affiche immédiatement un message de chargement pendant la récupération du fichier et de ses métadonnées, au lieu de laisser une page vide.
@@ -42,6 +48,8 @@ La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 0.9.0 — Profils des acteurs
+- Ajout des portraits ronds cliquables, fiches biographiques et filmographies.
 ### 0.8.0 — Distribution sur les cartes et chargement des fiches
 - Ajout des acteurs sur les cartes de films et d'un indicateur de chargement de la fiche.
 ### 0.7.0 — Métadonnées TMDB
