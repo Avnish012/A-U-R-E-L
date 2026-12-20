@@ -1,40 +1,44 @@
 # AUREL Media
 
-Serveur multimédia personnel avec deux espaces web : administration du serveur et interface cinéma.
+Serveur multimédia personnel pour organiser et lire les médias stockés sur votre PC, avec une interface web inspirée des grandes plateformes de streaming.
 
-## Version 0.3.0 — Administration + Films
-- La page principale ouvre le centre d'administration.
-- Tableau de bord : état du serveur, nombre de bibliothèques et total de fichiers détectés.
-- Gestion des bibliothèques : ajout, consultation et retrait sans supprimer les fichiers originaux.
-- Interface Films séparée : navigation cinéma, recherche, filtres par bibliothèque, grille de médias et lecteur vidéo.
-- Scan à la demande, maximum 3 000 éléments par bibliothèque.
-- Visuels de remplacement en attendant les affiches et métadonnées automatiques.
+## Version 0.4.0 — Accueil, Films et Séries
+- Nouvel accueil AUREL avec navigation principale, bannière éditoriale, accès rapide aux Films et Séries et section des médias récemment modifiés.
+- Refonte visuelle des pages Films et Séries dans un style streaming premium : thème nuit, accents violets, grandes bannières, cartes et navigation commune.
+- Nouvelle page Séries : lit les bibliothèques de type Séries, regroupe les fichiers par dossier de premier niveau et permet de lancer chaque épisode.
+- Accès direct à l'administration depuis la navigation.
+- Le serveur possédait déjà la prise en charge technique du type de bibliothèque `shows`, du scan des fichiers et du streaming : cette version ajoute l'interface dédiée qui manquait.
 
 ## Accès
-- Administration : http://localhost:8096/ ou http://localhost:8096/admin.html
-- Interface Films : http://localhost:8096/movies.html
+- Accueil : http://localhost:8096/ (redirigé vers home)
+- Films : http://localhost:8096/movies.html
+- Séries : http://localhost:8096/series.html
+- Administration : http://localhost:8096/admin.html
 
 ## Installation Windows
-1. Télécharge le dépôt et extrais-le sur le PC serveur.
-2. Installe Node.js 20+ : https://nodejs.org/
-3. Double-clique sur `start-aurel.bat`.
-4. Ouvre l'une des adresses ci-dessus. Depuis un autre appareil du même Wi-Fi, remplace localhost par l'adresse IP locale du PC serveur.
+1. Téléchargez le dépôt et extrayez-le sur le PC serveur.
+2. Installez Node.js 20+ : https://nodejs.org/
+3. Double-cliquez sur `start-aurel.bat`.
+4. Ouvrez l'une des adresses ci-dessus. Sur un autre appareil du même Wi-Fi, remplacez localhost par l'adresse IP locale du PC serveur.
 
 ## Bibliothèques
-Dans l'administration, ajoute un nom, un type et le chemin d'un dossier existant sur le PC (ex. `D:\Medias\Films`). Les bibliothèques de type Films apparaissent dans l'interface Films.
+Dans l'administration, ajoutez une bibliothèque avec un nom, un type et le chemin d'un dossier existant sur le PC (ex. `D:\\Medias\\Films` ou `D:\\Medias\\Series`). Pour les séries, placez idéalement chaque série dans son propre dossier, puis ses saisons et épisodes à l'intérieur. L'interface regroupe actuellement les épisodes selon le premier dossier sous la bibliothèque.
 
 Formats vidéo reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MPG et MPEG. La lecture dépend des codecs pris en charge par le navigateur.
 
 ## Limites actuelles
-Les visuels sont des placeholders. Les affiches TMDB, fiches détaillées, regroupement des sagas, saisons/épisodes, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer.
+Les affiches et illustrations sont des visuels temporaires, pas des affiches officielles. Les métadonnées automatiques, fiches détaillées, détection intelligente des saisons/épisodes, progression de lecture, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
 
 ## Sécurité
-Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirige pas le port 8096 sur le routeur et n'expose pas le serveur à Internet.
+Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 0.4.0 — Accueil, Films et Séries
+- Accueil de navigation et page Séries ajoutés.
+- Navigation commune et nouvelle direction visuelle streaming pour Films et Séries.
+- Mise à jour de la documentation et des adresses locales.
 ### 0.3.0 — Administration et Films
-- Deux espaces web distincts.
-- Tableau de bord et gestion des bibliothèques.
+- Deux espaces web distincts, tableau de bord et gestion des bibliothèques.
 - Interface cinéma dédiée aux bibliothèques de films.
 ### 0.2.0 — Interface multimédia
 - Scan des fichiers, grille et lecture navigateur.
