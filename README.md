@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.4.3 — Boutons du bandeau toujours visibles
+- Le résumé du grand bandeau est limité à trois lignes sur ordinateur et deux sur mobile afin qu'il ne pousse plus les actions hors écran.
+- Le titre et le logo sont contenus dans une hauteur maximale ; les boutons « Lecture » et « Plus d'informations » conservent leur espace et restent au premier plan.
+- La disposition s'adapte aux petits écrans, y compris les téléphones étroits.
+
+
 ## Version 1.4.2 — Bandeau cinéma plus élégant
 - Les titres longs du grand bandeau sont automatiquement réduits et équilibrés pour éviter qu'ils prennent toute la place.
 - Lorsque TMDB fournit un logo officiel du film ou de la série, AUREL l'affiche à la place du grand titre ; sinon le titre reste affiché avec une taille adaptée.
