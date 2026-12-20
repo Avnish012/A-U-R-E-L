@@ -1,5 +1,15 @@
 # AUREL Media
 
+## Version 1.3.0 — Lecteur avancé
+- Nouveau lecteur dédié ouvert depuis les fiches de films et d'épisodes.
+- Reprise de lecture enregistrée côté serveur dans `data/playback.json`, par bibliothèque et chemin de fichier ; la progression est restaurée au prochain lancement.
+- Contrôle de vitesse (0,5× à 2×), plein écran et choix des sous-titres.
+- Sous-titres externes `.srt` et `.vtt` détectés à côté du média ; les SRT sont convertis en WebVTT. Les pistes de sous-titres intégrées peuvent être extraites par FFmpeg.
+- FFprobe détecte les pistes audio et de sous-titres intégrées. Le choix d'une autre piste audio passe par le transcodage FFmpeg.
+- Bouton « Lire en mode compatibilité » : transcodage à la volée vers MP4 fragmenté (H.264/AAC) lorsque le navigateur ne lit pas directement le fichier.
+- FFmpeg et FFprobe doivent être installés séparément sur le PC serveur et accessibles dans le PATH Windows. Le transcodage consomme du processeur ; la recherche précise dans le flux transcodé peut être limitée.
+- La lecture directe reste prioritaire et conserve les requêtes HTTP Range pour la navigation dans les fichiers compatibles.
+
 ## Version 1.2.0 — Fiches médias complètes
 - Fiches individuelles de séries avec affiche, synopsis, note, genres, bande-annonce YouTube si disponible, distribution, créateurs, saisons et recommandations TMDB.
 - Pages dédiées aux saisons et épisodes avec résumés, images, dates, durées et navigation entre les fiches.
@@ -66,12 +76,16 @@ Dans l'administration, ajoutez une bibliothèque avec un nom, un type et le chem
 Formats vidéo reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MPG et MPEG. La lecture dépend des codecs pris en charge par le navigateur.
 
 ## Limites actuelles
-La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et peut nécessiter une correction manuelle pour les titres ambigus. La surveillance automatique fonctionne lorsque les pages du catalogue sont ouvertes (vérification toutes les 30 secondes) ; un service de surveillance en arrière-plan même lorsque le navigateur est fermé reste à développer. Les conventions de saison/épisode non standard peuvent nécessiter un ajustement. Progression de lecture, transcodage, sous-titres, comptes utilisateurs et accès distant sécurisé restent à développer. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
+La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et peut nécessiter une correction manuelle pour les titres ambigus. La surveillance automatique fonctionne lorsque les pages du catalogue sont ouvertes (vérification toutes les 30 secondes) ; un service de surveillance en arrière-plan même lorsque le navigateur est fermé reste à développer. Les conventions de saison/épisode non standard peuvent nécessiter un ajustement. Les comptes utilisateurs et l'accès distant sécurisé restent à développer. Le lecteur avancé nécessite FFmpeg/FFprobe pour l'extraction des pistes intégrées et le transcodage ; sans ces outils, la lecture directe reste disponible pour les formats pris en charge par le navigateur. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
 
 ## Sécurité
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.3.0 — Lecteur avancé
+- Ajout de la reprise de lecture, des contrôles de vitesse et de plein écran.
+- Ajout de la détection des pistes audio/sous-titres, des sous-titres externes et du transcodage FFmpeg à la demande.
+
 ### 1.2.0 — Fiches médias complètes
 - Ajout des pages série, saison et épisode ainsi que des recommandations et informations de réalisation.
 ### 1.1.0 — Bibliothèques intelligentes
