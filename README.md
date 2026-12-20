@@ -1,5 +1,12 @@
 # AUREL Media
 
+## Version 1.0.0 — Accueil dynamique
+- Le grand bandeau d'accueil sélectionne automatiquement des films et séries réellement présents dans les bibliothèques locales.
+- Le titre à la une change toutes les 5 secondes, avec affiche/fond TMDB, résumé, boutons Lecture et Plus d'informations, ainsi que commandes manuelles.
+- Lecture lance le fichier local du film ou le premier épisode trouvé pour une série ; Plus d'informations ouvre la page de film ou la page Séries.
+- Les médias du bandeau sont limités aux éléments récents enrichis depuis TMDB pour réduire le temps de chargement. Le bandeau reste sans contenu fictif.
+
+
 ## Version 0.9.0 — Profils des acteurs
 - Les fiches de films affichent la distribution sous forme de portraits ronds cliquables avec le nom et le rôle.
 - Chaque portrait ouvre une page acteur dédiée avec photo, biographie, date/lieu de naissance et filmographie TMDB (films et séries, affiches et rôles).
@@ -48,6 +55,8 @@ La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
 
 ## Journal
+### 1.0.0 — Accueil dynamique
+- Ajout d'un carrousel automatique de films et séries du serveur, rotation de cinq secondes, commandes, résumé et lecture locale.
 ### 0.9.0 — Profils des acteurs
 - Ajout des portraits ronds cliquables, fiches biographiques et filmographies.
 ### 0.8.0 — Distribution sur les cartes et chargement des fiches
