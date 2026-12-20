@@ -11,11 +11,11 @@ import 'package:http/http.dart' as http;
 
 void main() => runApp(const AurelApp());
 
-const bg = Color(0xFF090A0E);
-const panel = Color(0xFF191B22);
-const gold = Color(0xFFE2C58D);
-const muted = Color(0xFF969BA8);
-const white = Color(0xFFF7F5F0);
+const bg = Color(0xFF10191D);
+const panel = Color(0xFF202B31);
+const gold = Color(0xFF19B5D8);
+const muted = Color(0xFF9AAAB2);
+const white = Color(0xFFF2F7F8);
 
 class AurelApp extends StatelessWidget {
   const AurelApp({super.key});
@@ -69,7 +69,8 @@ class AurelHome extends StatefulWidget {
 }
 
 class _AurelHomeState extends State<AurelHome> {
-  final AudioPlayer player = AudioPlayer();
+  final AndroidEqualizer equalizer = AndroidEqualizer();
+  late final AudioPlayer player = AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [equalizer]));
   final List<Song> songs = [];
   final Set<String> liked = {};
   AppTab tab = AppTab.home;
@@ -106,13 +107,13 @@ class _AurelHomeState extends State<AurelHome> {
         final fallbackTitle = picked.name.contains('.')
             ? picked.name.substring(0, picked.name.lastIndexOf('.')) : picked.name;
         String title = fallbackTitle;
-        String artist = 'Unknown artist';
+        String artist = 'Artiste inconnu';
         Uint8List? cover;
         List<LyricLine>? embeddedLyrics;
         try {
           final metadata = readMetadata(File(path), getImage: true);
           title = metadata.title?.trim().isNotEmpty == true ? metadata.title!.trim() : fallbackTitle;
-          artist = metadata.artist?.trim().isNotEmpty == true ? metadata.artist!.trim() : 'Unknown artist';
+          artist = metadata.artist?.trim().isNotEmpty == true ? metadata.artist!.trim() : 'Artiste inconnu';
           if (metadata.pictures.isNotEmpty) cover = metadata.pictures.first.bytes;
           final lyricText = metadata.lyrics?.trim();
           if (lyricText != null && lyricText.isNotEmpty) embeddedLyrics = LyricLine.parseLrc(lyricText);
@@ -128,7 +129,7 @@ class _AurelHomeState extends State<AurelHome> {
       setState(() => songs.insertAll(0, added));
       if (added.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${added.length} tracks added to your library')),
+          SnackBar(content: Text('${added.length} morceaux ajoutés à votre bibliothèque')),
         );
       }
     } on PlatformException catch (e) {
@@ -140,7 +141,7 @@ class _AurelHomeState extends State<AurelHome> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Import failed: $e')),
+          SnackBar(content: Text('Échec de l’importation : $e')),
         );
       }
     } finally {
@@ -150,11 +151,11 @@ class _AurelHomeState extends State<AurelHome> {
 
   Future<void> playSong(Song song) async {
     if (song.path == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This is sample artwork. Import a music file to play audio.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Importez un fichier audio pour commencer la lecture.')));
       return;
     }
     try { setState(() => current = song); await player.setFilePath(song.path!); await player.play(); }
-    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playback error: $e'))); }
+    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur de lecture : $e'))); }
   }
 
   void toggleLike(Song song) => setState(() { if (!liked.add(song.title)) liked.remove(song.title); });
@@ -175,7 +176,7 @@ class _AurelHomeState extends State<AurelHome> {
       const SizedBox(width: 10),
       const Text('AUREL', style: TextStyle(color: white, fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: 3)),
       const Spacer(),
-      IconButton(onPressed: _isPickingFiles ? null : importSongs, tooltip: 'Import music', icon: _isPickingFiles ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_circle_outline, color: gold)),
+      IconButton(onPressed: _isPickingFiles ? null : importSongs, tooltip: 'Importer de la musique', icon: _isPickingFiles ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_circle_outline, color: gold)),
       const CircleAvatar(radius: 17, backgroundColor: panel, child: Icon(Icons.person_outline, color: gold, size: 19)),
     ]),
   );
@@ -183,25 +184,25 @@ class _AurelHomeState extends State<AurelHome> {
   Widget homePage() => CustomScrollView(slivers: [
     SliverToBoxAdapter(child: header()),
     SliverPadding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 10), sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('GOOD EVENING', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.3)),
+      const Text('BONNE ÉCOUTE', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.3)),
       const SizedBox(height: 8),
-      const Text('Feel every\nfrequency.', style: TextStyle(color: white, fontSize: 35, height: 1.04, fontWeight: FontWeight.w900, letterSpacing: -1)),
+      const Text('Ressentez chaque\nfréquence.', style: TextStyle(color: white, fontSize: 35, height: 1.04, fontWeight: FontWeight.w900, letterSpacing: -1)),
       const SizedBox(height: 8),
-      const Text('A soundtrack for every side of you.', style: TextStyle(color: muted, fontSize: 13)),
+      const Text('Une bande-son pour chaque instant.', style: TextStyle(color: muted, fontSize: 13)),
       const SizedBox(height: 22),
       heroCard(),
       const SizedBox(height: 28),
-      sectionTitle('Made for your mood'),
+      sectionTitle('Selon votre humeur'),
       const SizedBox(height: 13),
       SizedBox(height: 148, child: ListView(scrollDirection: Axis.horizontal, children: const [
-        MoodCard('Deep Focus', 'Stay in the zone', [Color(0xFF315B65), Color(0xFF182C3B)], Icons.blur_on),
-        MoodCard('After Hours', 'Own the night', [Color(0xFF765078), Color(0xFF2B203A)], Icons.nightlight_round),
-        MoodCard('Golden Days', 'A brighter mood', [Color(0xFFB27A42), Color(0xFF573B32)], Icons.wb_sunny_outlined),
+        MoodCard('Concentration', 'Restez concentré', [Color(0xFF315B65), Color(0xFF182C3B)], Icons.blur_on),
+        MoodCard('Après minuit', 'Vivez la nuit', [Color(0xFF765078), Color(0xFF2B203A)], Icons.nightlight_round),
+        MoodCard('Jours dorés', 'Une humeur lumineuse', [Color(0xFFB27A42), Color(0xFF573B32)], Icons.wb_sunny_outlined),
       ])),
       const SizedBox(height: 27),
-      sectionTitle('Your music'),
+      sectionTitle('Votre musique'),
       const SizedBox(height: 8),
-      if (songs.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 18), child: Text('Your library is empty. Import music to get started.', style: TextStyle(color: muted))),
+      if (songs.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 18), child: Text('Votre bibliothèque est vide. Importez vos morceaux pour commencer.', style: TextStyle(color: muted))),
     ]))),
     SliverPadding(padding: const EdgeInsets.fromLTRB(13, 0, 13, 24), sliver: SliverList(delegate: SliverChildBuilderDelegate((c, i) => songRow(songs[i]), childCount: songs.length))),
   ]);
@@ -212,11 +213,11 @@ class _AurelHomeState extends State<AurelHome> {
     child: Stack(children: [
       Positioned(right: -20, top: -24, child: Icon(Icons.album_rounded, size: 205, color: Colors.white.withValues(alpha: .06))),
       Padding(padding: const EdgeInsets.all(21), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-        const Text('THE AUREL MIX', style: TextStyle(color: gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
+        const Text('LE MIX AUREL', style: TextStyle(color: gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        const Text('A soundtrack\nfor right now.', style: TextStyle(color: white, fontSize: 25, height: 1.08, fontWeight: FontWeight.w800)),
+        const Text('La musique\npour maintenant.', style: TextStyle(color: white, fontSize: 25, height: 1.08, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
-        FilledButton.icon(onPressed: _isPickingFiles ? null : importSongs, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: bg), icon: const Icon(Icons.add, size: 18), label: const Text('Add your music')),
+        FilledButton.icon(onPressed: _isPickingFiles ? null : importSongs, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: bg), icon: const Icon(Icons.add, size: 18), label: const Text('Ajouter ma musique')),
       ])),
     ]),
   );
@@ -225,8 +226,8 @@ class _AurelHomeState extends State<AurelHome> {
 
   Widget searchPage() => Column(children: [
     header(),
-    const Padding(padding: EdgeInsets.fromLTRB(22, 8, 22, 16), child: Align(alignment: Alignment.centerLeft, child: Text('Search', style: TextStyle(color: white, fontSize: 30, fontWeight: FontWeight.w900)))),
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: TextField(onChanged: (v) => setState(() => query = v), decoration: InputDecoration(hintText: 'Songs, artists, albums', prefixIcon: const Icon(Icons.search, color: gold), filled: true, fillColor: panel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none)))),
+    const Padding(padding: EdgeInsets.fromLTRB(22, 8, 22, 16), child: Align(alignment: Alignment.centerLeft, child: Text('Rechercher', style: TextStyle(color: white, fontSize: 30, fontWeight: FontWeight.w900)))),
+    Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: TextField(onChanged: (v) => setState(() => query = v), decoration: InputDecoration(hintText: 'Titres, artistes, albums', prefixIcon: const Icon(Icons.search, color: gold), filled: true, fillColor: panel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none)))),
     const SizedBox(height: 12),
     Expanded(child: ListView(children: songs.where((s) => '${s.title} ${s.artist}'.toLowerCase().contains(query.toLowerCase())).map(songRow).toList())),
   ]);
@@ -236,11 +237,11 @@ class _AurelHomeState extends State<AurelHome> {
     final local = songs.where((s) => s.path != null).toList();
     return Column(children: [
       header(),
-      const Padding(padding: EdgeInsets.fromLTRB(22, 8, 22, 18), child: Align(alignment: Alignment.centerLeft, child: Text('Your Library', style: TextStyle(color: white, fontSize: 30, fontWeight: FontWeight.w900)))),
+      const Padding(padding: EdgeInsets.fromLTRB(22, 8, 22, 18), child: Align(alignment: Alignment.centerLeft, child: Text('Ma bibliothèque', style: TextStyle(color: white, fontSize: 30, fontWeight: FontWeight.w900)))),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Row(children: [
-        Expanded(child: libraryCard('Liked songs', '${favourites.length} tracks', Icons.favorite, [Color(0xFF9B5A7E), Color(0xFF3A2748)])),
+        Expanded(child: libraryCard('Titres favoris', '${favourites.length} tracks', Icons.favorite, [Color(0xFF9B5A7E), Color(0xFF3A2748)])),
         const SizedBox(width: 10),
-        Expanded(child: libraryCard('On this device', '${local.length} tracks', Icons.folder, [Color(0xFF4B7180), Color(0xFF203744)])),
+        Expanded(child: libraryCard('Sur cet appareil', '${local.length} tracks', Icons.folder, [Color(0xFF4B7180), Color(0xFF203744)])),
       ])),
       const SizedBox(height: 14),
       Expanded(child: ListView(children: [
@@ -251,7 +252,7 @@ class _AurelHomeState extends State<AurelHome> {
         if (local.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('No music imported yet. Add songs from your device.', textAlign: TextAlign.center, style: TextStyle(color: muted))),
         ...local.map(songRow),
       ])),
-      TextButton.icon(onPressed: _isPickingFiles ? null : importSongs, icon: const Icon(Icons.add, color: gold), label: const Text('Import music', style: TextStyle(color: gold))),
+      TextButton.icon(onPressed: _isPickingFiles ? null : importSongs, icon: const Icon(Icons.add, color: gold), label: const Text('Importer de la musique', style: TextStyle(color: gold))),
     ]);
   }
 
@@ -287,7 +288,7 @@ class _AurelHomeState extends State<AurelHome> {
   Widget miniPlayer() => GestureDetector(
     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AurelFullPlayer(
       song: current, player: player, queue: songs, onSongChanged: (song) => setState(() => current = song),
-      isLiked: liked.contains(current.title), onLike: () => toggleLike(current),
+      isLiked: liked.contains(current.title), onLike: () => toggleLike(current), equalizer: equalizer,
     ))),
     child: Container(
       margin: const EdgeInsets.fromLTRB(12, 5, 12, 8), padding: const EdgeInsets.fromLTRB(9, 5, 5, 3),
@@ -315,9 +316,9 @@ class _AurelHomeState extends State<AurelHome> {
     decoration: const BoxDecoration(color: bg, border: Border(top: BorderSide(color: Color(0xFF22252D)))),
     padding: const EdgeInsets.only(top: 7, bottom: 5),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-      navItem(Icons.home_rounded, 'Home', AppTab.home),
-      navItem(Icons.search_rounded, 'Search', AppTab.search),
-      navItem(Icons.library_music_rounded, 'Your Library', AppTab.library),
+      navItem(Icons.home_rounded, 'Accueil', AppTab.home),
+      navItem(Icons.search_rounded, 'Rechercher', AppTab.search),
+      navItem(Icons.library_music_rounded, 'Ma bibliothèque', AppTab.library),
     ]),
   );
 
@@ -332,13 +333,14 @@ class _AurelHomeState extends State<AurelHome> {
 
 
 class AurelFullPlayer extends StatefulWidget {
-  const AurelFullPlayer({super.key, required this.song, required this.player, required this.queue, required this.onSongChanged, required this.isLiked, required this.onLike});
+  const AurelFullPlayer({super.key, required this.song, required this.player, required this.queue, required this.onSongChanged, required this.isLiked, required this.onLike, required this.equalizer});
   final Song song;
   final AudioPlayer player;
   final List<Song> queue;
   final ValueChanged<Song> onSongChanged;
   final bool isLiked;
   final VoidCallback onLike;
+  final AndroidEqualizer equalizer;
 
   @override
   State<AurelFullPlayer> createState() => _AurelFullPlayerState();
@@ -364,7 +366,7 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: bg,
-    appBar: AppBar(backgroundColor: bg, leading: IconButton(icon: const Icon(Icons.keyboard_arrow_down_rounded, color: white, size: 30), onPressed: () => Navigator.pop(context)), title: const Text('NOW PLAYING', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 2)), centerTitle: true),
+    appBar: AppBar(backgroundColor: bg, leading: IconButton(icon: const Icon(Icons.keyboard_arrow_down_rounded, color: white, size: 30), onPressed: () => Navigator.pop(context)), title: const Text('EN COURS DE LECTURE', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 2)), centerTitle: true),
     body: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(26, 12, 26, 24), child: Column(children: [
       const Spacer(),
       AspectRatio(aspectRatio: 1, child: Container(
@@ -395,9 +397,15 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
       Align(alignment: Alignment.centerRight, child: TextButton.icon(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AurelLyricsPage(song: song, player: widget.player))),
         icon: const Icon(Icons.lyrics_outlined, color: white, size: 18),
-        label: const Text('Lyrics', style: TextStyle(color: white, fontWeight: FontWeight.w700)),
+        label: const Text('Paroles', style: TextStyle(color: white, fontWeight: FontWeight.w700)),
         style: TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .07), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9)),
       )),
+      const SizedBox(height: 8),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AurelLyricsPage(song: song, player: widget.player))), icon: const Icon(Icons.lyrics_outlined, color: white), label: const Text('Paroles', style: TextStyle(color: white))),
+        const SizedBox(width: 12),
+        TextButton.icon(onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: panel, builder: (_) => AurelEqualizerSheet(equalizer: widget.equalizer)), icon: const Icon(Icons.equalizer_rounded, color: gold), label: const Text('Égaliseur', style: TextStyle(color: gold))),
+      ]),
       const SizedBox(height: 8),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         IconButton(onPressed: () { final i = widget.queue.indexOf(song); if (i > 0) select(widget.queue[i - 1]); }, icon: const Icon(Icons.skip_previous_rounded, color: white, size: 38)),
@@ -408,7 +416,7 @@ class _AurelFullPlayerState extends State<AurelFullPlayer> {
         IconButton(onPressed: () { final i = widget.queue.indexOf(song); if (i >= 0 && i < widget.queue.length - 1) select(widget.queue[i + 1]); }, icon: const Icon(Icons.skip_next_rounded, color: white, size: 38)),
       ]),
       const Spacer(),
-      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => showModalBottomSheet(context: context, backgroundColor: panel, builder: (_) => SafeArea(child: ListView(shrinkWrap: true, children: widget.queue.map((item) => ListTile(leading: const Icon(Icons.music_note, color: gold), title: Text(item.title, style: const TextStyle(color: white)), subtitle: Text(item.artist, style: const TextStyle(color: muted)), onTap: () { Navigator.pop(context); select(item); })).toList()))), icon: const Icon(Icons.queue_music, color: gold), label: const Text('Queue', style: TextStyle(color: gold)))),
+      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => showModalBottomSheet(context: context, backgroundColor: panel, builder: (_) => SafeArea(child: ListView(shrinkWrap: true, children: widget.queue.map((item) => ListTile(leading: const Icon(Icons.music_note, color: gold), title: Text(item.title, style: const TextStyle(color: white)), subtitle: Text(item.artist, style: const TextStyle(color: muted)), onTap: () { Navigator.pop(context); select(item); })).toList()))), icon: const Icon(Icons.queue_music, color: gold), label: const Text('File d’attente', style: TextStyle(color: gold)))),
     ]))),
   );
 
@@ -493,11 +501,11 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
           widget.song.lyrics = found;
           _syncActiveLine();
         } else if (mounted) {
-          setState(() => _message = 'No lyrics are available for this track.');
+          setState(() => _message = 'Aucune parole disponible pour ce morceau.');
         }
       } else if (mounted) {
         setState(() => _message = response.statusCode == 404
-            ? 'No online lyrics found. You can load an .lrc file instead.'
+            ? 'Aucune parole trouvée en ligne. Vous pouvez charger un fichier .lrc.'
             : 'Lyrics service is temporarily unavailable (' + response.statusCode.toString() + ').');
       }
     } catch (_) {
@@ -531,9 +539,9 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
     appBar: AppBar(
       backgroundColor: bg,
       leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: white)),
-      title: const Text('LYRICS', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 2.4, fontWeight: FontWeight.w800)),
+      title: const Text('PAROLES', style: TextStyle(color: muted, fontSize: 11, letterSpacing: 2.4, fontWeight: FontWeight.w800)),
       centerTitle: true,
-      actions: [IconButton(onPressed: _loadLocalLrc, tooltip: 'Load local .lrc file', icon: const Icon(Icons.folder_open_rounded, color: gold))],
+      actions: [IconButton(onPressed: _loadLocalLrc, tooltip: 'Charger un fichier .lrc', icon: const Icon(Icons.folder_open_rounded, color: gold))],
     ),
     body: SafeArea(child: Column(children: [
       Padding(
@@ -554,10 +562,10 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
         ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(_loading ? Icons.graphic_eq_rounded : Icons.lyrics_outlined, color: gold, size: 38),
             const SizedBox(height: 14),
-            Text(_loading ? 'Finding your lyrics…' : (_message ?? 'No lyrics loaded yet.'), textAlign: TextAlign.center, style: const TextStyle(color: white, fontSize: 14, height: 1.5)),
+            Text(_loading ? 'Recherche de vos paroles…' : (_message ?? 'Aucune parole chargée pour le moment.'), textAlign: TextAlign.center, style: const TextStyle(color: white, fontSize: 14, height: 1.5)),
             const SizedBox(height: 18),
-            OutlinedButton.icon(onPressed: _loadLocalLrc, icon: const Icon(Icons.folder_open_rounded), label: const Text('Open an .LRC file')),
-            if (!_loading) TextButton(onPressed: _loadOnline, child: const Text('Try online search again', style: TextStyle(color: gold))),
+            OutlinedButton.icon(onPressed: _loadLocalLrc, icon: const Icon(Icons.folder_open_rounded), label: const Text('Ouvrir un fichier .LRC')),
+            if (!_loading) TextButton(onPressed: _loadOnline, child: const Text('Réessayer la recherche en ligne', style: TextStyle(color: gold))),
           ])))
         : ListView.builder(
             controller: _scroll,
@@ -596,12 +604,65 @@ class _AurelLyricsPageState extends State<AurelLyricsPage> {
         child: Row(children: [
           const Icon(Icons.auto_awesome, color: gold, size: 15),
           const SizedBox(width: 8),
-          Expanded(child: Text(_lines.any((line) => line.time != null) ? 'SYNCED LYRICS  •  TAP A LINE TO SEEK' : 'LYRICS', style: const TextStyle(color: muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800))),
-          TextButton(onPressed: _loadLocalLrc, child: const Text('LOCAL .LRC', style: TextStyle(color: gold, fontSize: 10, letterSpacing: 1))),
+          Expanded(child: Text(_lines.any((line) => line.time != null) ? 'PAROLES SYNCHRONISÉES  •  TOUCHEZ UNE LIGNE POUR AVANCER' : 'PAROLES', style: const TextStyle(color: muted, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: _loadLocalLrc, child: const Text('FICHIER .LRC', style: TextStyle(color: gold, fontSize: 10, letterSpacing: 1))),
         ]),
       ),
     ])),
   );
+}
+
+
+class AurelEqualizerSheet extends StatefulWidget {
+  const AurelEqualizerSheet({super.key, required this.equalizer});
+  final AndroidEqualizer equalizer;
+  @override
+  State<AurelEqualizerSheet> createState() => _AurelEqualizerSheetState();
+}
+class _AurelEqualizerSheetState extends State<AurelEqualizerSheet> {
+  AndroidEqualizerParameters? parameters;
+  bool enabled = false;
+  String preset = 'Personnalisé';
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    try { final p = await widget.equalizer.parameters; if (!mounted) return; await widget.equalizer.setEnabled(true); setState(() { parameters = p; enabled = true; }); }
+    catch (_) { if (mounted) setState(() => enabled = false); }
+  }
+  Future<void> _preset(String name, List<double> gains) async {
+    final p = parameters; if (p == null) return;
+    for (var i = 0; i < p.bands.length; i++) { await p.bands[i].setGain(gains[i.clamp(0, gains.length - 1)]); }
+    if (mounted) setState(() => preset = name);
+  }
+  @override
+  Widget build(BuildContext context) {
+    final p = parameters;
+    return SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 24), child: p == null
+      ? Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.equalizer_rounded, color: gold, size: 34),
+          const SizedBox(height: 12),
+          const Text('Égaliseur indisponible', style: TextStyle(color: white, fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text('L’égaliseur natif est disponible sur Android.', style: TextStyle(color: muted)),
+          TextButton(onPressed: _load, child: const Text('Réessayer')),
+        ])
+      : Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [const Expanded(child: Text('Égaliseur audio', style: TextStyle(color: white, fontSize: 20, fontWeight: FontWeight.bold))), Switch(value: enabled, activeColor: gold, onChanged: (v) async { await widget.equalizer.setEnabled(v); if (mounted) setState(() => enabled = v); })]),
+          Align(alignment: Alignment.centerLeft, child: Text('PRÉRÉGLAGES', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.5))),
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, children: [
+            ActionChip(label: const Text('Plat'), onPressed: () => _preset('Plat', List.filled(p.bands.length, 0))),
+            ActionChip(label: const Text('Basses'), onPressed: () => _preset('Basses', List.generate(p.bands.length, (i) => i < 2 ? 5.0 : -1.0))),
+            ActionChip(label: const Text('Voix'), onPressed: () => _preset('Voix', List.generate(p.bands.length, (i) => i >= 2 && i <= 4 ? 3.0 : -1.0))),
+            ActionChip(label: const Text('Aigus'), onPressed: () => _preset('Aigus', List.generate(p.bands.length, (i) => i >= p.bands.length - 2 ? 5.0 : -1.0))),
+          ]),
+          const SizedBox(height: 12),
+          SizedBox(height: 180, child: Row(children: p.bands.map((band) => Expanded(child: Column(children: [
+            Expanded(child: RotatedBox(quarterTurns: 3, child: Slider(value: band.gain.clamp(p.minDecibels, p.maxDecibels).toDouble(), min: p.minDecibels, max: p.maxDecibels, activeColor: gold, onChanged: enabled ? (v) { band.setGain(v); setState(() => preset = 'Personnalisé'); } : null))),
+            Text(band.centerFrequency >= 1000 ? '${(band.centerFrequency / 1000).toStringAsFixed(1)}k' : '${band.centerFrequency.round()}', style: const TextStyle(color: muted, fontSize: 9)),
+          ]))).toList())),
+          Text(preset, style: const TextStyle(color: gold, fontWeight: FontWeight.bold)),
+        ])));
+  }
 }
 
 class MoodCard extends StatelessWidget {
