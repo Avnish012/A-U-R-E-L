@@ -64,8 +64,8 @@ jobs:
           for gradle_file in gradle_files:
               source = gradle_file.read_text()
               updated, count = re.subn(
-                  r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)",
-                  r"\\g<1>36",
+                  r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\\d+)",
+                  r"\g<1>36",
                   source,
               )
               if count:
@@ -78,8 +78,8 @@ jobs:
           ]
           if not picker_files:
               raise SystemExit("Could not locate file_picker Android Gradle file in the Pub cache")
-          picker_text = "\\n".join(path.read_text() for path in picker_files)
-          if not re.search(r"(?m)^\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?36\\s*$", picker_text):
+          picker_text = "\n".join(path.read_text() for path in picker_files)
+          if not re.search(r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?36\s*$", picker_text):
               raise SystemExit("file_picker compileSdk was not successfully set to 36")
 
           print("compileSdk=36 configured in: " + ", ".join(changed))
