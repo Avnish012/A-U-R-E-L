@@ -11,7 +11,8 @@ AUREL is an independent, premium music-player project. It is being built from it
 The first commit establishes the Flutter app shell and a responsive premium dark interface for Android, Android TV layouts, and Windows.
 
 ### Current foundation
-- Premium dark graphite interface with champagne-gold accents.
+- Premium dark graphite interface refreshed with deep blue-green panels and bright turquoise accents.
+- French-language interface for navigation, library actions, playback controls, lyrics tools, and import feedback.
 - Home, Search, Library, a compact now-playing bar, and a full-screen player opened from the mini-player.
 - Import audio files from the device with the system file picker.
 - File import prevents duplicate picker launches, disables import controls while the native picker is active, and reports an already-open picker without crashing.
@@ -19,6 +20,7 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 - No demo tracks are shown: the library starts empty and lists only music imported by the user.
 - Embedded cover art and common title/artist tags are read from supported local audio formats using the cross-platform `audio_metadata_reader` package. A gradient artwork fallback is used when a file has no embedded cover.
 - The mini-player shows the track artwork and a live playback progress bar; tapping it opens the full-screen player.
+- The full-screen player exposes an Android native audio equalizer with per-band gain sliders and Flat, Bass, Voice, and Treble presets. Equalizer processing is applied to the player's audio pipeline on supported Android devices; it is not a decorative-only control.
 - The full-screen player includes a dedicated Lyrics view with a karaoke-style layout, a bright softly glowing active line, smooth auto-follow for timestamped lyrics, and tap-to-seek.
 - Lyrics can be read from supported embedded audio metadata, loaded from local `.lrc`/`.txt` files, or fetched online from LRCLIB using the track title and artist. Timestamped lyrics auto-follow playback; untimed lyrics are displayed without pretending to be synchronized. Lyrics loaded for a track are kept in memory during the current app session.
 - Library import displays the number of tracks processed out of the selected total.
@@ -31,7 +33,7 @@ The first commit establishes the Flutter app shell and a responsive premium dark
 3. Connect lawful online music sources where licensing and provider terms permit.
 4. Add playlists, favourites, search, and listening history.
 5. Expand lyrics support with embedded-tag extraction, provider fallback and persistent caching; current implementation supports embedded lyrics, LRCLIB online lookup and local `.lrc`/`.txt` files.
-6. Add equalizer and audio-quality controls where supported by the platform.
+6. Expand equalizer and audio-quality controls to other platforms; the current native equalizer is Android-only.
 7. Build DJ tools: BPM/key analysis, beat-aware transitions, and Automix.
 8. Add offline downloads only for audio that the selected source explicitly permits downloading.
 9. Complete Android, Android TV, and Windows packaging and testing.
