@@ -1,3 +1,9 @@
+## Version 1.6.6 — Page Films avec la nouvelle interface
+- Refonte de la page Films avec la même navigation latérale sur ordinateur, barre supérieure et navigation inférieure sur téléphone que l'accueil.
+- Suppression de l'ancien grand sous-bandeau éditorial de la page Films ; la bibliothèque apparaît directement sous le titre compact.
+- Les films sont présentés dans une grille de cartes horizontales 16:9, avec les images de fond TMDB en priorité et l'affiche en solution de repli.
+- Recherche, sélection des bibliothèques, métadonnées TMDB, ouverture des fiches individuelles et actualisation automatique sont conservées.
+
 ## Version 1.6.5 — Accueil compact sans grande bannière
 - Suppression visuelle du grand bandeau « À la une » sur l'accueil : les rangées de films et séries apparaissent directement sous la navigation.
 - Conservation des rangées horizontales (Ajouts récents, Films, Séries, Noël et genres), de la recherche et des cartes ouvrant les fiches médias.
