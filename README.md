@@ -1,3 +1,9 @@
+## Version 1.10.8 — Protection des aperçus FFmpeg
+- Limitation à deux générations d'aperçus simultanées pour éviter que les déplacements rapides ou plusieurs lecteurs ne saturent le PC.
+- Arrêt forcé d'une génération qui dépasse 15 secondes ; une demande trop volumineuse est interrompue au-delà de 2 Mo.
+- Les aperçus déjà en cache restent servis immédiatement ; les demandes supplémentaires reçoivent une réponse HTTP 429 temporaire plutôt que de lancer d'autres processus FFmpeg.
+- Vérification syntaxique statique et contrôle des limites ; comportement réel à confirmer sur le PC avec FFmpeg et plusieurs demandes.
+
 ## Version 1.10.7 — Recherche élargie des bandes-annonces
 - Les requêtes TMDB des films et séries demandent maintenant les vidéos en français, en anglais et sans langue indiquée, au lieu de dépendre uniquement de la langue de la fiche.
 - Sélection prioritaire d'une bande-annonce YouTube en français, puis en anglais, puis sans langue ; une autre bande-annonce YouTube reste utilisée en dernier recours.
