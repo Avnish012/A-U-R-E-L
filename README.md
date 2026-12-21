@@ -1,3 +1,12 @@
+## Version 1.9.0 — AUREL Player Premium Cinema
+- Refonte du lecteur selon le concept validé : mélange Premium Glass et cinéma immersif, noir profond, violet lumineux et panneaux translucides.
+- Remplacement des contrôles natifs visibles du navigateur par des commandes AUREL : lecture/pause, retour/avance de 10 secondes, volume, progression et plein écran.
+- Les commandes se masquent pendant la lecture et réapparaissent au mouvement de la souris ou au toucher ; raccourcis clavier ajoutés.
+- Réglages regroupés dans un panneau en verre dépoli : pistes audio, sous-titres et vitesse ; mode compatibilité FFmpeg conservé.
+- Conservation de la reprise et de la sauvegarde de progression, de la sélection audio/sous-titres et du transcodage existants.
+- Interface adaptée aux ordinateurs et aux téléphones. Le décodage reste assuré par le moteur média du système ; l'interface de contrôle est personnalisée.
+- Vérification syntaxique statique du nouveau script ; test réel de lecture et rendu à valider sur le PC serveur.
+
 ## Version 1.8.2 — Bande noire de navigation affinée
 - Réduction de la hauteur de la bande noire supérieure sur Accueil, Films, Séries et les fiches médias.
 - Conservation de la taille du logo, des icônes et des textes de navigation ; seul l'espace vertical de la barre est réduit.
