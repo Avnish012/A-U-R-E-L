@@ -623,3 +623,12 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
  padding:0!important;
  border:0!important;
 }
+
+
+/* AUREL 1.9.5 — aperçu visuel au survol de la barre de progression */
+.aurel-player-overlay-controls{position:absolute}
+.aurel-seek-preview{position:absolute;z-index:8;bottom:112px;width:190px;transform:translateX(-50%);padding:5px;border:1px solid #ffffff42;border-radius:10px;background:#100b1c;color:#fff;box-shadow:0 10px 35px #000b;pointer-events:none;overflow:hidden}
+.aurel-seek-preview[hidden]{display:none}
+.aurel-seek-preview img{display:block;width:178px;height:100px;object-fit:cover;border-radius:6px;background:#05040a}
+.aurel-seek-preview span{display:block;padding:5px 2px 1px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.aurel-seek-preview{width:150px;bottom:105px}.aurel-seek-preview img{width:138px;height:78px}}
