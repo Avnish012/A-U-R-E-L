@@ -1,3 +1,9 @@
+## Version 1.9.4 — Correction du player qui n’occupait qu’une petite zone
+- Verrouillage de la page du lecteur sur toute la fenêtre, sur ordinateur et mobile, pour empêcher les marges ou styles hérités de réduire la scène vidéo.
+- La vidéo est explicitement étirée sur toute la surface du player et reste centrée avec `object-fit: contain` : l’image entière est conservée sans découpage, avec des bandes noires si le ratio de l’écran diffère.
+- Les commandes AUREL restent superposées à la vidéo et les fonctions de lecture ne sont pas modifiées.
+- Vérification du code et des règles CSS statiquement ; rendu réel à confirmer sur le PC serveur et le téléphone.
+
 ## Version 1.9.3 — Accès direct aux fiches de séries depuis l’accueil
 - Correction du lien des cartes de séries sur l’accueil : un clic ouvre directement la fiche de la série correspondante, avec son identifiant TMDB et sa bibliothèque, au lieu de renvoyer vers la page générale Séries.
 - Correction du lien « Plus d’informations » du bandeau à la une : pour une série, il ouvre également sa fiche individuelle.
