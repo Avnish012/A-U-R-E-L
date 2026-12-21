@@ -665,3 +665,30 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
 .aurel-cinema-brand{display:flex;align-items:center;gap:10px}
 .aurel-cinema-brand img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 0 10px #a77cff77)}
 @media(max-width:700px){.aurel-brand-logo{width:126px;height:40px}.admin-sidebar .aurel-brand-logo{width:140px;height:42px}.featured-visual:after{width:43px;height:43px;right:11px;bottom:11px}}
+
+/* AUREL 1.9.8 — logos visibles, signatures stables et navigation discrète */
+.aurel-global-topbar{position:sticky;top:0;z-index:20;min-height:78px}
+.aurel-brand-logo{width:190px;height:58px;min-width:190px;flex:0 0 auto;object-fit:contain;object-position:left center;overflow:visible;filter:brightness(1.22) contrast(1.16) drop-shadow(0 2px 12px #a77cff66)}
+.admin-sidebar .aurel-brand-logo{width:196px;height:60px;min-width:196px}
+.brand{overflow:visible;flex:0 0 auto}
+.stream-card-art{overflow:hidden}
+.stream-card-art>.aurel-media-watermark{right:8px;bottom:8px;width:30px;height:30px;z-index:4;opacity:.96}
+.stream-card>.aurel-media-watermark{display:none}
+.movie-library-art>.aurel-media-watermark,.series-library-art>.aurel-media-watermark{right:8px;bottom:8px;width:30px;height:30px;z-index:5;opacity:.96}
+.movie-library-art:after,.series-library-art:after{content:none!important;display:none!important}
+.featured-visual:after{width:58px;height:58px;right:18px;bottom:18px;opacity:1;filter:brightness(1.25) drop-shadow(0 3px 12px #000)}
+.aurel-home .home-rail-wrap .home-rail{padding-left:22px;padding-right:22px}
+.aurel-home .home-rail-arrow{top:42%;bottom:auto;width:28px;height:48px;border:1px solid #ffffff18;border-radius:8px;background:linear-gradient(90deg,#090811c9,#09081185);color:#fff;font-size:25px;opacity:.38;backdrop-filter:blur(8px);transition:opacity .2s,background .2s,transform .2s}
+.aurel-home .home-rail-wrap:hover .home-rail-arrow,.aurel-home .home-rail-arrow:focus-visible{opacity:.92}
+.aurel-home .home-rail-arrow:hover:not(:disabled){background:#5e438c;color:#fff;transform:scale(1.04)}
+.aurel-home .home-rail-arrow:disabled{opacity:.06}
+.aurel-home .home-rail-prev{left:3px}
+.aurel-home .home-rail-next{right:3px}
+@media(max-width:760px){
+ .aurel-brand-logo{width:150px;height:48px;min-width:150px}
+ .admin-sidebar .aurel-brand-logo{width:156px;height:48px;min-width:156px}
+ .aurel-home .home-rail-wrap .home-rail{padding-left:18px;padding-right:18px}
+ .aurel-home .home-rail-arrow{width:25px;height:42px;top:43%;font-size:22px;opacity:.28}
+ .aurel-home .home-rail-wrap:hover .home-rail-arrow,.aurel-home .home-rail-arrow:focus-visible{opacity:.9}
+ .stream-card-art>.aurel-media-watermark{width:25px;height:25px;right:6px;bottom:6px}
+}
