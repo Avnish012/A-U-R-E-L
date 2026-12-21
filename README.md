@@ -1,7 +1,9 @@
-## Version 1.8.1 — Barre de navigation compacte
-- Réduction de la hauteur de la barre supérieure sur Accueil, Films, Séries et fiche de série.
-- Réduction de la taille du logo, de l'espacement et de la taille des liens pour libérer de la place à l'écran.
-- Navigation mobile plus compacte, sans supprimer les liens existants.
+## Version 1.8.2 — Bande noire de navigation affinée
+- Réduction de la hauteur de la bande noire supérieure sur Accueil, Films, Séries et les fiches médias.
+- Conservation de la taille du logo, des icônes et des textes de navigation ; seul l'espace vertical de la barre est réduit.
+- Sur mobile, la navigation reste sur sa deuxième ligne compacte, avec les mêmes tailles de texte qu'avant la correction.
+- Correction de la version 1.8.1 qui avait réduit les textes alors que la demande concernait uniquement le fond noir.
+
 
 ## Version 1.8.0 — Pages individuelles pour les séries
 - Un clic sur une carte de série ouvre maintenant une fiche dédiée au lieu de dérouler les épisodes dans la grille.
