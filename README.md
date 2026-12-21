@@ -1,5 +1,12 @@
 # AUREL Media
 
+## Version 1.5.1 — Accueil en rangées comme Netflix
+- Remplacement des boutons/filtres à sélectionner par des rangées de contenus visibles directement en faisant défiler la page vers le bas.
+- Rangées générées automatiquement : Ajouts récents, Tous les films, Vos séries, Films de Noël et une rangée par genre TMDB disponible dans la collection.
+- Chaque rangée possède son propre défilement horizontal à la souris ou au doigt ; les cartes ouvrent directement les pages de médias existantes.
+- La recherche en haut filtre les titres dans toutes les rangées sans obliger à choisir une catégorie.
+- Les rangées sans résultat ne sont pas affichées. La sélection Noël reste fondée sur les mots-clés présents dans les titres et résumés TMDB.
+
 ## Version 1.5.0 — Accueil avec catégories et navigation tactile
 - Ajout de filtres sur l’accueil : Tout, Nouveautés, Films, Séries et genres disponibles dans les métadonnées TMDB.
 - Ajout d’une collection « Films de Noël » basée sur les titres et résumés contenant des références explicites à Noël/Christmas.
