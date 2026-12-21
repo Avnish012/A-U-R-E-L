@@ -7,7 +7,7 @@ function cleanDisplayName(value){
  return String(value||"").replace(/\.[^.]+$/,"").replace(/[._]+/g," ")
  .replace(/\b(?:19|20)\d{2}\b/g," ")
  .replace(/\b(?:S\d{1,2}E\d{1,3}|\d{1,2}x\d{1,3})\b/ig," ")
-.replace(/\b(?:1080p|720p|2160p|4320p|4k|8k|uhd|fhd|hd|bluray|blu[ ._-]?ray|b[dr][ ._-]?rip|br[ ._-]?rip|hd[ ._-]?rip|hdrip|webrip|web[ ._-]?dl|hdtv|pdtv|dvdrip|remux|hdcam|camrip|telesync|tsrip|screener|dvdscr|x264|x265|h264|h265|hevc|avc|hdr10?|dolby[ ._-]?vision|dts(?:-hd)?|aac|ac3|eac3|ddp?\d(?:\.\d)?|proper|repack|limited|extended|unrated|readnfo|yts(?:\.mx)?|yify|rarbg|eztv|ettv|torrentgalaxy)\b/ig," ");
+.replace(/\b(?:1080p|720p|2160p|4320p|4k|8k|uhd|fhd|hd|bluray|blu[ ._-]?ray|b[dr][ ._-]?rip|br[ ._-]?rip|hd[ ._-]?rip|hdrip|webrip|web[ ._-]?dl|hdtv|pdtv|dvdrip|remux|hdcam|camrip|telesync|tsrip|screener|dvdscr|x264|x265|h264|h265|hevc|avc|hdr10?|dolby[ ._-]?vision|dts(?:-hd)?|aac|ac3|eac3|ddp?\d(?:\.\d)?|proper|repack|limited|extended|unrated|readnfo|yts(?:\.mx)?|yify|rarbg|eztv|ettv|torrentgalaxy)\b/ig," ")
  .replace(/[()[\]{}]/g," ").replace(/\s+/g," ").trim();
 }
 function cleanTitle(n){return cleanDisplayName(n)}
