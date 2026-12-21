@@ -1,3 +1,8 @@
+## Version 1.8.1 — Barre de navigation compacte
+- Réduction de la hauteur de la barre supérieure sur Accueil, Films, Séries et fiche de série.
+- Réduction de la taille du logo, de l'espacement et de la taille des liens pour libérer de la place à l'écran.
+- Navigation mobile plus compacte, sans supprimer les liens existants.
+
 ## Version 1.8.0 — Pages individuelles pour les séries
 - Un clic sur une carte de série ouvre maintenant une fiche dédiée au lieu de dérouler les épisodes dans la grille.
 - Nouvelle présentation cinéma : grande image de fond, titre, année, note, genres, résumé, affiche et bande-annonce si disponible.
