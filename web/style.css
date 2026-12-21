@@ -553,3 +553,17 @@
 .aurel-cinema-stage.controls-visible .aurel-player-overlay-controls,.aurel-cinema-stage.controls-visible .aurel-cinema-top,.aurel-cinema-stage.controls-visible .aurel-center-controls{visibility:visible}
 .aurel-player-redesign video::cue{background:#080510d9;color:#fff;font-size:1.1em;text-shadow:0 1px 3px #000}
 @media(max-width:700px){.aurel-cinema-brand svg{width:29px;height:29px}.aurel-cinema-brand{font-size:14px}.aurel-action-button{gap:6px}.aurel-action-button svg{width:16px;height:16px}}
+
+
+/* v1.9.2 — épisodes directement dans la fiche de série */
+.aurel-season-picker{display:flex;gap:10px;overflow-x:auto;padding:8px 0 18px;scrollbar-width:thin}
+.aurel-season-choice{flex:0 0 auto;border:1px solid #ffffff20;border-radius:12px;background:#151321;color:#eee;padding:12px 16px;cursor:pointer;text-align:left}
+.aurel-season-choice.active{border-color:#9b72ff;background:#30204c;box-shadow:0 0 18px #8b5cf633}
+.aurel-season-choice small{display:block;color:#b9adc9;margin-top:4px}
+.aurel-inline-episodes{display:grid;gap:12px}
+.aurel-inline-episode{display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #ffffff12;border-radius:14px;background:#11111a;min-width:0}
+.aurel-inline-episode>img,.aurel-inline-episode-placeholder{width:190px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#242130;flex:0 0 auto}
+.aurel-inline-episode-placeholder{display:grid;place-items:center;color:#c8b5ff}
+.aurel-inline-episode-copy{flex:1;min-width:0}.aurel-inline-episode-copy p{color:#b8b4c3;margin:6px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.aurel-inline-episode-copy small,.aurel-inline-missing{color:#999}
+.aurel-inline-play{border:0;border-radius:10px;background:#8756df;color:white;padding:11px 16px;cursor:pointer;white-space:nowrap}
+@media(max-width:650px){.aurel-inline-episode{flex-wrap:wrap;gap:10px}.aurel-inline-episode>img,.aurel-inline-episode-placeholder{width:100%}.aurel-inline-episode-copy{flex-basis:100%}.aurel-inline-play{width:100%}}
