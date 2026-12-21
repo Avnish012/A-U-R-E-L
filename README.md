@@ -1,3 +1,11 @@
+## Version 1.6.9 — Fiches de films et lecteur modernisés
+- La fiche individuelle d’un film reprend maintenant la navigation horizontale, les couleurs et les composants de la nouvelle interface AUREL ; elle ne renvoie plus vers l’ancien design.
+- Présentation cinéma avec image de fond TMDB, affiche, titre, année, note, genres, synopsis et bouton Lecture.
+- Les sections distribution, réalisation, recommandations et informations du fichier local sont conservées.
+- Refonte visuelle du lecteur : en-tête AUREL, retour vers la fiche, scène vidéo panoramique, contrôles audio/sous-titres/vitesse, plein écran et mode compatibilité.
+- Les fonctions existantes du lecteur sont conservées : reprise et sauvegarde de progression, détection des pistes, sous-titres et transcodage FFmpeg.
+- Vérification statique du code uniquement ; le rendu et la lecture réelle doivent encore être validés sur le PC serveur avec les fichiers et codecs installés.
+
 ## Version 1.6.8 — Navigation horizontale et page Séries harmonisée
 - Navigation commune en haut des pages Accueil, Films et Séries : Accueil, Films, Séries, Ma liste, Historique et Paramètres.
 - Retrait du menu latéral redondant sur les pages principales ; la navigation horizontale défile sur téléphone.
