@@ -1,3 +1,11 @@
+## Version 1.9.2 — Séries avec épisodes intégrés et chargement progressif
+- Les fiches de séries affichent maintenant les saisons sous forme de sélecteur et les épisodes directement sur la même page, avec images, résumés, dates, durées et bouton Lire si le fichier existe localement.
+- Ajout d'une action de lecture directe du premier épisode local disponible de la saison sélectionnée ; le guide des épisodes reste sur la fiche de la série.
+- La bibliothèque Films actualise les cartes à chaque métadonnée reçue au lieu d'attendre la fin de toutes les recherches TMDB ; les cartes locales restent visibles immédiatement.
+- Ajout d'un cache mémoire de session pour éviter de redemander plusieurs fois les mêmes métadonnées d'un film pendant la navigation.
+- Les visuels d'épisodes hors écran sont chargés progressivement ; le chargement des visuels visibles n'est pas retardé.
+- Vérification statique uniquement ; vitesse réelle et lecture des fichiers locaux à confirmer sur le PC serveur.
+
 ## Version 1.9.1 — Lecteur plein cadre et commandes intelligentes
 - Correction du masquage automatique : les commandes et l'en-tête disparaissent après le démarrage de la lecture, puis reviennent au mouvement de souris, au toucher ou au clavier.
 - Suppression des boutons de réglages et de plein écran en double ; un seul accès Audio & sous-titres et un seul bouton Plein écran restent visibles.
