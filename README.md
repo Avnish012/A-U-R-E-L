@@ -1,3 +1,10 @@
+## Version 1.6.8 — Navigation horizontale et page Séries harmonisée
+- Navigation commune en haut des pages Accueil, Films et Séries : Accueil, Films, Séries, Ma liste, Historique et Paramètres.
+- Retrait du menu latéral redondant sur les pages principales ; la navigation horizontale défile sur téléphone.
+- Refonte de la page Séries avec des cartes panoramiques 16:9 et les mêmes couleurs, espacements et grilles que la page Films.
+- Le fonctionnement existant est conservé : regroupement des épisodes, saisons, recherche, actualisation automatique, fiches TMDB et lecture des épisodes.
+- « Ma liste » et « Historique » sont affichés comme fonctionnalités à venir tant que leurs fonctions dédiées ne sont pas développées ; ils ne redirigent plus vers Films.
+
 ## Version 1.6.7 — Accueil avec grand bandeau façon Netflix
 - Réactivation du grand bandeau panoramique « À la une » sur l'accueil, avec image de fond, titre/logo TMDB, résumé et boutons Lecture / Plus d'informations.
 - Hauteur du bandeau augmentée pour retrouver une vraie zone de mise en avant, avec un cadrage et des dégradés légers qui laissent l'image visible.
