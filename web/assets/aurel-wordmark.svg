@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" role="img" aria-labelledby="title">
+<title id="title">AUREL</title>
+<defs>
+ <linearGradient id="type" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f1eaff"/><stop offset="1" stop-color="#bda0f5"/></linearGradient>
+ <linearGradient id="sub" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b991ff"/><stop offset="1" stop-color="#fff" stop-opacity=".72"/></linearGradient>
+ <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(0 0)"><path d="M58 5 105 32v60l-47 27L11 92V32Z" fill="#9b70e9" fill-opacity=".16" stroke="#e7d9ff" stroke-opacity=".85" stroke-width="1.5"/><path d="m34 86 23-48h7l24 48H73l-5-12H49l-5 12Z" fill="url(#type)" filter="url(#glow)"/><path d="M54 64h11l-6-13Z" fill="#8d65d4"/></g>
+<text x="130" y="83" fill="url(#type)" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="68" font-weight="750" letter-spacing="10">AUREL</text>
+<path d="M136 101H472" stroke="url(#sub)" stroke-width="1.2" opacity=".7"/>
+<text x="139" y="119" fill="#d8c9f2" fill-opacity=".78" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="600" letter-spacing="6">PERSONAL CINEMA</text>
+</svg>
