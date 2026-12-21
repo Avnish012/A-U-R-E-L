@@ -239,3 +239,24 @@
   background:linear-gradient(90deg,#050609c9 0%,#05060966 55%,transparent 100%),linear-gradient(0deg,#050609 0%,transparent 55%);
  }
 }
+
+
+/* AUREL 1.6.4 — image mise en valeur, fondu léger uniquement sur les bords */
+.aurel-home .featured-backdrop{background-size:cover;background-position:center center;opacity:1;filter:none}
+.aurel-home .featured-backdrop::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+  linear-gradient(90deg,#050609a8 0%,#05060948 20%,#05060910 40%,transparent 60%),
+  linear-gradient(0deg,#050609a0 0%,#05060925 12%,transparent 30%),
+  radial-gradient(ellipse at center,transparent 58%,#05060918 83%,#05060955 100%);
+}
+.aurel-home .hero-shade{
+ background:linear-gradient(90deg,#05060990 0%,#05060940 22%,#0506090c 42%,transparent 60%),linear-gradient(0deg,#05060970 0%,transparent 20%);
+}
+@media(max-width:900px){
+ .aurel-home .featured-backdrop{background-size:cover;background-position:center 28%;opacity:1;filter:none}
+ .aurel-home .featured-backdrop::after{
+  background:linear-gradient(90deg,#05060978 0%,#05060930 28%,transparent 64%),linear-gradient(0deg,#050609a8 0%,#05060935 18%,transparent 45%),radial-gradient(ellipse at center,transparent 58%,#05060920 100%);
+ }
+ .aurel-home .hero-shade{background:linear-gradient(90deg,#05060958 0%,#05060920 30%,transparent 65%),linear-gradient(0deg,#05060970 0%,transparent 34%)}
+}
