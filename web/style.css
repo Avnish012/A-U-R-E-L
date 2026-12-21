@@ -271,3 +271,25 @@
  .aurel-home .home-main{padding-top:17px}
  .aurel-home .home-shelf{margin-bottom:22px}
 }
+
+
+/* AUREL 1.6.6 — pages de bibliothèque alignées sur le nouvel accueil */
+.aurel-library-page .library-main{max-width:none;margin:0;padding:30px clamp(22px,3vw,48px) 55px}
+.aurel-library-page .library-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:8px 0 24px}
+.aurel-library-page .library-page-heading h1{font-size:clamp(32px,4vw,48px);letter-spacing:-1.5px;margin:8px 0}
+.aurel-library-page .library-page-heading p{margin:0;color:#9ca3b6;font-size:13px}
+.aurel-library-page .library-count{color:#9ca3b6;font-size:12px}
+.aurel-library-page .movie-tabs{display:flex;gap:9px;overflow-x:auto;margin:0 0 22px;padding:3px 0 9px}
+.aurel-library-page .movie-tab{flex:0 0 auto;border:1px solid #ffffff1c;border-radius:20px;padding:9px 15px;background:#15131e;color:#ddd7e8;font-size:11px;cursor:pointer}
+.aurel-library-page .movie-tab.active{background:#6500ef;border-color:#8b40ff;color:#fff}
+.aurel-library-page .movie-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px 16px}
+.aurel-library-page .movie-library-card{min-width:0;color:#f8f7fb;text-decoration:none;transition:transform .2s}
+.aurel-library-page .movie-library-card:hover{transform:translateY(-4px)}
+.aurel-library-page .movie-library-art{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#17131f;border:1px solid #ffffff12;display:grid;place-items:center;color:#bca0ef;font-size:42px}
+.aurel-library-page .movie-library-art img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.aurel-library-page .movie-library-card:hover .movie-library-art img{transform:scale(1.045)}
+.aurel-library-page .movie-library-info{display:flex;flex-direction:column;gap:5px;padding:9px 2px}
+.aurel-library-page .movie-library-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aurel-library-page .movie-library-info small{font-size:10px;color:#9ca3b6}
+.aurel-library-page .library-content{min-height:240px}
+@media(max-width:900px){.aurel-library-page .library-main{padding:22px 15px 40px}.aurel-library-page .library-page-heading{align-items:flex-start;flex-direction:column;gap:7px;margin-top:3px}.aurel-library-page .movie-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:16px 11px}.aurel-library-page .movie-library-info strong{font-size:12px}}
