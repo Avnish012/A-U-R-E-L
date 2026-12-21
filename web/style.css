@@ -198,3 +198,44 @@
 @media(max-width:900px){
  .aurel-home .home-rail .stream-card{flex-basis:clamp(175px,52vw,240px)}
 }
+
+
+/* AUREL 1.6.3 — fondu cinématique du grand bandeau */
+.aurel-home .featured-banner{
+ background:
+  radial-gradient(ellipse at 76% 42%,#32145d 0%,#120d20 43%,#050609 78%);
+}
+.aurel-home .featured-backdrop{
+ background-size:cover;
+ background-position:center 34%;
+ background-repeat:no-repeat;
+ opacity:.88;
+ filter:saturate(.88) brightness(.82);
+}
+.aurel-home .featured-backdrop::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:
+  linear-gradient(90deg,#050609 0%,#050609e8 13%,#050609a8 34%,#05060924 62%,#05060912 78%,#0506098c 100%),
+  linear-gradient(0deg,#050609 0%,#050609b8 9%,transparent 38%,#05060935 83%,#050609 100%),
+  radial-gradient(ellipse at 76% 48%,transparent 28%,#05060966 82%,#050609b8 100%);
+}
+.aurel-home .hero-shade{
+ background:
+  linear-gradient(90deg,#050609 0%,#050609d9 17%,#05060968 42%,transparent 72%),
+  linear-gradient(0deg,#050609 0%,transparent 34%,#05060922 100%);
+}
+@media(max-width:900px){
+ .aurel-home .featured-backdrop{background-size:cover;background-position:center 25%;opacity:.78}
+ .aurel-home .featured-backdrop::after{
+  background:
+   linear-gradient(90deg,#050609d9 0%,#05060970 32%,transparent 85%),
+   linear-gradient(0deg,#050609 0%,#050609c9 8%,transparent 48%,#05060940 100%),
+   radial-gradient(ellipse at 70% 42%,transparent 25%,#05060966 100%);
+ }
+ .aurel-home .hero-shade{
+  background:linear-gradient(90deg,#050609c9 0%,#05060966 55%,transparent 100%),linear-gradient(0deg,#050609 0%,transparent 55%);
+ }
+}
