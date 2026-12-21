@@ -1,3 +1,10 @@
+## Version 1.9.8 — Logos corrigés et navigation plus discrète
+- Agrandissement et amélioration du contraste du logo AUREL dans l’en-tête et l’administration pour qu’il reste lisible sur le fond sombre, y compris sur mobile.
+- Déplacement du monogramme des cartes d’accueil à l’intérieur de l’affiche : il reste maintenant ancré au coin inférieur droit de l’image pendant le survol et les animations.
+- Suppression des signatures CSS en doublon sur les affiches Films/Séries ; une seule signature contrôlée par carte est affichée, sans chevauchement.
+- Réduction des flèches de défilement horizontal : boutons plus fins, semi-transparents et visibles surtout au survol ou au focus.
+- Vérifications statiques du JavaScript et des sélecteurs CSS ; rendu visuel réel à confirmer sur le PC et les écrans mobiles.
+
 ## Version 1.9.7 — Identité AUREL Liquid Glass
 - Création de deux ressources SVG originales et redimensionnables : le logo complet AUREL (monogramme + nom) et le monogramme compact.
 - Direction visuelle violette premium avec transparence, reflets, contours lumineux et profondeur inspirés du Liquid Glass, sans dépendance à une image matricielle.
