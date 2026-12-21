@@ -1,6 +1,55 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b17"><title>AUREL · Accueil</title><link rel="stylesheet" href="/style.css"></head><body class="stream-body"><header class="stream-nav"><a class="brand" href="/home.html"><b class="brand-mark">A</b><span>AUREL <i>MEDIA</i></span></a><nav><a class="active" href="/home.html">Accueil</a><a href="/movies.html">Films</a><a href="/series.html">Séries</a></nav><label class="stream-search">⌕ <input id="home-search" type="search" placeholder="Rechercher un titre"></label><a class="admin-shortcut" href="/admin.html" title="Administration">⚙</a></header><main class="stream-main">
-<section class="featured-banner" id="home-featured" aria-label="À la une"><div class="featured-backdrop" id="hero-backdrop"></div><div class="hero-shade"></div><div class="featured-content"><span class="featured-kicker">AUREL présente</span><span class="featured-tag" id="hero-tag">À LA UNE · VOTRE COLLECTION</span><h1 id="hero-title">Découvrez<br><em>votre cinéma.</em></h1><p id="hero-overview">Chargement des films et séries de votre serveur…</p><div class="featured-buttons"><button class="featured-play" id="hero-play" type="button">▶ &nbsp; Lecture</button><a class="featured-info" id="hero-info" href="/movies.html">＋ &nbsp; Plus d'informations</a></div></div><div class="featured-visual" id="hero-visual"></div><div class="hero-controls"><button type="button" id="hero-prev" aria-label="Précédent">‹</button><div id="hero-dots" class="hero-dots"></div><button type="button" id="hero-next" aria-label="Suivant">›</button></div><div class="featured-bottom"><span id="hero-counter">VOTRE COLLECTION</span><span>FILMS &nbsp;·&nbsp; SÉRIES</span></div></section>
-<section class="stream-quicklinks"><a href="/movies.html"><span class="quick-icon">▣</span><span><b>Films</b><small>Votre collection cinéma</small></span><i>→</i></a><a href="/series.html"><span class="quick-icon">▤</span><span><b>Séries</b><small>Saisons et épisodes</small></span><i>→</i></a></section>
-<div id="home-count" class="home-total-count">Chargement de votre collection…</div><div id="home-rows"></div><div id="home-empty" class="stream-empty" hidden>Votre accueil se remplira dès que vous aurez ajouté des bibliothèques Films ou Séries depuis l'administration.</div></main>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050609">
+<title>AUREL · Accueil</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="stream-body aurel-home">
+<aside class="home-sidebar" aria-label="Navigation principale">
+  <a class="sidebar-brand" href="/home.html" aria-label="AUREL">▶</a>
+  <nav>
+    <a class="active" href="/home.html"><span>⌂</span><small>Accueil</small></a>
+    <a href="/movies.html"><span>▣</span><small>Films</small></a>
+    <a href="/series.html"><span>▤</span><small>Séries</small></a>
+    <a href="/movies.html"><span>♡</span><small>Ma liste</small></a>
+    <a href="/movies.html"><span>◷</span><small>Historique</small></a>
+    <a href="/admin.html"><span>⚙</span><small>Paramètres</small></a>
+  </nav>
+</aside>
+<header class="stream-nav home-topbar">
+  <a class="brand" href="/home.html"><b class="brand-mark">▶</b><span>AUREL</span></a>
+  <nav>
+    <a class="active" href="/home.html">⌂ &nbsp;Accueil</a>
+    <a href="/movies.html">◉ &nbsp;Films</a>
+    <a href="/series.html">▣ &nbsp;Séries</a>
+    <a href="/movies.html">♧ &nbsp;Ma liste</a>
+    <a href="/movies.html">◷ &nbsp;Historique</a>
+  </nav>
+  <label class="stream-search">⌕ <input id="home-search" type="search" placeholder="Rechercher un titre"></label>
+  <button class="home-icon-button" type="button" aria-label="Notifications">♧</button>
+  <a class="home-profile" href="/admin.html" title="Profil et paramètres">A</a>
+</header>
+<main class="stream-main home-main">
+  <section class="featured-banner" id="home-featured" aria-label="À la une">
+    <div class="featured-backdrop" id="hero-backdrop"></div><div class="hero-shade"></div>
+    <div class="featured-content">
+      <span class="featured-kicker">AUREL ORIGINAL</span><span class="featured-tag" id="hero-tag">À LA UNE · VOTRE COLLECTION</span>
+      <h1 id="hero-title">Découvrez<br><em>votre cinéma.</em></h1>
+      <p id="hero-overview">Chargement des films et séries de votre serveur…</p>
+      <div class="featured-buttons"><button class="featured-play" id="hero-play" type="button">▶ &nbsp; Lecture</button><a class="featured-info" id="hero-info" href="/movies.html">ⓘ &nbsp; Plus d'informations</a></div>
+    </div>
+    <div class="featured-visual" id="hero-visual"></div>
+    <div class="hero-controls"><button type="button" id="hero-prev" aria-label="Précédent">‹</button><div id="hero-dots" class="hero-dots"></div><button type="button" id="hero-next" aria-label="Suivant">›</button></div>
+    <div class="featured-bottom"><span id="hero-counter">VOTRE COLLECTION</span><span>FILMS &nbsp;·&nbsp; SÉRIES</span></div>
+  </section>
+  <div id="home-count" class="home-total-count">Chargement de votre collection…</div>
+  <div id="home-rows"></div>
+  <div id="home-empty" class="stream-empty" hidden>Votre accueil se remplira dès que vous aurez ajouté des bibliothèques Films ou Séries depuis l'administration.</div>
+</main>
 <div class="player-backdrop" id="home-player" hidden><section class="player-panel"><button class="close-player" id="home-player-close">✕ Fermer</button><h3 id="home-player-title">Lecture</h3><video id="home-video" controls playsinline></video></section></div>
-<footer class="stream-footer">AUREL MEDIA <span>Votre serveur multimédia personnel · This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer><script src="/home.js"></script></body></html>
+<footer class="stream-footer home-footer">AUREL MEDIA <span>Votre serveur multimédia personnel · This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer>
+<script src="/home.js"></script>
+</body></html>
