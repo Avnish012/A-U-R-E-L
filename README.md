@@ -1,5 +1,12 @@
 # AUREL Media
 
+## Version 1.5.0 — Accueil avec catégories et navigation tactile
+- Ajout de filtres sur l’accueil : Tout, Nouveautés, Films, Séries et genres disponibles dans les métadonnées TMDB.
+- Ajout d’une collection « Films de Noël » basée sur les titres et résumés contenant des références explicites à Noël/Christmas.
+- Les affiches de la sélection s’affichent dans une rangée horizontale défilable à la souris ou au doigt, avec accrochage carte par carte.
+- Le grand bandeau conserve ses flèches et ses points de navigation ; sur téléphone, un balayage gauche/droite permet aussi de passer au média précédent/suivant.
+- Les filtres utilisent les genres retournés par TMDB ; la collection Noël est une détection textuelle et peut donc ne pas reconnaître tous les films saisonniers.
+
 ## Version 1.4.4 — Nouveautés du bandeau à chaque actualisation
 - Le grand bandeau continue de privilégier les médias les plus récemment modifiés/ajoutés dans les bibliothèques.
 - À chaque rechargement de l'accueil, AUREL choisit un titre différent parmi les 12 médias récents éligibles, en évitant de reprendre celui affiché lors de la visite précédente lorsque plusieurs choix sont disponibles.
