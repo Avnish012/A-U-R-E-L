@@ -485,36 +485,44 @@
 @media(max-width:700px){.aurel-series-hero{min-height:620px;align-items:flex-end;padding:25px 20px}.aurel-series-hero:before{background-position:center top}.aurel-series-hero-shade{background:linear-gradient(0deg,#080b17 0%,#080b17e8 48%,#080b1740 100%)}.aurel-series-poster{display:none}.aurel-series-hero h1{font-size:43px}.aurel-series-section-heading{align-items:flex-start;flex-direction:column}.aurel-season-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.aurel-season-card-copy{padding:10px}.aurel-season-card-copy b{font-size:12px}}
 
 
-/* AUREL 1.8.1 — barre de navigation plus fine */
+/* AUREL 1.8.2 — bande noire de navigation affinée, sans réduire les textes */
 .aurel-home .home-topbar,
 .aurel-series-page .home-topbar,
 .aurel-series-detail-page .home-topbar,
 .aurel-detail-page .home-topbar{
- min-height:52px;height:52px;padding-top:0;padding-bottom:0;gap:clamp(10px,2vw,25px);
+ min-height:50px;height:50px;padding-top:0;padding-bottom:0;
+ gap:clamp(12px,2vw,28px);
 }
-.aurel-home .home-topbar .brand-mark,
-.aurel-series-page .home-topbar .brand-mark,
-.aurel-series-detail-page .home-topbar .brand-mark,
-.aurel-detail-page .home-topbar .brand-mark{width:27px;height:27px;border-radius:8px;font-size:15px}
 .aurel-home .home-topbar .brand,
 .aurel-series-page .home-topbar .brand,
 .aurel-series-detail-page .home-topbar .brand,
-.aurel-detail-page .home-topbar .brand{font-size:17px}
+.aurel-detail-page .home-topbar .brand{font-size:21px}
+.aurel-home .home-topbar .brand-mark,
+.aurel-series-page .home-topbar .brand-mark,
+.aurel-series-detail-page .home-topbar .brand-mark,
+.aurel-detail-page .home-topbar .brand-mark{width:35px;height:35px;font-size:20px;border-radius:11px}
 .aurel-home .home-topbar nav,
 .aurel-series-page .home-topbar nav,
 .aurel-series-detail-page .home-topbar nav,
-.aurel-detail-page .home-topbar nav{gap:clamp(11px,1.7vw,23px)}
+.aurel-detail-page .home-topbar nav{gap:clamp(14px,2.2vw,30px)}
 .aurel-home .home-topbar nav a,
 .aurel-series-page .home-topbar nav a,
 .aurel-series-detail-page .home-topbar nav a,
-.aurel-detail-page .home-topbar nav a{font-size:11px}
+.aurel-detail-page .home-topbar nav a{font-size:13px}
+.aurel-home .home-topbar .stream-search,
+.aurel-series-page .home-topbar .stream-search,
+.aurel-series-detail-page .home-topbar .stream-search,
+.aurel-detail-page .home-topbar .stream-search{min-height:34px}
 @media(max-width:760px){
  .aurel-home .home-topbar,.aurel-series-page .home-topbar,.aurel-series-detail-page .home-topbar,.aurel-detail-page .home-topbar{
-  min-height:48px;height:auto;padding:5px 12px;gap:7px
+  min-height:50px;height:auto;padding:4px 12px;gap:5px
  }
- .aurel-series-page .home-topbar nav,.aurel-series-detail-page .home-topbar nav,.aurel-detail-page .home-topbar nav{
-  order:3;width:100%;height:30px;min-height:30px;gap:16px;padding:0;overflow-x:auto;white-space:nowrap
+ .aurel-home .home-topbar .brand,.aurel-series-page .home-topbar .brand,.aurel-series-detail-page .home-topbar .brand,.aurel-detail-page .home-topbar .brand{font-size:17px}
+ .aurel-home .home-topbar .brand-mark,.aurel-series-page .home-topbar .brand-mark,.aurel-series-detail-page .home-topbar .brand-mark,.aurel-detail-page .home-topbar .brand-mark{width:30px;height:30px;font-size:17px}
+ .aurel-home .home-topbar nav,.aurel-series-page .home-topbar nav,.aurel-series-detail-page .home-topbar nav,.aurel-detail-page .home-topbar nav{
+  order:3;width:100%;height:28px;min-height:28px;gap:16px;padding:0;overflow-x:auto;white-space:nowrap
  }
- .aurel-series-page .home-topbar nav a,.aurel-series-detail-page .home-topbar nav a,.aurel-detail-page .home-topbar nav a{height:30px;font-size:10px;flex:0 0 auto}
- .aurel-home .home-topbar nav{height:30px}
+ .aurel-home .home-topbar nav a,.aurel-series-page .home-topbar nav a,.aurel-series-detail-page .home-topbar nav a,.aurel-detail-page .home-topbar nav a{
+  height:28px;font-size:11px;flex:0 0 auto
+ }
 }
