@@ -567,3 +567,59 @@
 .aurel-inline-episode-copy{flex:1;min-width:0}.aurel-inline-episode-copy p{color:#b8b4c3;margin:6px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.aurel-inline-episode-copy small,.aurel-inline-missing{color:#999}
 .aurel-inline-play{border:0;border-radius:10px;background:#8756df;color:white;padding:11px 16px;cursor:pointer;white-space:nowrap}
 @media(max-width:650px){.aurel-inline-episode{flex-wrap:wrap;gap:10px}.aurel-inline-episode>img,.aurel-inline-episode-placeholder{width:100%}.aurel-inline-episode-copy{flex-basis:100%}.aurel-inline-play{width:100%}}
+
+/* AUREL 1.9.4 — verrouillage du player sur toute la fenêtre */
+html:has(body.aurel-player-redesign),
+body.aurel-player-redesign{
+ width:100%;
+ height:100%;
+ min-height:0;
+ margin:0!important;
+ overflow:hidden!important;
+}
+body.aurel-player-redesign{
+ position:fixed;
+ inset:0;
+}
+body.aurel-player-redesign .aurel-player-shell{
+ position:fixed;
+ inset:0;
+ width:100vw!important;
+ height:100vh!important;
+ min-height:0!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+}
+@supports (height:100dvh){
+ body.aurel-player-redesign .aurel-player-shell{height:100dvh!important}
+}
+body.aurel-player-redesign .aurel-cinema-stage{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+}
+body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
+ position:absolute!important;
+ inset:0!important;
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ min-width:100%!important;
+ min-height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ aspect-ratio:auto!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+}
