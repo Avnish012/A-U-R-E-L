@@ -1,3 +1,11 @@
+## Version 1.8.0 — Pages individuelles pour les séries
+- Un clic sur une carte de série ouvre maintenant une fiche dédiée au lieu de dérouler les épisodes dans la grille.
+- Nouvelle présentation cinéma : grande image de fond, titre, année, note, genres, résumé, affiche et bande-annonce si disponible.
+- La fiche présente les saisons en cartes avec le nombre d'épisodes TMDB et le nombre de fichiers détectés localement, puis la distribution et des recommandations.
+- Les cartes de saison continuent d'ouvrir le guide des épisodes existant ; la lecture locale et le lecteur ne sont pas remplacés.
+- Si une série n'a pas encore d'identifiant TMDB dans la carte, la fiche tente une recherche à partir de son titre.
+- Vérification syntaxique statique des scripts ; affichage réel à valider sur le PC serveur.
+
 ## Version 1.7.1 — Nettoyage renforcé des tags vidéo
 - Détection supplémentaire des mentions HDRip, HD-Rip, BD-Rip, BR-Rip, BluRay, Web-DL, HDCAM, CAMRip, Telesync et Screener dans les noms affichés.
 - Correctif appliqué de façon uniforme à l’accueil, aux films, aux fiches de films, aux séries/épisodes et au lecteur.
