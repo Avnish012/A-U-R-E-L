@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.6.0 — Accueil aligné sur la maquette AUREL
+- Refonte de l'accueil avec une barre supérieure, une navigation latérale sur grand écran et une barre de navigation inférieure sur téléphone.
+- Bandeau principal panoramique avec commandes de carrousel, titre TMDB, résumé et boutons Lecture / Plus d'informations.
+- Rangées de contenus conservées (Ajouts récents, Films, Séries, Noël et genres), avec vignettes horizontales au format 16:9, défilement horizontal et navigation verticale entre les rangées.
+- Le changement concerne la présentation de l'accueil ; les pages de fiches, les bibliothèques, les métadonnées TMDB et le lecteur existants sont conservés.
+
 ## Version 1.5.1 — Accueil en rangées comme Netflix
 - Remplacement des boutons/filtres à sélectionner par des rangées de contenus visibles directement en faisant défiler la page vers le bas.
 - Rangées générées automatiquement : Ajouts récents, Tous les films, Vos séries, Films de Noël et une rangée par genre TMDB disponible dans la collection.
