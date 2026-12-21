@@ -1,3 +1,10 @@
+## Version 1.9.5 — Aperçu des scènes sur la barre de progression
+- Ajout d'une vignette de prévisualisation au survol de la barre de progression : l'image et le temps correspondant s'affichent avant de cliquer pour avancer.
+- Le serveur génère les images avec FFmpeg à intervalles de 5 secondes et conserve les aperçus en mémoire pour éviter de recalculer une image déjà demandée.
+- Les demandes sont temporisées et annulées lorsque le curseur quitte la barre ou que l'utilisateur commence à déplacer la lecture.
+- FFmpeg doit être installé sur le PC serveur et accessible dans le PATH ; sans lui, la lecture normale reste disponible mais les aperçus ne peuvent pas être générés.
+- Vérification syntaxique statique à effectuer ; rendu et génération réelle des images à valider sur le PC serveur.
+
 ## Version 1.9.4 — Correction du player qui n’occupait qu’une petite zone
 - Verrouillage de la page du lecteur sur toute la fenêtre, sur ordinateur et mobile, pour empêcher les marges ou styles hérités de réduire la scène vidéo.
 - La vidéo est explicitement étirée sur toute la surface du player et reste centrée avec `object-fit: contain` : l’image entière est conservée sans découpage, avec des bandes noires si le ratio de l’écran diffère.
