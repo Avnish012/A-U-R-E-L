@@ -1,3 +1,12 @@
+## Version 1.10.4 — Continuer à regarder
+- Ajout sur l’accueil d’une rangée « Continuer à regarder », alimentée par les progressions déjà sauvegardées par le lecteur AUREL.
+- Affichage de l’affiche du film/de la série, du titre, de l’épisode en cours pour les séries, du pourcentage regardé et du temps restant, avec une barre de progression.
+- Bouton « Reprendre » qui ouvre directement le fichier/épisode exact dans le lecteur AUREL.
+- Bouton « Recommencer » qui remet la progression de ce média à zéro avant d’ouvrir le lecteur.
+- La rangée masque les médias terminés ou presque terminés et ne s’affiche pas lorsqu’aucun média n’est en cours ; elle est masquée pendant une recherche.
+- Ajout d’un endpoint de lecture des progressions existantes ; aucun nouvel historique parallèle n’est créé.
+- Vérification syntaxique statique et contrôles de cohérence du code ; affichage et navigation réels à valider sur le PC serveur.
+
 ## Version 1.10.3 — Lecteur AUREL plus robuste
 - Fiabilisation de la sauvegarde de progression : les enregistrements sont maintenant mis en file et exécutés dans l’ordre, afin qu’une sauvegarde en cours ne bloque pas la position la plus récente.
 - Détection des erreurs de codec/format : le lecteur tente automatiquement le mode compatibilité FFmpeg en conservant la position de lecture ; un seul essai automatique est effectué par lecture pour éviter les boucles.
