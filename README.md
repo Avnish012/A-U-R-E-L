@@ -1,3 +1,9 @@
+## Version 1.9.3 — Accès direct aux fiches de séries depuis l’accueil
+- Correction du lien des cartes de séries sur l’accueil : un clic ouvre directement la fiche de la série correspondante, avec son identifiant TMDB et sa bibliothèque, au lieu de renvoyer vers la page générale Séries.
+- Correction du lien « Plus d’informations » du bandeau à la une : pour une série, il ouvre également sa fiche individuelle.
+- Si TMDB n’a pas encore fourni d’identifiant, le titre et la bibliothèque sont transmis à la fiche pour identifier la série sans recherche manuelle dans la bibliothèque.
+- Vérification de syntaxe JavaScript ; parcours visuel et navigation à confirmer sur le PC serveur.
+
 ## Version 1.9.2 — Séries avec épisodes intégrés et chargement progressif
 - Les fiches de séries affichent maintenant les saisons sous forme de sélecteur et les épisodes directement sur la même page, avec images, résumés, dates, durées et bouton Lire si le fichier existe localement.
 - Ajout d'une action de lecture directe du premier épisode local disponible de la saison sélectionnée ; le guide des épisodes reste sur la fiche de la série.
