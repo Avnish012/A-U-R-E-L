@@ -1,3 +1,9 @@
+## Version 1.10.1 — logo discret dans les rangées de l’accueil
+- Correction des règles CSS qui agrandissaient le monogramme AUREL comme s’il s’agissait de l’affiche du film.
+- Le zoom au survol s’applique désormais uniquement à l’affiche ; le monogramme reste petit, fixe et placé en bas à droite.
+- Taille adaptée aux écrans mobiles.
+- Vérification statique des sélecteurs CSS ; rendu réel à confirmer sur le PC.
+
 ## Version 1.10.0 — Correction des cartes Films et des clics
 - Suppression du redessin complet de la grille à chaque réponse TMDB : les cartes ne sont plus détruites/recréées pendant le chargement des métadonnées, ce qui pouvait interrompre un clic.
 - Animation de zoom limitée à l’affiche du film ; le petit monogramme AUREL ne zoome plus et ne clignote plus au survol.
