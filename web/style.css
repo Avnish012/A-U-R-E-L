@@ -632,3 +632,19 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
 .aurel-seek-preview img{display:block;width:178px;height:100px;object-fit:cover;border-radius:6px;background:#05040a}
 .aurel-seek-preview span{display:block;padding:5px 2px 1px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.aurel-seek-preview{width:150px;bottom:105px}.aurel-seek-preview img{width:138px;height:78px}}
+
+
+/* AUREL 1.9.6 — flèches de navigation des rangées et recherche */
+.aurel-home .home-rail-wrap{position:relative;min-width:0}
+.aurel-home .home-rail-wrap .home-rail{scroll-behavior:smooth;scrollbar-width:none;padding-left:42px;padding-right:42px}
+.aurel-home .home-rail-wrap .home-rail::-webkit-scrollbar{display:none}
+.aurel-home .home-rail-arrow{position:absolute;z-index:3;top:0;bottom:10px;width:38px;border:1px solid #ffffff20;border-radius:9px;background:#090811d9;color:#fff;font-size:34px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:.88;backdrop-filter:blur(12px);transition:background .2s,opacity .2s,transform .2s}
+.aurel-home .home-rail-arrow:hover:not(:disabled){background:#8d6bdb;color:#fff;transform:scale(1.04)}
+.aurel-home .home-rail-arrow:disabled{opacity:.18;cursor:default}
+.aurel-home .home-rail-prev{left:0}
+.aurel-home .home-rail-next{right:0}
+.aurel-home .home-rail-wrap .home-rail .stream-card{scroll-snap-align:start}
+@media(max-width:760px){
+ .aurel-home .home-rail-wrap .home-rail{padding-left:34px;padding-right:34px}
+ .aurel-home .home-rail-arrow{width:30px;font-size:27px;background:#090811e8}
+}
