@@ -1,3 +1,8 @@
+## Version 1.9.9 — Chargement des logos SVG
+- Correction du type MIME des fichiers SVG : le serveur les distribue maintenant avec `image/svg+xml`.
+- Cette correction règle l’icône d’image cassée sur les logos AUREL (wordmark et monogramme), qui étaient servis comme fichiers binaires génériques.
+- Vérification statique de la déclaration MIME ; redémarrage du serveur nécessaire pour charger le correctif.
+
 ## Version 1.9.8 — Logos corrigés et navigation plus discrète
 - Agrandissement et amélioration du contraste du logo AUREL dans l’en-tête et l’administration pour qu’il reste lisible sur le fond sombre, y compris sur mobile.
 - Déplacement du monogramme des cartes d’accueil à l’intérieur de l’affiche : il reste maintenant ancré au coin inférieur droit de l’image pendant le survol et les animations.
