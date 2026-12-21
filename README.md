@@ -1,3 +1,9 @@
+## Version 1.7.1 — Nettoyage renforcé des tags vidéo
+- Détection supplémentaire des mentions HDRip, HD-Rip, BD-Rip, BR-Rip, BluRay, Web-DL, HDCAM, CAMRip, Telesync et Screener dans les noms affichés.
+- Correctif appliqué de façon uniforme à l’accueil, aux films, aux fiches de films, aux séries/épisodes et au lecteur.
+- Les noms réels des fichiers et les chemins de lecture restent inchangés.
+- Vérification syntaxique statique des scripts après modification ; test visuel à effectuer sur le PC serveur.
+
 ## Version 1.7.0 — Nettoyage automatique des noms affichés
 - Nettoyage uniforme des titres sur Accueil, Films, fiches de films, listes d’épisodes et lecteur : retrait des tags de qualité, codecs, années techniques, noms de release comme YTS/YIFY/RARBG et autres suffixes parasites.
 - Les titres TMDB restent prioritaires ; le nom nettoyé sert de solution de secours si aucune fiche n’est trouvée.
