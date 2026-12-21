@@ -1,3 +1,9 @@
+## Version 1.6.5 — Accueil compact sans grande bannière
+- Suppression visuelle du grand bandeau « À la une » sur l'accueil : les rangées de films et séries apparaissent directement sous la navigation.
+- Conservation des rangées horizontales (Ajouts récents, Films, Séries, Noël et genres), de la recherche et des cartes ouvrant les fiches médias.
+- Espacement supérieur ajusté pour un accueil plus compact, inspiré de la présentation de bibliothèque de Plex.
+- Le carrousel reste présent dans le code mais n'occupe plus d'espace à l'écran ; les pages Films, Séries, fiches et lecteur ne sont pas modifiées.
+
 ## Version 1.6.4 — Bandeau plus lumineux et dégradés discrets
 - L'image principale conserve sa luminosité et reste visible sur une plus grande partie du bandeau.
 - Les couches sombres sont réduites et concentrées sur les bords et derrière le texte, avec un fondu plus léger en bas.
