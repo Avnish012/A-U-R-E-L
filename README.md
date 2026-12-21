@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.4.4 — Nouveautés du bandeau à chaque actualisation
+- Le grand bandeau continue de privilégier les médias les plus récemment modifiés/ajoutés dans les bibliothèques.
+- À chaque rechargement de l'accueil, AUREL choisit un titre différent parmi les 12 médias récents éligibles, en évitant de reprendre celui affiché lors de la visite précédente lorsque plusieurs choix sont disponibles.
+- Le défilement automatique et les commandes manuelles du bandeau sont conservés.
+
+
 ## Version 1.4.3 — Boutons du bandeau toujours visibles
 - Le résumé du grand bandeau est limité à trois lignes sur ordinateur et deux sur mobile afin qu'il ne pousse plus les actions hors écran.
 - Le titre et le logo sont contenus dans une hauteur maximale ; les boutons « Lecture » et « Plus d'informations » conservent leur espace et restent au premier plan.
