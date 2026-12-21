@@ -1,3 +1,9 @@
+## Version 1.6.7 — Accueil avec grand bandeau façon Netflix
+- Réactivation du grand bandeau panoramique « À la une » sur l'accueil, avec image de fond, titre/logo TMDB, résumé et boutons Lecture / Plus d'informations.
+- Hauteur du bandeau augmentée pour retrouver une vraie zone de mise en avant, avec un cadrage et des dégradés légers qui laissent l'image visible.
+- Les rangées horizontales de films et séries restent immédiatement sous le bandeau, avec défilement horizontal et cartes 16:9.
+- Adaptation de la hauteur, du texte et des commandes du bandeau aux écrans mobiles.
+
 ## Version 1.6.6 — Page Films avec la nouvelle interface
 - Refonte de la page Films avec la même navigation latérale sur ordinateur, barre supérieure et navigation inférieure sur téléphone que l'accueil.
 - Suppression de l'ancien grand sous-bandeau éditorial de la page Films ; la bibliothèque apparaît directement sous le titre compact.
