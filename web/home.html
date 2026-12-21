@@ -8,29 +8,17 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="stream-body aurel-home">
-<aside class="home-sidebar" aria-label="Navigation principale">
-  <a class="sidebar-brand" href="/home.html" aria-label="AUREL">▶</a>
-  <nav>
-    <a class="active" href="/home.html"><span>⌂</span><small>Accueil</small></a>
-    <a href="/movies.html"><span>▣</span><small>Films</small></a>
-    <a href="/series.html"><span>▤</span><small>Séries</small></a>
-    <a href="/movies.html"><span>♡</span><small>Ma liste</small></a>
-    <a href="/movies.html"><span>◷</span><small>Historique</small></a>
-    <a href="/admin.html"><span>⚙</span><small>Paramètres</small></a>
-  </nav>
-</aside>
-<header class="stream-nav home-topbar">
-  <a class="brand" href="/home.html"><b class="brand-mark">▶</b><span>AUREL</span></a>
-  <nav>
-    <a class="active" href="/home.html">⌂ &nbsp;Accueil</a>
-    <a href="/movies.html">◉ &nbsp;Films</a>
-    <a href="/series.html">▣ &nbsp;Séries</a>
-    <a href="/movies.html">♧ &nbsp;Ma liste</a>
-    <a href="/movies.html">◷ &nbsp;Historique</a>
-  </nav>
-  <label class="stream-search">⌕ <input id="home-search" type="search" placeholder="Rechercher un titre"></label>
-  <button class="home-icon-button" type="button" aria-label="Notifications">♧</button>
-  <a class="home-profile" href="/admin.html" title="Profil et paramètres">A</a>
+<header class="stream-nav home-topbar aurel-global-topbar">
+ <a class="brand" href="/home.html"><b class="brand-mark">▶</b><span>AUREL</span></a>
+ <nav aria-label="Navigation principale">
+  <a class="active" href="/home.html">⌂ Accueil</a>
+  <a class="" href="/movies.html">▣ Films</a>
+  <a class="" href="/series.html">▤ Séries</a>
+  <span class="nav-coming-soon" title="Fonctionnalité à venir" aria-disabled="true">♡ Ma liste</span>
+  <span class="nav-coming-soon" title="Fonctionnalité à venir" aria-disabled="true">◷ Historique</span>
+  <a href="/admin.html">⚙ Paramètres</a>
+ </nav>
+ <label class="stream-search">⌕ <input id="home-search" type="search" placeholder="Rechercher un titre"></label>
 </header>
 <main class="stream-main home-main">
   <section class="featured-banner" id="home-featured" aria-label="À la une">
