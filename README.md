@@ -1,3 +1,10 @@
+## Version 1.10.2 — Lecture directe avec le player AUREL
+- Le bouton « Lecture » du grand bandeau ouvre maintenant directement `player.html`, le lecteur cinéma AUREL plein cadre, au lieu de l’ancienne fenêtre vidéo intégrée à l’accueil.
+- Pour une série, la lecture démarre sur le premier épisode local disponible ; pour un film, elle démarre sur le fichier local correspondant.
+- Suppression de l’ancien lecteur compact avec contrôles natifs du navigateur dans la page d’accueil.
+- Le plein écran de la fenêtre reste géré par le bouton dédié du lecteur AUREL ; le lecteur occupe déjà toute la page.
+- Vérification syntaxique statique et contrôle des liens de lecture ; lecture réelle à confirmer sur le PC serveur.
+
 ## Version 1.10.1 — logo discret dans les rangées de l’accueil
 - Correction des règles CSS qui agrandissaient le monogramme AUREL comme s’il s’agissait de l’affiche du film.
 - Le zoom au survol s’applique désormais uniquement à l’affiche ; le monogramme reste petit, fixe et placé en bas à droite.
