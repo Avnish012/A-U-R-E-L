@@ -1,5 +1,10 @@
 # AUREL Media
 
+## Version 1.6.1 — Cadrage du bandeau et cartes carrées
+- Le visuel du grand bandeau est affiché en entier (sans recadrage forcé), centré dans la zone et avec un fond sombre pour conserver une présentation propre lorsque le ratio de l'image diffère de celui du bandeau.
+- Les vignettes des films et séries sur l'accueil passent au format carré 1:1, sur ordinateur comme sur mobile.
+- Les autres éléments de navigation, le carrousel, les rangées et le lecteur restent inchangés.
+
 ## Version 1.6.0 — Accueil aligné sur la maquette AUREL
 - Refonte de l'accueil avec une barre supérieure, une navigation latérale sur grand écran et une barre de navigation inférieure sur téléphone.
 - Bandeau principal panoramique avec commandes de carrousel, titre TMDB, résumé et boutons Lecture / Plus d'informations.
