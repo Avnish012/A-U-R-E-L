@@ -1,3 +1,11 @@
+## Version 1.10.5 — Fiches films et séries enrichies
+- Ajout des bandes-annonces YouTube sur les fiches de films ; conservation du lien déjà présent sur les fiches de séries.
+- Enrichissement des fiches films avec date de sortie, durée, langue originale, pays, statut, studios, budget et recettes lorsque TMDB fournit ces données.
+- Les acteurs, leurs rôles et les réalisateurs restent accessibles depuis leurs portraits ; la section de recommandations est renommée « Films similaires » et les affiches ouvrent les pages TMDB correspondantes.
+- Ajout d'informations complémentaires aux fiches séries : créateurs, dates de diffusion, langue, pays, chaînes et durée habituelle des épisodes.
+- Extension des données TMDB et invalidation des anciennes entrées du cache qui ne contiennent pas encore la bande-annonce.
+- Vérifications syntaxiques statiques des scripts navigateur et contrôles de cohérence ; rendu réel et disponibilité des bandes-annonces à confirmer sur le PC serveur.
+
 ## Version 1.10.4 — Continuer à regarder
 - Ajout sur l’accueil d’une rangée « Continuer à regarder », alimentée par les progressions déjà sauvegardées par le lecteur AUREL.
 - Affichage de l’affiche du film/de la série, du titre, de l’épisode en cours pour les séries, du pourcentage regardé et du temps restant, avec une barre de progression.
