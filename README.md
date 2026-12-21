@@ -1,3 +1,10 @@
+## Version 1.10.9 — Protection des bibliothèques
+- Les opérations d’ajout (`POST /api/libraries`) et de retrait (`DELETE /api/libraries/:id`) exigent maintenant une connexion locale au PC serveur, comme la configuration TMDB.
+- Une requête provenant d’un autre appareil du réseau reçoit HTTP 403 pour ces deux opérations ; la consultation des bibliothèques et la lecture des médias restent accessibles.
+- L’administration des bibliothèques doit être ouverte sur le PC serveur via `http://localhost:8096/admin.html`.
+- Cette protection limite les modifications à la machine hôte ; elle ne remplace pas un système de comptes et ne rend pas le serveur sûr pour une exposition sur Internet.
+- Vérification syntaxique statique et contrôle des gardes d’accès ; test réseau réel à effectuer sur le PC serveur.
+
 ## Version 1.10.8 — Protection des aperçus FFmpeg
 - Limitation à deux générations d'aperçus simultanées pour éviter que les déplacements rapides ou plusieurs lecteurs ne saturent le PC.
 - Arrêt forcé d'une génération qui dépasse 15 secondes ; une demande trop volumineuse est interrompue au-delà de 2 Mo.
