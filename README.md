@@ -1,3 +1,9 @@
+## Version 1.10.0 — Correction des cartes Films et des clics
+- Suppression du redessin complet de la grille à chaque réponse TMDB : les cartes ne sont plus détruites/recréées pendant le chargement des métadonnées, ce qui pouvait interrompre un clic.
+- Animation de zoom limitée à l’affiche du film ; le petit monogramme AUREL ne zoome plus et ne clignote plus au survol.
+- Position, taille et animation du monogramme fixées indépendamment de l’image du film.
+- Vérification statique de la syntaxe JavaScript et des sélecteurs CSS ; test réel à confirmer sur le PC.
+
 ## Version 1.9.9 — Chargement des logos SVG
 - Correction du type MIME des fichiers SVG : le serveur les distribue maintenant avec `image/svg+xml`.
 - Cette correction règle l’icône d’image cassée sur les logos AUREL (wordmark et monogramme), qui étaient servis comme fichiers binaires génériques.
