@@ -287,7 +287,7 @@
 .aurel-library-page .movie-library-card:hover{transform:translateY(-4px)}
 .aurel-library-page .movie-library-art{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#17131f;border:1px solid #ffffff12;display:grid;place-items:center;color:#bca0ef;font-size:42px}
 .aurel-library-page .movie-library-art img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
-.aurel-library-page .movie-library-card:hover .movie-library-art img{transform:scale(1.045)}
+.aurel-library-page .movie-library-card:hover .movie-library-art img:not(.aurel-media-watermark){transform:scale(1.045)}
 .aurel-library-page .movie-library-info{display:flex;flex-direction:column;gap:5px;padding:9px 2px}
 .aurel-library-page .movie-library-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aurel-library-page .movie-library-info small{font-size:10px;color:#9ca3b6}
@@ -692,3 +692,9 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
  .aurel-home .home-rail-wrap:hover .home-rail-arrow,.aurel-home .home-rail-arrow:focus-visible{opacity:.9}
  .stream-card-art>.aurel-media-watermark{width:25px;height:25px;right:6px;bottom:6px}
 }
+
+/* AUREL 1.10.0 — cartes Films stables et clic immédiat */
+.aurel-library-page .movie-library-art>img:not(.aurel-media-watermark){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.aurel-library-page .movie-library-art>.aurel-media-watermark{position:absolute!important;inset:auto 8px 8px auto!important;width:30px!important;height:30px!important;max-width:30px;max-height:30px;object-fit:contain!important;opacity:.92;transform:none!important;transition:none!important;animation:none!important;pointer-events:none;z-index:6}
+.aurel-library-page .movie-library-card:hover .movie-library-art>.aurel-media-watermark{transform:none!important;opacity:.92}
+.aurel-library-page .movie-library-card{display:block;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
