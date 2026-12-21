@@ -174,3 +174,18 @@
  .aurel-home .stream-footer{padding-bottom:20px}
 }
 @media(max-width:380px){.aurel-home .home-topbar .brand span{display:none}.aurel-home .featured-buttons{gap:7px}.aurel-home .featured-play,.aurel-home .featured-info{padding:10px 12px;font-size:10px}}
+
+
+/* AUREL 1.6.1 — image du bandeau mieux cadrée et cartes carrées */
+.aurel-home .featured-banner{height:clamp(390px,34vw,520px);min-height:390px;background-color:#050609}
+.aurel-home .featured-backdrop{background-size:contain;background-position:center center;background-repeat:no-repeat;opacity:1}
+.aurel-home .hero-shade{background:linear-gradient(90deg,#050609 0%,#050609df 20%,#05060970 42%,#05060910 72%),linear-gradient(0deg,#050609 0%,transparent 30%,#05060918 100%)}
+.aurel-home .home-rail .stream-card{flex-basis:clamp(145px,13vw,190px)}
+.aurel-home .home-rail .stream-card-art{aspect-ratio:1/1}
+.aurel-home .home-rail .stream-card-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:900px){
+ .aurel-home .featured-banner{height:420px;min-height:420px}
+ .aurel-home .featured-backdrop{background-size:contain;background-position:center top}
+ .aurel-home .hero-shade{background:linear-gradient(90deg,#050609 0%,#050609d9 22%,#05060960 65%,#05060910 100%),linear-gradient(0deg,#050609 0%,transparent 38%,#05060910 100%)}
+ .aurel-home .home-rail .stream-card{flex-basis:clamp(125px,35vw,165px)}
+}
