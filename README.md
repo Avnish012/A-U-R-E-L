@@ -1,3 +1,7 @@
+## Version 1.6.3 — Bandeau fondu dans le fond
+- Le grand visuel utilise maintenant un cadrage panoramique qui remplit la bannière, au lieu de laisser des zones vides autour de l'image.
+- Ajout de dégradés sombres, d'ombres douces et d'une légère harmonisation des couleurs sur les bords pour fondre l'image dans le fond de l'accueil, sur ordinateur et mobile.
+
 # AUREL Media
 
 ## Version 1.6.2 — Vignettes réellement horizontales
