@@ -741,3 +741,11 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
 .aurel-home .continue-restart:hover{background:#ffffff18}
 .aurel-home .continue-actions button:disabled{opacity:.5;cursor:wait}
 @media(max-width:600px){.aurel-home .continue-rail{grid-auto-columns:minmax(235px,78vw);gap:12px}.aurel-home .continue-copy{padding:10px}.aurel-home .continue-actions button{font-size:10px;padding:0 8px}}
+
+/* AUREL 1.10.5 — fiches enrichies films et séries */
+.aurel-info-section{margin-top:34px}.aurel-info-section h2{font-size:22px;margin:8px 0 17px}
+.aurel-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.aurel-info-cell{min-width:0;padding:14px 15px;border:1px solid #ffffff16;border-radius:12px;background:linear-gradient(145deg,#171321,#0d0b13)}
+.aurel-info-cell small{display:block;color:#a99bb8;font-size:10px;margin-bottom:7px}.aurel-info-cell b{display:block;color:#f0eaf7;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.aurel-detail-extras .related-card{text-decoration:none;color:inherit;transition:transform .2s ease}.aurel-detail-extras .related-card:hover{transform:translateY(-4px)}
+@media(max-width:650px){.aurel-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aurel-info-cell{padding:11px}.aurel-info-cell b{font-size:11px}}
