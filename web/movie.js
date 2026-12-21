@@ -1,7 +1,14 @@
 const $=s=>document.querySelector(s),p=new URLSearchParams(location.search),library=p.get("library"),file=p.get("file");
 async function api(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw Error(d.error||"Erreur");return d}
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function clean(n){return n.replace(/\.[^.]+$/,"").replace(/[._]/g," ").replace(/\b(19|20)\d{2}\b/,"").replace(/\b(1080p|720p|2160p|4k|bluray|brrip|webrip|web-dl|hdtv|x264|x265|h264|h265)\b/ig,"").replace(/\s+/g," ").trim()}
+function cleanDisplayName(value){
+ return String(value||"").replace(/\.[^.]+$/,"").replace(/[._]+/g," ")
+ .replace(/\b(?:19|20)\d{2}\b/g," ")
+ .replace(/\b(?:S\d{1,2}E\d{1,3}|\d{1,2}x\d{1,3})\b/ig," ")
+ .replace(/\b(?:1080p|720p|2160p|4320p|4k|8k|uhd|fhd|hd|bluray|blu[ .-]?ray|brrip|bdrip|webrip|web[ .-]?dl|hdtv|pdtv|dvdrip|remux|x264|x265|h264|h265|hevc|avc|hdr10?|dolby[ .-]?vision|dts(?:-hd)?|aac|ac3|eac3|ddp?\d(?:\.\d)?|proper|repack|limited|extended|unrated|readnfo|yts(?:\.mx)?|yify|rarbg|eztv|ettv|torrentgalaxy)\b/ig," ")
+ .replace(/[()[\]{}]/g," ").replace(/\s+/g," ").trim();
+}
+function clean(n){return cleanDisplayName(n)}
 function year(n){return (n.match(/\b(?:19|20)\d{2}\b/)||[])[0]||""}
 async function init(){
  if(!library||!file)throw Error("Fiche de film invalide.");
@@ -27,7 +34,7 @@ async function init(){
  </section>
  <section class="aurel-detail-body"><div class="aurel-detail-section-head"><div><span class="aurel-detail-kicker">DÉTAILS DU FILM</span><h2>${esc(display)}</h2></div><span class="aurel-file-type">FICHIER LOCAL · ${esc(i.extension.toUpperCase())}</span></div>
  <p class="aurel-detail-description">${esc(m?.overview||"Les informations détaillées de ce film ne sont pas disponibles.")}</p>
- <div class="aurel-file-info"><b>${esc(i.fileName||i.name)}</b><small>${esc(i.relativePath)}</small></div>
+ <div class="aurel-file-info"><b>${esc(display)}</b></div>
  ${m?.castDetails?.length?'<section class="cast-section"><h2>Distribution</h2><div class="cast-list">'+m.castDetails.map(a=>'<a class="cast-person" href="/actor.html?id='+encodeURIComponent(a.id)+'"><span class="cast-avatar">'+(a.profile?'<img src="'+esc(a.profile)+'" alt="'+esc(a.name)+'">':'<b>'+esc(a.name.slice(0,1))+'</b>')+'</span><strong>'+esc(a.name)+'</strong><small>'+esc(a.character)+'</small></a>').join("")+'</div></section>':""}
  </section>`;
  const extras=document.createElement("div");extras.className="aurel-detail-extras";
