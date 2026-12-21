@@ -413,3 +413,57 @@
  .aurel-series-page .series-library-details{padding:11px}
 }
 @media(max-width:380px){.aurel-home .home-topbar .brand span{display:inline}.aurel-home .home-topbar .brand{font-size:15px}.aurel-home .home-topbar .stream-search{flex-basis:110px}}
+
+
+/* AUREL 1.6.9 — fiches de films et lecteur harmonisés avec la nouvelle interface */
+.aurel-detail-page{min-height:100vh;background:#08070d;color:#f7f4fc}
+.aurel-detail-page .home-topbar{display:flex;position:sticky;top:0;z-index:30;min-height:64px;height:auto;padding:8px clamp(15px,3vw,42px);gap:clamp(12px,2vw,28px);background:#08070df2;border-bottom:1px solid #ffffff12}
+.aurel-detail-page .home-topbar nav{display:flex;align-items:center;gap:clamp(12px,1.8vw,27px);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.aurel-detail-page .home-topbar nav a{color:#e8e3ef;text-decoration:none;font-size:12px;font-weight:650}
+.aurel-detail-page .home-topbar nav a.active{color:#c5a1ff}
+.aurel-detail-page .home-topbar .stream-search{margin-left:auto;flex:0 1 190px;min-width:100px}
+.aurel-detail-main{min-height:70vh}
+.aurel-movie-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(500px,66vh,700px);padding:65px clamp(24px,7vw,110px);overflow:hidden;background:#100d19}
+.aurel-movie-hero:before{content:"";position:absolute;z-index:-2;inset:0;background-image:var(--movie-backdrop);background-size:cover;background-position:center 30%;opacity:.62}
+.aurel-movie-hero-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#08070df2 0%,#08070dc9 38%,#08070d35 75%,#08070d88 100%),linear-gradient(0deg,#08070d 0%,transparent 42%)}
+.aurel-movie-hero-content{max-width:720px;position:relative;z-index:2}
+.aurel-detail-back{display:inline-block;margin-bottom:44px;color:#ded4ef;text-decoration:none;font-size:13px}
+.aurel-detail-kicker{display:block;color:#b98cff;font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:13px}
+.aurel-movie-hero h1{font-size:clamp(38px,6vw,76px);line-height:1.02;letter-spacing:-2px;margin:0 0 18px;max-width:750px}
+.aurel-detail-meta{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 20px}
+.aurel-detail-meta span{padding:7px 11px;border:1px solid #ffffff28;border-radius:20px;background:#09070c70;color:#eee8f7;font-size:11px}
+.aurel-detail-overview{max-width:590px;color:#ded9e6;font-size:15px;line-height:1.7}
+.aurel-detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+.aurel-primary-action,.aurel-secondary-action{min-height:46px;padding:0 24px;border:0;border-radius:26px;font-weight:750;cursor:pointer}
+.aurel-primary-action{background:#741cff;color:#fff;box-shadow:0 8px 30px #741cff50}
+.aurel-secondary-action{background:#ffffff20;color:#fff;border:1px solid #ffffff24}
+.aurel-movie-poster{width:clamp(150px,18vw,245px);aspect-ratio:2/3;flex:0 0 auto;margin-left:auto;position:relative;z-index:2;border-radius:12px;overflow:hidden;box-shadow:0 25px 80px #000a;border:1px solid #ffffff30}
+.aurel-movie-poster img{width:100%;height:100%;object-fit:cover}
+.aurel-detail-body,.aurel-detail-extras{max-width:1200px;margin:0 auto;padding:35px clamp(18px,4vw,48px)}
+.aurel-detail-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.aurel-detail-section-head h2{font-size:25px;margin:0}
+.aurel-file-type,.aurel-file-info small{color:#9992a7;font-size:11px}
+.aurel-detail-description{max-width:850px;color:#c9c2d2;line-height:1.7}
+.aurel-file-info{display:flex;flex-direction:column;gap:7px;padding:15px 17px;background:#14111c;border:1px solid #ffffff13;border-radius:10px;overflow-wrap:anywhere}
+.aurel-detail-page .cast-section,.aurel-detail-page .related-section{margin-top:32px}
+.aurel-detail-loading{padding:100px 24px;text-align:center;color:#c6b8db}
+@media(max-width:760px){.aurel-detail-page .home-topbar{flex-wrap:wrap}.aurel-detail-page .home-topbar nav{order:3;width:100%;height:34px}.aurel-detail-page .home-topbar .stream-search{flex:1 1 100px}.aurel-movie-hero{min-height:650px;align-items:flex-end;padding:35px 20px 45px}.aurel-movie-hero:before{background-position:center top}.aurel-movie-hero-shade{background:linear-gradient(0deg,#08070d 0%,#08070dcf 42%,#08070d36 100%),linear-gradient(90deg,#08070d80,transparent)}.aurel-movie-hero-content{width:100%}.aurel-detail-back{margin-bottom:190px}.aurel-movie-hero h1{font-size:clamp(34px,10vw,52px)}.aurel-detail-overview{font-size:13px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.aurel-movie-poster{position:absolute;top:76px;left:20px;width:112px;margin:0}.aurel-detail-body,.aurel-detail-extras{padding:25px 18px}}
+.aurel-player-redesign{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#211238 0%,#0b0911 48%,#060609 100%);color:#f7f4fc}
+.aurel-player-shell{width:min(1280px,100%);margin:0 auto;padding:20px clamp(14px,3vw,38px) 45px}
+.aurel-player-header{display:flex;align-items:center;gap:20px;padding:8px 0 22px;border-bottom:1px solid #ffffff16}
+.aurel-player-header .player-back-link{border:1px solid #ffffff24;background:#ffffff0b;color:#eee6f8;border-radius:24px;padding:10px 15px;cursor:pointer;font-size:12px}
+.aurel-player-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:850}
+.aurel-player-brand .brand-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(145deg,#8c28ff,#4b00d5)}
+.aurel-player-brand i{font-style:normal;color:#b99ae9}
+.aurel-player-live{margin-left:auto;color:#b99ae9;font-size:10px;letter-spacing:2px}
+.aurel-player-heading{padding:25px 0 17px}
+.aurel-player-heading h1{margin:0;font-size:clamp(22px,3vw,34px)}
+.aurel-player-heading .player-status{margin:8px 0 0;color:#aaa1b7;font-size:12px}
+.aurel-video-stage{width:100%;aspect-ratio:16/9;max-height:75vh;background:#000;border:1px solid #ffffff20;border-radius:13px;overflow:hidden;box-shadow:0 22px 75px #0009}
+.aurel-video-stage video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.aurel-player-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:20px 0 10px}
+.aurel-player-tools label{display:flex;flex-direction:column;gap:7px;color:#bdb4c9;font-size:11px}
+.aurel-player-tools select,.aurel-player-tools .player-tool-button{min-height:40px;border:1px solid #ffffff22;border-radius:8px;background:#171320;color:#f4eefb;padding:0 12px}
+.aurel-player-tools .player-tool-button{cursor:pointer;font-size:11px}
+.aurel-player-hint{color:#81798c;font-size:11px;line-height:1.6;margin-top:14px}
+@media(max-width:600px){.aurel-player-shell{padding:12px 12px 30px}.aurel-player-header{gap:10px}.aurel-player-brand{font-size:12px}.aurel-player-header .player-back-link{padding:9px 10px;font-size:11px}.aurel-video-stage{aspect-ratio:16/9;border-radius:7px}.aurel-player-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.aurel-player-tools label select{width:100%;min-width:0}.aurel-player-tools .player-tool-button{width:100%;padding:0 7px}}
