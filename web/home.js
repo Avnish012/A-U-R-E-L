@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s);let entries=[],heroItems=[],heroIndex=0,heroTimer=null,refreshing=false,lastCatalogSignature="";
+let playbackProgress=[];
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function get(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw Error(d.error||"Erreur");return d}
 function mediaName(x){const raw=x.type==="shows"?(x.item.relativePath.includes("/")?x.item.relativePath.split("/")[0]:x.item.name):x.item.name;return cleanTitle(raw)}
@@ -19,6 +20,40 @@ function restartHero(){clearInterval(heroTimer);if(heroItems.length>1)heroTimer=
 function playHero(x){const chosen=x.type==="shows"?(x.episodes?.[0]||x):x;const params=new URLSearchParams({library:chosen.library.id,file:chosen.item.relativePath});location.href="/player.html?"+params.toString()}
 function isChristmas(x){const text=[x.meta?.title,x.meta?.overview,mediaName(x)].join(" ").toLocaleLowerCase("fr");return /no[eë]l|christmas|santa claus|p[eè]re no[eë]l|réveillon|holiday movie/.test(text)}
 function searchKey(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr")}
+function playerUrl(x){return "/player.html?"+new URLSearchParams({library:x.library.id,file:x.item.relativePath}).toString()}
+async function loadContinueWatching(){try{const d=await get("/api/playback/list");playbackProgress=Array.isArray(d.progress)?d.progress:[]}catch(e){playbackProgress=[];console.warn("Progression AUREL:",e.message)}}
+function renderContinueWatching(){
+ const section=$("#continue-section"),rail=$("#continue-rail"),count=$("#continue-count");
+ if(!section||!rail)return;
+ const candidates=[];
+ for(const entry of entries){
+  const files=entry.type==="shows"?(entry.episodes||[]):[entry];
+  for(const episode of files){
+   const p=playbackProgress.find(v=>v.library===episode.library.id&&v.file===episode.item.relativePath);
+   if(!p||p.completed||!Number.isFinite(Number(p.position))||Number(p.position)<20||Number(p.duration)<=0||Number(p.position)/Number(p.duration)>=.95)continue;
+   candidates.push({entry,episode,progress:p});
+  }
+ }
+ candidates.sort((a,b)=>String(b.progress.updatedAt||"").localeCompare(String(a.progress.updatedAt||"")));
+ const visible=candidates.slice(0,20);rail.replaceChildren();section.hidden=visible.length===0;count.textContent=visible.length?visible.length+" en cours":"";
+ for(const c of visible){
+  const {entry,episode,progress}=c,meta=entry.meta||{},poster=meta.poster||meta.backdrop||"";
+  const card=document.createElement("article");card.className="continue-card";
+  const art=document.createElement("div");art.className="continue-art";
+  if(poster){const img=document.createElement("img");img.src=poster;img.alt="Affiche de "+(meta.title||mediaName(entry));img.loading="lazy";art.append(img)}else{const fallback=document.createElement("span");fallback.textContent=entry.type==="shows"?"SÉRIE":"AUREL";art.append(fallback)}
+  const watermark=document.createElement("img");watermark.className="aurel-media-watermark";watermark.src="/assets/aurel-mark.svg";watermark.alt="AUREL";art.append(watermark);
+  const pct=Math.max(0,Math.min(100,Number(progress.position)/Number(progress.duration)*100));
+  const bar=document.createElement("div");bar.className="continue-progress";bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuenow",String(Math.round(pct)));bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");const fill=document.createElement("span");fill.style.width=pct+"%";bar.append(fill);art.append(bar);
+  const copy=document.createElement("div");copy.className="continue-copy";
+  const title=document.createElement("b");title.textContent=meta.title||mediaName(entry);
+  const subtitle=document.createElement("small");subtitle.textContent=entry.type==="shows"?"Épisode · "+mediaName(episode):"Film";
+  const time=document.createElement("small");const remaining=Math.max(0,Number(progress.duration)-Number(progress.position));const mins=Math.ceil(remaining/60);time.textContent=Math.round(pct)+" % regardé · "+(mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min restantes");
+  const actions=document.createElement("div");actions.className="continue-actions";
+  const resume=document.createElement("button");resume.type="button";resume.className="continue-resume";resume.textContent="▶ Reprendre";resume.addEventListener("click",()=>location.href=playerUrl(episode));
+  const restart=document.createElement("button");restart.type="button";restart.className="continue-restart";restart.textContent="↺ Recommencer";restart.addEventListener("click",async()=>{restart.disabled=true;try{await fetch("/api/playback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({library:episode.library.id,file:episode.item.relativePath,position:0,duration:Number(progress.duration)})});location.href=playerUrl(episode)}catch(e){restart.disabled=false;console.warn("Réinitialisation de la progression:",e)}});
+  actions.append(resume,restart);copy.append(title,subtitle,time,actions);card.append(art,copy);rail.append(card);
+ }
+}
 function renderHomeRows(){
  const q=$("#home-search").value.trim(),needle=searchKey(q);
  const matches=entries.filter(x=>!needle||[x.meta?.title,mediaName(x),x.item.name,x.item.relativePath].some(v=>searchKey(v).includes(needle)));
@@ -35,6 +70,7 @@ function renderHomeRows(){
   const genres=[...new Set(matches.flatMap(x=>x.meta?.genres||[]))].sort((a,b)=>a.localeCompare(b,"fr"));
   for(const genre of genres)rows.push({title:genre,eyebrow:"EXPLORER PAR GENRE",items:matches.filter(x=>(x.meta?.genres||[]).includes(genre)).slice(0,60)});
  }
+ if(!needle)renderContinueWatching();else $("#continue-section").hidden=true;
  const visible=rows.filter(row=>row.items.length>0),host=$("#home-rows");host.replaceChildren();
  for(const row of visible){
   const section=document.createElement("section");section.className="stream-row home-shelf";
@@ -60,5 +96,5 @@ function renderHomeRows(){
  $("#home-empty").hidden=visible.length>0;
  $("#home-empty").textContent=needle?"Aucun film ou série ne correspond à « "+q+" ». Essayez un autre titre.":entries.length?"Aucun média à afficher pour le moment.":"Votre accueil se remplira dès que vous aurez ajouté des bibliothèques Films ou Séries depuis l'administration.";
 }
-async function init(){if(refreshing)return;refreshing=true;try{const {libraries}=await get("/api/libraries");const media=[];for(const l of libraries.filter(x=>["movies","shows"].includes(x.type))){const d=await get("/api/items?library="+encodeURIComponent(l.id));for(const item of d.items)media.push({item,library:l,type:l.type,meta:null})}media.sort((a,b)=>new Date(b.item.modifiedAt)-new Date(a.item.modifiedAt));const signature=media.map(x=>x.library.id+":"+x.item.relativePath+"@"+x.item.modifiedAt).join("|");if(signature===lastCatalogSignature)return;lastCatalogSignature=signature;const movies=media.filter(x=>x.type==="movies"),series=groupSeries(media.filter(x=>x.type==="shows"));entries=[...movies,...series].sort((a,b)=>new Date(b.item.modifiedAt)-new Date(a.item.modifiedAt));renderHomeRows();const recent=entries.slice(0,60);$("#home-count").textContent=entries.length+" média(s) · récupération des informations TMDB…";await enrich(recent,6);renderHomeRows();heroItems=recent.filter(x=>x.meta&&(x.meta.backdrop||x.meta.poster)).slice(0,12);if(!heroItems.length)heroItems=recent.filter(x=>x.meta?.title).slice(0,8);if(heroItems.length){const previous=localStorage.getItem("aurel-last-hero");const key=x=>x.library.id+"|"+x.item.relativePath;let choices=heroItems.map((x,i)=>({x,i})).filter(v=>key(v.x)!==previous);if(!choices.length)choices=heroItems.map((x,i)=>({x,i}));const chosen=choices[Math.floor(Math.random()*choices.length)];heroIndex=chosen.i;localStorage.setItem("aurel-last-hero",key(chosen.x));showHero();restartHero()}else{$("#hero-title").textContent="Votre collection";$("#hero-overview").textContent="Aucune correspondance TMDB trouvée pour les médias récents. Vérifiez les noms des fichiers et dossiers."}}catch(e){$("#home-count").textContent="Serveur indisponible";$("#home-empty").hidden=false;$("#hero-overview").textContent="Impossible de charger les médias du serveur."}finally{refreshing=false}}
+async function init(){if(refreshing)return;refreshing=true;try{const {libraries}=await get("/api/libraries");const media=[];for(const l of libraries.filter(x=>["movies","shows"].includes(x.type))){const d=await get("/api/items?library="+encodeURIComponent(l.id));for(const item of d.items)media.push({item,library:l,type:l.type,meta:null})}media.sort((a,b)=>new Date(b.item.modifiedAt)-new Date(a.item.modifiedAt));const signature=media.map(x=>x.library.id+":"+x.item.relativePath+"@"+x.item.modifiedAt).join("|");if(signature===lastCatalogSignature)return;lastCatalogSignature=signature;const movies=media.filter(x=>x.type==="movies"),series=groupSeries(media.filter(x=>x.type==="shows"));entries=[...movies,...series].sort((a,b)=>new Date(b.item.modifiedAt)-new Date(a.item.modifiedAt));renderHomeRows();const recent=entries.slice(0,60);$("#home-count").textContent=entries.length+" média(s) · récupération des informations TMDB…";await enrich(recent,6);await loadContinueWatching();renderHomeRows();heroItems=recent.filter(x=>x.meta&&(x.meta.backdrop||x.meta.poster)).slice(0,12);if(!heroItems.length)heroItems=recent.filter(x=>x.meta?.title).slice(0,8);if(heroItems.length){const previous=localStorage.getItem("aurel-last-hero");const key=x=>x.library.id+"|"+x.item.relativePath;let choices=heroItems.map((x,i)=>({x,i})).filter(v=>key(v.x)!==previous);if(!choices.length)choices=heroItems.map((x,i)=>({x,i}));const chosen=choices[Math.floor(Math.random()*choices.length)];heroIndex=chosen.i;localStorage.setItem("aurel-last-hero",key(chosen.x));showHero();restartHero()}else{$("#hero-title").textContent="Votre collection";$("#hero-overview").textContent="Aucune correspondance TMDB trouvée pour les médias récents. Vérifiez les noms des fichiers et dossiers."}}catch(e){$("#home-count").textContent="Serveur indisponible";$("#home-empty").hidden=false;$("#hero-overview").textContent="Impossible de charger les médias du serveur."}finally{refreshing=false}}
 $("#home-search").addEventListener("input",renderHomeRows);$("#home-search").addEventListener("keydown",e=>{if(e.key==="Escape"){e.currentTarget.value="";renderHomeRows()}});$("#home-featured").addEventListener("touchstart",e=>{window.__aurelTouchX=e.changedTouches[0].clientX},{passive:true});$("#home-featured").addEventListener("touchend",e=>{if(window.__aurelTouchX==null)return;const dx=e.changedTouches[0].clientX-window.__aurelTouchX;window.__aurelTouchX=null;if(Math.abs(dx)>55&&heroItems.length>1){heroIndex=(heroIndex+(dx<0?1:-1)+heroItems.length)%heroItems.length;showHero();restartHero()}},{passive:true});$("#hero-prev").onclick=()=>{if(!heroItems.length)return;heroIndex=(heroIndex-1+heroItems.length)%heroItems.length;showHero();restartHero()};$("#hero-next").onclick=()=>{if(!heroItems.length)return;heroIndex=(heroIndex+1)%heroItems.length;showHero();restartHero()};document.addEventListener("visibilitychange",restartHero);init();setInterval(()=>{if(!document.hidden)init()},30000);
