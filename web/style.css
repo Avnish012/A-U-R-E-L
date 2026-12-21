@@ -483,3 +483,38 @@
 .aurel-season-card>img,.aurel-season-fallback{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:linear-gradient(135deg,#38335c,#141b31);place-items:center;color:#d6caff;font-size:32px;font-weight:800}.aurel-season-fallback{display:grid}
 .aurel-season-card-copy{display:grid;gap:6px;padding:14px}.aurel-season-card-copy b{font-size:14px}.aurel-season-card-copy span,.aurel-season-card-copy small{font-size:10px;color:#aab1c7}
 @media(max-width:700px){.aurel-series-hero{min-height:620px;align-items:flex-end;padding:25px 20px}.aurel-series-hero:before{background-position:center top}.aurel-series-hero-shade{background:linear-gradient(0deg,#080b17 0%,#080b17e8 48%,#080b1740 100%)}.aurel-series-poster{display:none}.aurel-series-hero h1{font-size:43px}.aurel-series-section-heading{align-items:flex-start;flex-direction:column}.aurel-season-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.aurel-season-card-copy{padding:10px}.aurel-season-card-copy b{font-size:12px}}
+
+
+/* AUREL 1.8.1 — barre de navigation plus fine */
+.aurel-home .home-topbar,
+.aurel-series-page .home-topbar,
+.aurel-series-detail-page .home-topbar,
+.aurel-detail-page .home-topbar{
+ min-height:52px;height:52px;padding-top:0;padding-bottom:0;gap:clamp(10px,2vw,25px);
+}
+.aurel-home .home-topbar .brand-mark,
+.aurel-series-page .home-topbar .brand-mark,
+.aurel-series-detail-page .home-topbar .brand-mark,
+.aurel-detail-page .home-topbar .brand-mark{width:27px;height:27px;border-radius:8px;font-size:15px}
+.aurel-home .home-topbar .brand,
+.aurel-series-page .home-topbar .brand,
+.aurel-series-detail-page .home-topbar .brand,
+.aurel-detail-page .home-topbar .brand{font-size:17px}
+.aurel-home .home-topbar nav,
+.aurel-series-page .home-topbar nav,
+.aurel-series-detail-page .home-topbar nav,
+.aurel-detail-page .home-topbar nav{gap:clamp(11px,1.7vw,23px)}
+.aurel-home .home-topbar nav a,
+.aurel-series-page .home-topbar nav a,
+.aurel-series-detail-page .home-topbar nav a,
+.aurel-detail-page .home-topbar nav a{font-size:11px}
+@media(max-width:760px){
+ .aurel-home .home-topbar,.aurel-series-page .home-topbar,.aurel-series-detail-page .home-topbar,.aurel-detail-page .home-topbar{
+  min-height:48px;height:auto;padding:5px 12px;gap:7px
+ }
+ .aurel-series-page .home-topbar nav,.aurel-series-detail-page .home-topbar nav,.aurel-detail-page .home-topbar nav{
+  order:3;width:100%;height:30px;min-height:30px;gap:16px;padding:0;overflow-x:auto;white-space:nowrap
+ }
+ .aurel-series-page .home-topbar nav a,.aurel-series-detail-page .home-topbar nav a,.aurel-detail-page .home-topbar nav a{height:30px;font-size:10px;flex:0 0 auto}
+ .aurel-home .home-topbar nav{height:30px}
+}
