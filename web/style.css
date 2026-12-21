@@ -293,3 +293,74 @@
 .aurel-library-page .movie-library-info small{font-size:10px;color:#9ca3b6}
 .aurel-library-page .library-content{min-height:240px}
 @media(max-width:900px){.aurel-library-page .library-main{padding:22px 15px 40px}.aurel-library-page .library-page-heading{align-items:flex-start;flex-direction:column;gap:7px;margin-top:3px}.aurel-library-page .movie-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:16px 11px}.aurel-library-page .movie-library-info strong{font-size:12px}}
+
+/* AUREL 1.6.7 — accueil avec grand bandeau et rangées façon Netflix */
+.aurel-home #home-featured{
+ display:block!important;
+ position:relative;
+ height:clamp(480px,66vh,720px);
+ min-height:480px;
+ margin:0 0 26px;
+ overflow:hidden;
+}
+.aurel-home #home-featured .featured-backdrop{
+ background-size:cover;
+ background-position:center 30%;
+ opacity:1;
+}
+.aurel-home #home-featured .hero-shade{
+ background:
+  linear-gradient(90deg,#050609e8 0%,#050609b8 24%,#05060948 48%,transparent 72%),
+  linear-gradient(0deg,#050609 0%,#05060975 13%,transparent 42%),
+  linear-gradient(180deg,#05060955 0%,transparent 20%);
+}
+.aurel-home #home-featured .featured-content{
+ top:50%;
+ bottom:auto;
+ transform:translateY(-50%);
+ width:min(700px,60%);
+ padding-left:clamp(35px,5vw,82px);
+}
+.aurel-home #home-featured .featured-content p{
+ max-width:500px;
+ -webkit-line-clamp:3;
+}
+.aurel-home #home-featured .hero-controls{
+ bottom:42%;
+}
+.aurel-home #home-featured .hero-dots{
+ bottom:22px;
+ left:50%;
+ transform:translateX(-50%);
+}
+.aurel-home .home-total-count{
+ margin-top:0;
+}
+.aurel-home .home-shelf{
+ margin-bottom:30px;
+}
+@media(max-width:900px){
+ .aurel-home #home-featured{
+  height:clamp(430px,61vh,570px);
+  min-height:430px;
+  margin-bottom:22px;
+ }
+ .aurel-home #home-featured .featured-backdrop{background-position:center 24%}
+ .aurel-home #home-featured .hero-shade{
+  background:
+   linear-gradient(90deg,#050609c9 0%,#05060978 38%,#05060918 76%),
+   linear-gradient(0deg,#050609 0%,#05060985 15%,transparent 52%),
+   linear-gradient(180deg,#05060945 0%,transparent 25%);
+ }
+ .aurel-home #home-featured .featured-content{
+  top:auto;
+  bottom:54px;
+  transform:none;
+  width:88%;
+  padding:0 20px;
+ }
+ .aurel-home #home-featured .featured-content p{-webkit-line-clamp:2}
+ .aurel-home #home-featured .hero-controls{bottom:14px;right:15px}
+ .aurel-home #home-featured .hero-dots{display:none}
+ .aurel-home .home-shelf{margin-bottom:22px}
+}
