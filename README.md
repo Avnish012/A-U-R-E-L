@@ -1,3 +1,12 @@
+## Version 1.9.1 — Lecteur plein cadre et commandes intelligentes
+- Correction du masquage automatique : les commandes et l'en-tête disparaissent après le démarrage de la lecture, puis reviennent au mouvement de souris, au toucher ou au clavier.
+- Suppression des boutons de réglages et de plein écran en double ; un seul accès Audio & sous-titres et un seul bouton Plein écran restent visibles.
+- Le lecteur occupe maintenant toute la fenêtre, sans cadre ni marges. La vidéo reste entière et centrée (sans découpage de l'image) ; les bandes noires restent possibles lorsque le ratio du film diffère de celui de l'écran.
+- Logo AUREL redessiné avec monogramme géométrique et boutons améliorés : icônes cohérentes, effets lumineux et états interactifs.
+- Conservation du choix de sous-titres après changement de source audio/transcodage ; sélection des pistes audio et sous-titres intégrés ou fichiers externes conservée.
+- Le lecteur n'active pas le plein écran automatiquement : l'utilisateur le choisit avec le bouton dédié.
+- Vérification syntaxique statique des scripts ; lecture réelle, pistes disponibles et rendu à valider sur le PC serveur avec FFmpeg/FFprobe si nécessaire.
+
 ## Version 1.9.0 — AUREL Player Premium Cinema
 - Refonte du lecteur selon le concept validé : mélange Premium Glass et cinéma immersif, noir profond, violet lumineux et panneaux translucides.
 - Remplacement des contrôles natifs visibles du navigateur par des commandes AUREL : lecture/pause, retour/avance de 10 secondes, volume, progression et plein écran.
