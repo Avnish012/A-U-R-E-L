@@ -18,7 +18,7 @@ function showHero(){if(!heroItems.length)return;const x=heroItems[heroIndex],m=x
 function restartHero(){clearInterval(heroTimer);if(heroItems.length>1)heroTimer=setInterval(()=>{if(document.hidden||$("#home-featured").matches(":hover"))return;heroIndex=(heroIndex+1)%heroItems.length;showHero()},5000)}
 function playHero(x){const chosen=x.type==="shows"?(x.episodes?.[0]||x):x;$("#home-player-title").textContent=x.meta?.title||mediaName(x);const v=$("#home-video");v.src="/api/stream?library="+encodeURIComponent(chosen.library.id)+"&file="+encodeURIComponent(chosen.item.relativePath);$("#home-player").hidden=false;v.load();v.play().catch(()=>{})}
 function isChristmas(x){const text=[x.meta?.title,x.meta?.overview,mediaName(x)].join(" ").toLocaleLowerCase("fr");return /no[eë]l|christmas|santa claus|p[eè]re no[eë]l|réveillon|holiday movie/.test(text)}
-function searchKey(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr")}
+function searchKey(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr")}
 function renderHomeRows(){
  const q=$("#home-search").value.trim(),needle=searchKey(q);
  const matches=entries.filter(x=>!needle||[x.meta?.title,mediaName(x),x.item.name,x.item.relativePath].some(v=>searchKey(v).includes(needle)));
