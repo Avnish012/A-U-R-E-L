@@ -140,8 +140,8 @@
 .aurel-home .home-rail::-webkit-scrollbar{display:none}
 .aurel-home .home-rail .stream-card{flex:0 0 clamp(170px,17vw,245px);scroll-snap-align:start}
 .aurel-home .home-rail .stream-card-art{aspect-ratio:16/9;border-radius:8px;border:0;background:#17131f}
-.aurel-home .home-rail .stream-card-art img{object-fit:cover;transition:transform .25s}
-.aurel-home .home-rail .stream-card:hover .stream-card-art img{transform:scale(1.045)}
+.aurel-home .home-rail .stream-card-art img:not(.aurel-media-watermark){object-fit:cover;transition:transform .25s}
+.aurel-home .home-rail .stream-card:hover .stream-card-art img:not(.aurel-media-watermark){transform:scale(1.045)}
 .aurel-home .home-rail .stream-card>b{font-size:12px;margin:7px 0 2px}
 .aurel-home .home-rail .stream-card>small{font-size:10px}
 .aurel-home .stream-footer{margin-left:0;padding-left:30px}
@@ -182,7 +182,7 @@
 .aurel-home .hero-shade{background:linear-gradient(90deg,#050609 0%,#050609df 20%,#05060970 42%,#05060910 72%),linear-gradient(0deg,#050609 0%,transparent 30%,#05060918 100%)}
 .aurel-home .home-rail .stream-card{flex-basis:clamp(145px,13vw,190px)}
 .aurel-home .home-rail .stream-card-art{aspect-ratio:1/1}
-.aurel-home .home-rail .stream-card-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+.aurel-home .home-rail .stream-card-art img:not(.aurel-media-watermark){width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:900px){
  .aurel-home .featured-banner{height:420px;min-height:420px}
  .aurel-home .featured-backdrop{background-size:contain;background-position:center top}
@@ -194,7 +194,7 @@
 /* AUREL 1.6.2 — vraies vignettes panoramiques */
 .aurel-home .home-rail .stream-card{flex:0 0 clamp(190px,19vw,280px)}
 .aurel-home .home-rail .stream-card-art{aspect-ratio:16/9;overflow:hidden}
-.aurel-home .home-rail .stream-card-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+.aurel-home .home-rail .stream-card-art img:not(.aurel-media-watermark){width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:900px){
  .aurel-home .home-rail .stream-card{flex-basis:clamp(175px,52vw,240px)}
 }
@@ -691,6 +691,26 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
  .aurel-home .home-rail-arrow{width:25px;height:42px;top:43%;font-size:22px;opacity:.28}
  .aurel-home .home-rail-wrap:hover .home-rail-arrow,.aurel-home .home-rail-arrow:focus-visible{opacity:.9}
  .stream-card-art>.aurel-media-watermark{width:25px;height:25px;right:6px;bottom:6px}
+}
+
+/* AUREL 1.10.1 — monogramme discret dans les rangées de l’accueil */
+.aurel-home .home-rail .stream-card-art>.aurel-media-watermark{
+ position:absolute!important;
+ inset:auto 8px 8px auto!important;
+ width:25px!important;
+ height:25px!important;
+ max-width:25px!important;
+ max-height:25px!important;
+ object-fit:contain!important;
+ transform:none!important;
+ transition:none!important;
+ animation:none!important;
+ pointer-events:none;
+ z-index:5;
+}
+.aurel-home .home-rail .stream-card:hover .stream-card-art>.aurel-media-watermark{transform:none!important}
+@media(max-width:760px){
+ .aurel-home .home-rail .stream-card-art>.aurel-media-watermark{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;inset:auto 6px 6px auto!important}
 }
 
 /* AUREL 1.10.0 — cartes Films stables et clic immédiat */
