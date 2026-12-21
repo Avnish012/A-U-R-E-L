@@ -1,5 +1,11 @@
 # AUREL Media
 
+## Version 1.6.2 — Vignettes réellement horizontales
+- Retour des cartes d'accueil au format panoramique 16:9, plus larges que hautes.
+- Les cartes utilisent maintenant l'image de fond TMDB (backdrop) lorsqu'elle existe, au lieu de toujours reprendre l'affiche verticale (poster). L'affiche reste un recours si aucune image de fond n'est disponible.
+- Ajustement de la largeur des cartes sur ordinateur et téléphone pour rendre clairement le format horizontal.
+- Le cadrage amélioré du grand bandeau et les autres éléments de l'accueil sont conservés.
+
 ## Version 1.6.1 — Cadrage du bandeau et cartes carrées
 - Le visuel du grand bandeau est affiché en entier (sans recadrage forcé), centré dans la zone et avec un fond sombre pour conserver une présentation propre lorsque le ratio de l'image diffère de celui du bandeau.
 - Les vignettes des films et séries sur l'accueil passent au format carré 1:1, sur ordinateur comme sur mobile.
