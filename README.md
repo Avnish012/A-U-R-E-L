@@ -1,3 +1,11 @@
+## Version 1.10.3 — Lecteur AUREL plus robuste
+- Fiabilisation de la sauvegarde de progression : les enregistrements sont maintenant mis en file et exécutés dans l’ordre, afin qu’une sauvegarde en cours ne bloque pas la position la plus récente.
+- Détection des erreurs de codec/format : le lecteur tente automatiquement le mode compatibilité FFmpeg en conservant la position de lecture ; un seul essai automatique est effectué par lecture pour éviter les boucles.
+- Affichage des noms des langues audio et sous-titres les plus courantes en français lorsque FFprobe fournit leur code de langue.
+- Ajout du réglage du volume au clavier avec les flèches haut/bas ; les flèches gauche/droite continuent de reculer/avancer de 10 secondes.
+- Les fonctions déjà présentes de reprise, de choix des pistes et de conversion manuelle sont conservées.
+- Vérification syntaxique statique des scripts et contrôles ciblés ; lecture réelle des codecs, pistes et conversions à confirmer sur le PC serveur avec FFmpeg/FFprobe.
+
 ## Version 1.10.2 — Lecture directe avec le player AUREL
 - Le bouton « Lecture » du grand bandeau ouvre maintenant directement `player.html`, le lecteur cinéma AUREL plein cadre, au lieu de l’ancienne fenêtre vidéo intégrée à l’accueil.
 - Pour une série, la lecture démarre sur le premier épisode local disponible ; pour un film, elle démarre sur le fichier local correspondant.
