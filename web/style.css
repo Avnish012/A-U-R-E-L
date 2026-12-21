@@ -260,3 +260,14 @@
  }
  .aurel-home .hero-shade{background:linear-gradient(90deg,#05060958 0%,#05060920 30%,transparent 65%),linear-gradient(0deg,#05060970 0%,transparent 34%)}
 }
+
+
+/* AUREL 1.6.5 — accueil compact inspiré de Plex, sans grand bandeau */
+.aurel-home #home-featured{display:none!important}
+.aurel-home .home-main{padding-top:24px}
+.aurel-home .home-total-count{margin-bottom:18px}
+.aurel-home .home-shelf{margin-bottom:28px}
+@media(max-width:900px){
+ .aurel-home .home-main{padding-top:17px}
+ .aurel-home .home-shelf{margin-bottom:22px}
+}
