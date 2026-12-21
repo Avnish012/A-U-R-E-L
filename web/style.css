@@ -364,3 +364,52 @@
  .aurel-home #home-featured .hero-dots{display:none}
  .aurel-home .home-shelf{margin-bottom:22px}
 }
+
+/* AUREL 1.6.8 — navigation horizontale commune et page Séries harmonisée */
+.aurel-home{padding-left:0}
+.aurel-home .home-sidebar{display:none!important}
+.aurel-home .home-topbar{padding-left:clamp(18px,3vw,42px);padding-right:clamp(18px,3vw,42px)}
+.aurel-home .home-topbar nav{display:flex;align-items:center;gap:clamp(12px,1.8vw,27px);overflow-x:auto;scrollbar-width:none}
+.aurel-home .home-topbar nav::-webkit-scrollbar{display:none}
+.aurel-home .home-topbar nav a{flex:0 0 auto;padding:8px 0}
+.aurel-home .home-topbar nav a.active{color:#c5a1ff}
+.aurel-home .nav-coming-soon{flex:0 0 auto;color:#777383;font-size:12px;white-space:nowrap;cursor:not-allowed;opacity:.75}
+.aurel-home .home-topbar .stream-search{flex:0 1 190px;min-width:125px}
+.aurel-series-page .series-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px 17px}
+.aurel-series-page .series-library-entry{min-width:0}
+.aurel-series-page .series-library-card{display:block;width:100%;padding:0;border:0;background:transparent;color:#f8f7fb;text-align:left;cursor:pointer}
+.aurel-series-page .series-library-art{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#17131f;border:1px solid #ffffff12}
+.aurel-series-page .series-library-art img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.aurel-series-page .series-library-card:hover .series-library-art img{transform:scale(1.045)}
+.aurel-series-page .series-library-art>i{position:absolute;right:10px;bottom:10px;padding:7px 11px;border-radius:20px;background:#08060dcc;color:#fff;font-size:10px;font-style:normal;opacity:0;transition:opacity .2s}
+.aurel-series-page .series-library-card:hover .series-library-art>i,.aurel-series-page .series-library-card.expanded .series-library-art>i{opacity:1}
+.aurel-series-page .series-art-fallback{font-size:44px;color:#b99ae9}
+.aurel-series-page .series-library-info{display:flex;flex-direction:column;gap:5px;padding:9px 2px}
+.aurel-series-page .series-library-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aurel-series-page .series-library-info small{font-size:10px;color:#9ca3b6}
+.aurel-series-page .series-library-details{margin-top:8px;padding:16px;border:1px solid #ffffff16;border-radius:12px;background:#101018}
+.aurel-series-page .series-library-details[hidden]{display:none}
+.aurel-series-page .series-group-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.aurel-series-page .series-poster{width:62px;height:86px;flex:0 0 62px;overflow:hidden;border-radius:7px;background:#20182b}
+.aurel-series-page .series-poster img{width:100%;height:100%;object-fit:cover}
+.aurel-series-page .series-group-head h3{margin:0 0 5px;font-size:17px}
+.aurel-series-page .series-group-head p{margin:0;color:#9ca3b6;font-size:11px}
+.aurel-series-page .series-group-head .series-overview{flex-basis:100%;line-height:1.5}
+.aurel-series-page .series-detail-link{font-size:11px;color:#c8a7ff}
+.aurel-series-page .season-block{margin-top:12px}
+.aurel-series-page .episode-list{display:grid;gap:7px}
+.aurel-series-page .episode-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid #ffffff10;border-radius:8px;background:#171722;color:#f5f3fa;text-align:left;cursor:pointer}
+.aurel-series-page .episode-item>span:nth-child(2){min-width:0;flex:1}
+.aurel-series-page .episode-item b,.aurel-series-page .episode-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aurel-series-page .episode-item small{color:#8e8b9a;font-size:10px;margin-top:3px}
+.aurel-series-page .episode-item i{font-style:normal;color:#c7a5ff;font-size:11px}
+@media(max-width:900px){
+ .aurel-home .home-topbar{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 15px 0;gap:8px}
+ .aurel-home .home-topbar .brand{flex:0 0 auto}
+ .aurel-home .home-topbar .stream-search{margin-left:auto;flex:1 1 125px;min-width:100px}
+ .aurel-home .home-topbar nav{order:3;width:100%;height:38px;gap:20px;justify-content:flex-start}
+ .aurel-home .home-topbar nav a,.aurel-home .nav-coming-soon{font-size:11px}
+ .aurel-series-page .series-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:16px 11px}
+ .aurel-series-page .series-library-details{padding:11px}
+}
+@media(max-width:380px){.aurel-home .home-topbar .brand span{display:inline}.aurel-home .home-topbar .brand{font-size:15px}.aurel-home .home-topbar .stream-search{flex-basis:110px}}
