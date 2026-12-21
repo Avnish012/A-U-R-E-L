@@ -1,3 +1,9 @@
+## Version 1.10.7 — Recherche élargie des bandes-annonces
+- Les requêtes TMDB des films et séries demandent maintenant les vidéos en français, en anglais et sans langue indiquée, au lieu de dépendre uniquement de la langue de la fiche.
+- Sélection prioritaire d'une bande-annonce YouTube en français, puis en anglais, puis sans langue ; une autre bande-annonce YouTube reste utilisée en dernier recours.
+- Invalidation ciblée des anciennes métadonnées de films/séries en cache afin de récupérer à nouveau leurs vidéos avec les nouveaux critères.
+- Vérification syntaxique statique et contrôle des paramètres TMDB ; disponibilité réelle des bandes-annonces à confirmer avec la clé TMDB et les titres du serveur.
+
 ## Version 1.10.6 — Actualisation de « Continuer à regarder »
 - Actualisation des progressions même lorsque le catalogue de films et séries n'a pas changé, sans relancer inutilement l'enrichissement TMDB.
 - Rafraîchissement de la rangée au retour sur l'accueil (retour de page, visibilité de l'onglet ou reprise du focus).
