@@ -1,3 +1,10 @@
+## Version 1.7.0 — Nettoyage automatique des noms affichés
+- Nettoyage uniforme des titres sur Accueil, Films, fiches de films, listes d’épisodes et lecteur : retrait des tags de qualité, codecs, années techniques, noms de release comme YTS/YIFY/RARBG et autres suffixes parasites.
+- Les titres TMDB restent prioritaires ; le nom nettoyé sert de solution de secours si aucune fiche n’est trouvée.
+- La fiche d’un film n’affiche plus le nom technique complet ni le chemin du fichier sous le titre : elle montre seulement le titre propre.
+- Les fichiers sur le disque, leurs noms réels et leurs chemins de lecture ne sont jamais renommés ; seul le texte visible change.
+- Vérification syntaxique statique des scripts modifiés ; validation visuelle à faire sur le PC serveur.
+
 ## Version 1.6.9 — Fiches de films et lecteur modernisés
 - La fiche individuelle d’un film reprend maintenant la navigation horizontale, les couleurs et les composants de la nouvelle interface AUREL ; elle ne renvoie plus vers l’ancien design.
 - Présentation cinéma avec image de fond TMDB, affiche, titre, année, note, genres, synopsis et bouton Lecture.
