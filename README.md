@@ -1,3 +1,9 @@
+## Version 1.10.6 — Actualisation de « Continuer à regarder »
+- Actualisation des progressions même lorsque le catalogue de films et séries n'a pas changé, sans relancer inutilement l'enrichissement TMDB.
+- Rafraîchissement de la rangée au retour sur l'accueil (retour de page, visibilité de l'onglet ou reprise du focus).
+- Le bouton « Recommencer » vérifie maintenant la réponse du serveur et affiche une erreur si la progression n'a pas pu être remise à zéro.
+- Vérification syntaxique statique du JavaScript et contrôle des chemins d'actualisation ; comportement réel à confirmer sur le PC serveur.
+
 ## Version 1.10.5 — Fiches films et séries enrichies
 - Ajout des bandes-annonces YouTube sur les fiches de films ; conservation du lien déjà présent sur les fiches de séries.
 - Enrichissement des fiches films avec date de sortie, durée, langue originale, pays, statut, studios, budget et recettes lorsque TMDB fournit ces données.
