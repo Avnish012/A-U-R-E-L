@@ -1,7 +1,14 @@
 const $=s=>document.querySelector(s);let libs=[],active=null,all=[],refreshing=false;
 async function api(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw Error(d.error||"Erreur");return d}
 function yearOf(n){const m=n.match(/(?:^|[ ._(])((?:19|20)\d{2})(?:[ ._) ]|$)/);return m?m[1]:""}
-function cleanTitle(n){return n.replace(/\.[^.]+$/,"").replace(/[._]/g," ").replace(/\b(19|20)\d{2}\b/,"").replace(/\b(1080p|720p|2160p|4k|bluray|brrip|webrip|web-dl|hdtv|x264|x265|h264|h265)\b/ig,"").replace(/[()[\]{}]/g," ").replace(/\s+/g," ").trim()}
+function cleanDisplayName(value){
+ return String(value||"").replace(/\.[^.]+$/,"").replace(/[._]+/g," ")
+ .replace(/\b(?:19|20)\d{2}\b/g," ")
+ .replace(/\b(?:S\d{1,2}E\d{1,3}|\d{1,2}x\d{1,3})\b/ig," ")
+ .replace(/\b(?:1080p|720p|2160p|4320p|4k|8k|uhd|fhd|hd|bluray|blu[ .-]?ray|brrip|bdrip|webrip|web[ .-]?dl|hdtv|pdtv|dvdrip|remux|x264|x265|h264|h265|hevc|avc|hdr10?|dolby[ .-]?vision|dts(?:-hd)?|aac|ac3|eac3|ddp?\d(?:\.\d)?|proper|repack|limited|extended|unrated|readnfo|yts(?:\.mx)?|yify|rarbg|eztv|ettv|torrentgalaxy)\b/ig," ")
+ .replace(/[()[\]{}]/g," ").replace(/\s+/g," ").trim();
+}
+function cleanTitle(n){return cleanDisplayName(n)}
 function card(x){const {i,l,meta}=x,b=document.createElement("a");b.className="movie-library-card";b.href="/movie.html?library="+encodeURIComponent(l.id)+"&file="+encodeURIComponent(i.relativePath);const art=document.createElement("div");art.className="movie-library-art";const image=meta?.backdrop||meta?.poster;if(image){const img=document.createElement("img");img.src=image;img.alt="";img.loading="lazy";art.append(img)}else{const fallback=document.createElement("span");fallback.textContent=(meta?.title||cleanTitle(i.name)).slice(0,1).toUpperCase()||"A";art.append(fallback)}const info=document.createElement("div");info.className="movie-library-info";const title=document.createElement("strong");title.textContent=meta?.title||cleanTitle(i.name);const sub=document.createElement("small");sub.textContent=[meta?.year?.slice(0,4)||yearOf(i.name),meta?.genres?.slice(0,2).join(" · ")||l.name].filter(Boolean).join(" · ");info.append(title,sub);b.append(art,info);return b}
 async function enrich(items,limit=5){let next=0;const workers=Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length){const x=items[next++];try{const title=cleanTitle(x.i.name);x.meta=(await api("/api/metadata?type=movie&title="+encodeURIComponent(title)+"&year="+encodeURIComponent(yearOf(x.i.name)))).metadata}catch(e){console.warn("TMDB:",e.message)}}});await Promise.all(workers)}
 function draw(){const g=$("#movie-grid");g.replaceChildren();const q=$("#movie-search").value.trim().toLocaleLowerCase("fr");const f=all.filter(x=>(x.meta?.title||cleanTitle(x.i.name)).toLocaleLowerCase("fr").includes(q));f.forEach(x=>g.append(card(x)));$("#movie-count").textContent=f.length+" film(s)";$("#movie-empty").hidden=all.length>0}
