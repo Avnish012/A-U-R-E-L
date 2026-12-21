@@ -26,7 +26,7 @@ function draw(){
   const art=g.meta?.backdrop||g.meta?.poster,label=g.meta?.title||g.title;
   const href="/series-detail.html?"+(g.meta?.id?"id="+encodeURIComponent(g.meta.id)+"&":"")+"title="+encodeURIComponent(g.title)+"&library="+encodeURIComponent(g.library.id);
   const card=document.createElement("a");card.className="series-library-card";card.href=href;
-  card.innerHTML='<span class="series-library-art">'+(art?'<img loading="lazy" src="'+esc(art)+'" alt="">':'<span class="series-art-fallback">A</span>')+'<i>Ouvrir la série</i></span><span class="series-library-info"><b>'+esc(label)+'</b><small>'+g.episodes.length+' épisode(s) · '+esc(g.library.name)+(g.meta?.year?' · '+esc(g.meta.year.slice(0,4)):'')+'</small></span>';root.append(card);
+  card.innerHTML='<span class="series-library-art">'+(art?'<img loading="lazy" src="'+esc(art)+'" alt="">':'<span class="series-art-fallback">A</span>')+'<img class="aurel-media-watermark" src="/assets/aurel-mark.svg" alt="AUREL"><i>Ouvrir la série</i></span><span class="series-library-info"><b>'+esc(label)+'</b><small>'+g.episodes.length+' épisode(s) · '+esc(g.library.name)+(g.meta?.year?' · '+esc(g.meta.year.slice(0,4)):'')+'</small></span>';root.append(card);
  }
  $("#series-count").textContent=shown+" série(s) · "+groups.reduce((n,g)=>n+g.episodes.length,0)+" épisode(s)";$("#series-empty").hidden=groups.length>0;
 }
