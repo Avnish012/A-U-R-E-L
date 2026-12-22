@@ -24,7 +24,7 @@ async function tmdbMetadata(type,title,year){
  let results=(await request("https://api.themoviedb.org/3/search/"+endpoint+"?"+params)).results||[];
  if(!results.length){params.delete(type==="tv"?"first_air_date_year":"year");results=(await request("https://api.themoviedb.org/3/search/"+endpoint+"?"+params)).results||[]}
  if(!results.length)return null;
- const normalize=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim(),wanted=normalize(title),nameOf=x=>type==="tv"?(x.name||x.original_name):(x.title||x.original_title);
+ const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim(),wanted=normalize(title),nameOf=x=>type==="tv"?(x.name||x.original_name):(x.title||x.original_title);
  results.sort((a,b)=>{const score=x=>{const n=normalize(nameOf(x)),date=type==="tv"?x.first_air_date:x.release_date,yr=String(date||"").slice(0,4);return (n===wanted?100:n.startsWith(wanted)||wanted.startsWith(n)?55:n.includes(wanted)||wanted.includes(n)?30:0)+(year&&yr===year?18:0)+(x.poster_path?3:0)+(x.backdrop_path?2:0)};return score(b)-score(a)});
  const chosen=results[0],id=chosen.id,detailParams=new URLSearchParams({language:"fr-FR",append_to_response:"credits,recommendations,images,videos",include_image_language:"fr,en,null",include_video_language:"fr,en,null"}),details=await request("https://api.themoviedb.org/3/"+endpoint+"/"+id+"?"+detailParams.toString());
  const languageRank=x=>x.iso_639_1==="fr"?0:x.iso_639_1==="en"?1:!x.iso_639_1?2:3;
