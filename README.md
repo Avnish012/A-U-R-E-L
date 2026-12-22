@@ -1,3 +1,9 @@
+## Version 1.11.3 — Top 10 horizontal et déplacé plus bas
+- Déplacement de la rangée Top 10 après les rangées de contenu de l’accueil, au lieu de l’afficher juste sous le grand bandeau.
+- Remplacement des affiches verticales du Top 10 par des visuels horizontaux au format paysage 16:9, avec classement et note TMDB conservés.
+- Conservation du défilement horizontal, des liens vers les fiches locales et adaptation aux écrans mobiles.
+- Vérification statique de la structure HTML et des règles CSS ; rendu réel à confirmer après redémarrage et actualisation forcée sur le PC.
+
 ## Version 1.11.2 — Refonte de la rangée Top 10
 - Correction de la disposition des cartes : les affiches, titres et années sont maintenant empilés verticalement et alignés.
 - Refonte des numéros de classement pour qu'ils restent lisibles derrière les affiches, avec une bordure lavande assortie à AUREL.
