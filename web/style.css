@@ -980,3 +980,40 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .aurel-home .top10-rating{top:6px;right:6px;padding:5px 6px;font-size:10px}
 }
 
+
+
+/* AUREL 1.11.3 — Top 10 horizontal paysage et position plus basse */
+.aurel-home .top10-row{margin-top:22px;padding-top:10px}
+.aurel-home .top10-rail{
+ grid-auto-columns:clamp(220px,25vw,340px);
+ gap:clamp(14px,2vw,24px);
+ padding:14px 16px 26px 4px;
+}
+.aurel-home .top10-card .stream-card-art{
+ width:calc(100% - 34px);
+ aspect-ratio:16/9;
+ margin:0 0 0 34px;
+ overflow:hidden;
+ border-radius:9px;
+}
+.aurel-home .top10-card .stream-card-art>img:first-child{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:8px;
+}
+.aurel-home .top10-card .stream-card-art>span:not(.top10-rank){font-size:26px}
+.aurel-home .top10-rank{
+ left:-35px;
+ bottom:-3px;
+ font-size:clamp(78px,8vw,112px);
+ line-height:.8;
+}
+.aurel-home .top10-card>b,.aurel-home .top10-card>small{margin-left:34px}
+.aurel-home .top10-rating{top:7px;right:7px}
+@media(max-width:600px){
+ .aurel-home .top10-rail{grid-auto-columns:minmax(220px,78vw);gap:12px;padding:10px 10px 22px 3px}
+ .aurel-home .top10-card .stream-card-art{width:calc(100% - 28px);margin-left:28px;aspect-ratio:16/9}
+ .aurel-home .top10-rank{left:-29px;bottom:-2px;font-size:clamp(72px,21vw,94px)}
+ .aurel-home .top10-card>b,.aurel-home .top10-card>small{margin-left:28px}
+}
