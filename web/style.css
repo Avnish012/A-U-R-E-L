@@ -1156,3 +1156,8 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .aurel-home .home-topbar .aurel-brand-logo{width:124px;min-width:124px;height:40px}
  .aurel-home .home-topbar .stream-search{min-height:32px;height:32px;padding:0 10px}
 }
+
+
+/* AUREL 1.11.6 — visuels de secours pour les images TMDB absentes */
+.aurel-image-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:100%;color:#d8c9ff;background:radial-gradient(ellipse at 50% 35%,#33234d 0%,#171321 48%,#090910 100%);font-size:clamp(26px,5vw,54px);font-weight:900;letter-spacing:2px;text-shadow:0 5px 24px #000}
+.stream-card-art>.aurel-image-fallback,.movie-library-art>.aurel-image-fallback{position:absolute;inset:0}
