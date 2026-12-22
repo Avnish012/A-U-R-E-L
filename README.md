@@ -1,3 +1,11 @@
+## Version 1.11.6 — récupération des affiches et bannières TMDB
+- Amélioration de l'identification TMDB : les résultats sont classés selon la proximité du titre et l'année, au lieu de prendre systématiquement le premier résultat.
+- Récupération de plusieurs affiches et images panoramiques disponibles dans les images TMDB, avec priorité au français, à l'anglais puis aux visuels sans langue.
+- Ajout de listes d'images alternatives dans les métadonnées mises en cache ; la version du cache est renouvelée pour recalculer les anciennes fiches.
+- Sur l'accueil et le catalogue Films, AUREL essaie automatiquement une autre image si la première URL ne répond pas, puis affiche un visuel AUREL de secours.
+- Le bandeau d'accueil essaie les images panoramiques suivantes si la première ne charge pas ; l'affiche du bandeau dispose également de solutions de repli.
+- Vérification statique du code et de la syntaxe ; disponibilité des images TMDB, vitesse réelle et rendu à confirmer sur le PC avec le token TMDB configuré.
+
 ## Version 1.11.5 — barre de navigation supérieure affinée
 - Réduction de la hauteur de la barre noire d’accueil à 58 px sur grand écran et 52 px sur mobile.
 - Réduction et réalignement du logo AUREL, des menus et du champ de recherche pour une navigation plus légère et équilibrée.
