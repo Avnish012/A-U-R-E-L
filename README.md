@@ -1,3 +1,10 @@
+## Version 1.11.0 — Top 10 des films de la bibliothèque
+- Ajout sur l’accueil d’une rangée Top 10 calculée à partir des notes TMDB des films réellement présents dans les bibliothèques AUREL ; les séries sont exclues.
+- Classement par note décroissante, avec affichage du rang et de la note sur chaque affiche ; un clic ouvre la fiche locale du film.
+- Les 60 médias récents sont enrichis en priorité pour afficher rapidement l’accueil, puis les autres films sont évalués en arrière-plan avec une concurrence limitée à trois requêtes simultanées. Les métadonnées déjà en cache sont réutilisées côté serveur.
+- Les films sans correspondance TMDB ou sans note positive ne sont pas classés. Le classement peut prendre du temps lors du premier chargement d’une grande bibliothèque.
+- Vérification syntaxique statique et contrôle des éléments HTML/CSS/JS ; classement réel à confirmer sur le PC avec un token TMDB configuré.
+
 ## Version 1.10.9 — Protection des bibliothèques
 - Les opérations d’ajout (`POST /api/libraries`) et de retrait (`DELETE /api/libraries/:id`) exigent maintenant une connexion locale au PC serveur, comme la configuration TMDB.
 - Une requête provenant d’un autre appareil du réseau reçoit HTTP 403 pour ces deux opérations ; la consultation des bibliothèques et la lecture des médias restent accessibles.
