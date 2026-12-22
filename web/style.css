@@ -846,3 +846,137 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .detail-hero{padding:20px;gap:20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* AUREL 1.11.2 — Top 10 : cartes verticales et classement lisible */
+.aurel-home .top10-row{padding-top:8px}
+.aurel-home .top10-rail{
+ display:grid;
+ grid-auto-flow:column;
+ grid-auto-columns:clamp(132px,14vw,188px);
+ grid-template-rows:auto;
+ align-items:start;
+ gap:clamp(12px,2vw,25px);
+ overflow-x:auto;
+ overflow-y:hidden;
+ padding:12px 12px 28px 4px;
+ scroll-snap-type:x mandatory;
+ scrollbar-width:thin;
+ scrollbar-color:#8067b8 transparent;
+}
+.aurel-home .top10-card{
+ display:block;
+ position:relative;
+ min-width:0;
+ width:100%;
+ scroll-snap-align:start;
+ color:#f7f5fb;
+ text-decoration:none;
+}
+.aurel-home .top10-card .stream-card-art{
+ position:relative;
+ display:block;
+ width:calc(100% - 27px);
+ aspect-ratio:2/3;
+ margin:0 0 0 27px;
+ overflow:visible;
+ border-radius:9px;
+ background:#11101b;
+ border:1px solid #ffffff20;
+ box-shadow:0 10px 26px #0008;
+}
+.aurel-home .top10-card .stream-card-art>img:first-child{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:8px;
+}
+.aurel-home .top10-card .stream-card-art>span:not(.top10-rank){
+ display:grid;
+ place-items:center;
+ width:100%;
+ height:100%;
+ border-radius:8px;
+ color:#d8c9ff;
+ font-size:32px;
+ font-weight:900;
+ background:linear-gradient(145deg,#29213b,#11101b);
+}
+.aurel-home .top10-rank{
+ position:absolute;
+ z-index:3;
+ left:-29px;
+ bottom:-5px;
+ width:auto;
+ font-size:clamp(88px,10vw,142px);
+ line-height:.78;
+ font-weight:950;
+ font-style:italic;
+ letter-spacing:-.095em;
+ color:#090811;
+ -webkit-text-stroke:2px #d9ccff;
+ text-shadow:4px 5px 0 #090811,0 10px 24px #000d;
+ pointer-events:none;
+}
+.aurel-home .top10-rating{
+ position:absolute;
+ z-index:5;
+ top:8px;
+ right:8px;
+ padding:6px 8px;
+ border:1px solid #d8c9ff55;
+ border-radius:6px;
+ background:#090811eF;
+ color:#ffe3a3;
+ font-size:11px;
+ font-weight:800;
+ box-shadow:0 4px 14px #0008;
+}
+.aurel-home .top10-card>b{
+ display:block;
+ margin:11px 0 0 27px;
+ overflow:hidden;
+ color:#f5f1fb;
+ font-size:12px;
+ font-weight:750;
+ line-height:1.4;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.aurel-home .top10-card>small{
+ display:block;
+ margin:4px 0 0 27px;
+ color:#a8a0b9;
+ font-size:10px;
+ line-height:1.4;
+}
+.aurel-home .top10-card:hover .stream-card-art{
+ transform:translateY(-5px);
+ border-color:#c5aaff99;
+ box-shadow:0 18px 38px #000b,0 0 22px #9d75e52b;
+}
+.aurel-home .top10-card:hover .top10-rank{
+ color:#171024;
+ -webkit-text-stroke-color:#eee6ff;
+}
+@media(max-width:600px){
+ .aurel-home .top10-rail{
+  grid-auto-columns:clamp(116px,37vw,145px);
+  gap:12px;
+  padding:10px 8px 22px 2px;
+ }
+ .aurel-home .top10-card .stream-card-art{
+  width:calc(100% - 22px);
+  margin-left:22px;
+ }
+ .aurel-home .top10-rank{
+  left:-24px;
+  bottom:-3px;
+  font-size:clamp(78px,24vw,104px);
+  -webkit-text-stroke-width:1.5px;
+ }
+ .aurel-home .top10-card>b{margin-left:22px;font-size:11px}
+ .aurel-home .top10-card>small{margin-left:22px;font-size:9px}
+ .aurel-home .top10-rating{top:6px;right:6px;padding:5px 6px;font-size:10px}
+}
+
