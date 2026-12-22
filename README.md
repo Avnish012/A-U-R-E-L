@@ -1,3 +1,10 @@
+## Version 1.11.4 — grand bandeau d’accueil plus cinématographique
+- Agrandissement du bandeau panoramique pour qu’il occupe davantage la hauteur de l’écran, avec l’image TMDB en couverture plutôt qu’en image contenue.
+- Amélioration du cadrage, du contraste et des dégradés pour conserver une image immersive tout en gardant le texte lisible.
+- Repositionnement du titre, du résumé et des boutons dans la partie basse gauche du visuel, avec adaptation aux téléphones.
+- Conservation du carrousel de titres, des commandes et des liens de lecture existants.
+- Vérification statique du CSS ; cadrage réel à confirmer sur le PC et le téléphone après actualisation.
+
 ## Version 1.11.3 — Top 10 horizontal et déplacé plus bas
 - Déplacement de la rangée Top 10 après les rangées de contenu de l’accueil, au lieu de l’afficher juste sous le grand bandeau.
 - Remplacement des affiches verticales du Top 10 par des visuels horizontaux au format paysage 16:9, avec classement et note TMDB conservés.
