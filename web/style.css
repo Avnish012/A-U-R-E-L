@@ -1106,3 +1106,53 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .aurel-home #home-featured .featured-buttons{gap:8px;flex-wrap:wrap}
  .aurel-home #home-featured .featured-play,.aurel-home #home-featured .featured-info{padding:11px 15px;font-size:11px}
 }
+
+
+/* AUREL 1.11.5 — barre supérieure affinée et mieux équilibrée */
+.aurel-home .home-topbar{
+ min-height:58px;
+ height:58px;
+ padding:5px clamp(18px,3.2vw,48px);
+ gap:clamp(16px,2.2vw,32px);
+ background:rgba(5,6,12,.88);
+ border-bottom:1px solid #ffffff12;
+ box-shadow:0 5px 22px #0005;
+ backdrop-filter:blur(18px);
+}
+.aurel-home .home-topbar .brand{display:flex;align-items:center;flex:0 0 auto;line-height:1}
+.aurel-home .home-topbar .aurel-brand-logo{
+ width:142px;
+ min-width:142px;
+ height:44px;
+ object-fit:contain;
+ object-position:left center;
+ filter:drop-shadow(0 2px 9px #a88cff30);
+}
+.aurel-home .home-topbar nav{align-items:center;gap:clamp(12px,1.55vw,23px)}
+.aurel-home .home-topbar nav a,
+.aurel-home .home-topbar .nav-coming-soon{
+ font-size:11px;
+ line-height:1;
+ padding:8px 0;
+ letter-spacing:.12px;
+}
+.aurel-home .home-topbar nav a.active:after{bottom:-5px;height:2px}
+.aurel-home .home-topbar .stream-search{
+ min-height:34px;
+ height:34px;
+ padding:0 12px;
+ border:1px solid #ffffff16;
+ background:#ffffff09;
+ border-radius:22px;
+}
+.aurel-home .home-topbar .stream-search input{font-size:11px}
+@media(max-width:900px){
+ .aurel-home .home-topbar{
+  min-height:52px;
+  height:52px;
+  padding:4px 14px;
+  gap:12px;
+ }
+ .aurel-home .home-topbar .aurel-brand-logo{width:124px;min-width:124px;height:40px}
+ .aurel-home .home-topbar .stream-search{min-height:32px;height:32px;padding:0 10px}
+}
