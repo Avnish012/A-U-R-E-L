@@ -1,3 +1,10 @@
+## Version 1.11.2 — Refonte de la rangée Top 10
+- Correction de la disposition des cartes : les affiches, titres et années sont maintenant empilés verticalement et alignés.
+- Refonte des numéros de classement pour qu'ils restent lisibles derrière les affiches, avec une bordure lavande assortie à AUREL.
+- Affinage des badges de note TMDB, des espacements, des effets au survol et du défilement horizontal.
+- Adaptation spécifique aux petits écrans ; le classement, les notes et les liens vers les fiches restent inchangés.
+- Vérification statique du CSS et des sélecteurs ; rendu réel à confirmer après actualisation sur le PC.
+
 ## Version 1.11.1 — Refonte visuelle AUREL
 - Harmonisation visuelle de l’accueil, des catalogues Films/Séries et des fiches autour d’une interface cinéma sombre, noire et violette.
 - Barre de navigation vitrée et fixe, grand bandeau plus cinématographique, boutons et indicateurs affinés.
