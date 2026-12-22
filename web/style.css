@@ -749,3 +749,14 @@ body.aurel-player-redesign .aurel-cinema-stage>video#aurel-video{
 .aurel-info-cell small{display:block;color:#a99bb8;font-size:10px;margin-bottom:7px}.aurel-info-cell b{display:block;color:#f0eaf7;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .aurel-detail-extras .related-card{text-decoration:none;color:inherit;transition:transform .2s ease}.aurel-detail-extras .related-card:hover{transform:translateY(-4px)}
 @media(max-width:650px){.aurel-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aurel-info-cell{padding:11px}.aurel-info-cell b{font-size:11px}}
+
+/* AUREL 1.11.0 — classement Top 10 de la bibliothèque */
+.top10-row{padding-top:4px}
+.top10-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);grid-template-rows:1fr;gap:clamp(10px,2vw,24px);overflow-x:auto;overflow-y:hidden;padding:8px 18px 22px 0;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#71618f transparent}
+.top10-card{position:relative;display:flex;align-items:flex-end;min-width:0;scroll-snap-align:start}
+.top10-card .stream-card-art{width:100%;aspect-ratio:2/3;overflow:visible;margin-left:26px}
+.top10-card .stream-card-art>img:first-child{border-radius:9px}
+.top10-rank{position:absolute;z-index:3;left:-28px;bottom:-7px;font-size:clamp(92px,10vw,150px);line-height:.82;font-weight:950;font-style:italic;letter-spacing:-10px;color:#080b17;-webkit-text-stroke:2px #c9c0df;text-shadow:5px 5px 0 #080b17,0 8px 22px #000;pointer-events:none}
+.top10-rating{position:absolute;right:8px;top:8px;z-index:4;padding:6px 8px;border-radius:6px;background:#090b17df;border:1px solid #ffffff25;color:#f4d58b;font-size:11px;font-weight:800;backdrop-filter:blur(8px)}
+.top10-card>b,.top10-card>small{margin-left:26px}
+@media(max-width:800px){.top10-rail{grid-auto-columns:155px;gap:8px;padding-right:12px}.top10-card .stream-card-art{margin-left:19px}.top10-rank{left:-21px;font-size:100px;-webkit-text-stroke:1.5px #c9c0df}.top10-card>b,.top10-card>small{margin-left:19px}}
