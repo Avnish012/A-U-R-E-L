@@ -1,3 +1,9 @@
+## Version 1.11.5 — barre de navigation supérieure affinée
+- Réduction de la hauteur de la barre noire d’accueil à 58 px sur grand écran et 52 px sur mobile.
+- Réduction et réalignement du logo AUREL, des menus et du champ de recherche pour une navigation plus légère et équilibrée.
+- Conservation du fond noir translucide, du flou discret et du soulignement violet de la page active.
+- Vérification statique des règles CSS ; rendu réel à confirmer après redémarrage et actualisation forcée.
+
 ## Version 1.11.4 — grand bandeau d’accueil plus cinématographique
 - Agrandissement du bandeau panoramique pour qu’il occupe davantage la hauteur de l’écran, avec l’image TMDB en couverture plutôt qu’en image contenue.
 - Amélioration du cadrage, du contraste et des dégradés pour conserver une image immersive tout en gardant le texte lisible.
