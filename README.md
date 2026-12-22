@@ -1,3 +1,11 @@
+## Version 1.11.1 — Refonte visuelle AUREL
+- Harmonisation visuelle de l’accueil, des catalogues Films/Séries et des fiches autour d’une interface cinéma sombre, noire et violette.
+- Barre de navigation vitrée et fixe, grand bandeau plus cinématographique, boutons et indicateurs affinés.
+- Affiches, Top 10, cartes de progression, grilles et fiches bénéficient d’espacements, bordures, ombres et animations cohérents.
+- Ajustements responsive pour les petits écrans et prise en compte de `prefers-reduced-motion`.
+- Les fonctionnalités existantes et les routes de lecture ne sont pas modifiées ; refonte principalement CSS pour limiter les risques de régression.
+- Vérification statique des sélecteurs et de la structure CSS ; rendu à contrôler sur PC et téléphone après actualisation.
+
 ## Version 1.11.0 — Top 10 des films de la bibliothèque
 - Ajout sur l’accueil d’une rangée Top 10 calculée à partir des notes TMDB des films réellement présents dans les bibliothèques AUREL ; les séries sont exclues.
 - Classement par note décroissante, avec affichage du rang et de la note sur chaque affiche ; un clic ouvre la fiche locale du film.
