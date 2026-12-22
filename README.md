@@ -1,3 +1,10 @@
+## Version 1.11.7 — accueil AUREL plus cinématographique
+- Clarification du bandeau principal : remplacement de « AUREL ORIGINAL » par « VOTRE MÉDIATHÈQUE », pour ne pas laisser croire que les contenus sont des productions originales.
+- Renforcement de la hiérarchie visuelle du héros : titre et résumé mieux cadrés, affiche mise en relief avec profondeur et ombre, tout en conservant les commandes, la navigation et les actions existantes.
+- Harmonisation des rangées de l’accueil : cartes panoramiques 16:9, titres et années plus lisibles, espacements et flèches de défilement affinés.
+- Ajustements dédiés aux écrans tactiles et aux petits écrans ; aucune route API ni logique de lecture n’est modifiée.
+- Vérification statique du HTML et des règles CSS ; rendu réel à confirmer sur le PC et le téléphone.
+
 ## Version 1.11.6 — récupération des affiches et bannières TMDB
 - Amélioration de l'identification TMDB : les résultats sont classés selon la proximité du titre et l'année, au lieu de prendre systématiquement le premier résultat.
 - Récupération de plusieurs affiches et images panoramiques disponibles dans les images TMDB, avec priorité au français, à l'anglais puis aux visuels sans langue.
