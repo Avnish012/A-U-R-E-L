@@ -14,6 +14,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
   const attempts = new Map();
   let db = { account: null, sessions: [], pairings: [] };
   let writeQueue = Promise.resolve();
+  let setupInProgress = false;
 
   async function load() {
     try {
@@ -27,7 +28,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
   }
   async function persist() {
     const snapshot = JSON.stringify(db, null, 2) + "\n";
-    writeQueue = writeQueue.then(async () => {
+    writeQueue = writeQueue.catch(() => {}).then(async () => {
       const tmp = file + ".tmp";
       await fs.writeFile(tmp, snapshot, { mode: 0o600 });
       await fs.rename(tmp, file);
@@ -79,16 +80,21 @@ export function createAurelId(dataDir, isLocalAdmin) {
     if (method === "GET" && route === "/api/auth/status") return send(200, { configured: !!db.account, account: publicAccount() });
     if (method === "POST" && route === "/api/auth/setup") {
       if (!isLocalAdmin(req)) return send(403, { error: "La création initiale doit être faite sur le PC serveur." });
-      if (db.account) return send(409, { error: "AUREL ID est déjà configuré." });
-      const b = await readBody(), username = String(b.username || "").trim(), password = String(b.password || "");
-      if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return send(400, { error: "Identifiant invalide (3 à 32 caractères)." });
-      if (password.length < 12 || password.length > 200) return send(400, { error: "Le mot de passe doit contenir au moins 12 caractères." });
-      const salt = crypto.randomBytes(16).toString("hex");
-      const hash = await scrypt(password, Buffer.from(salt, "hex"), 64);
-      db.account = { username, salt, passwordHash: hash.toString("hex"), createdAt: new Date().toISOString() };
-      const session = issueSession("PC serveur", "server");
-      await persist();
-      return send(201, { ok: true, account: publicAccount(), ...session });
+      if (db.account || setupInProgress) return send(409, { error: "AUREL ID est déjà configuré ou en cours de configuration." });
+      setupInProgress = true;
+      try {
+        const b = await readBody(), username = String(b.username || "").trim(), password = String(b.password || "");
+        if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return send(400, { error: "Identifiant invalide (3 à 32 caractères)." });
+        if (password.length < 12 || password.length > 200) return send(400, { error: "Le mot de passe doit contenir au moins 12 caractères." });
+        const salt = crypto.randomBytes(16).toString("hex");
+        const hash = await scrypt(password, Buffer.from(salt, "hex"), 64);
+        db.account = { username, salt, passwordHash: hash.toString("hex"), createdAt: new Date().toISOString() };
+        const session = issueSession("PC serveur", "server");
+        await persist();
+        return send(201, { ok: true, account: publicAccount(), ...session });
+      } finally {
+        setupInProgress = false;
+      }
     }
     if (method === "POST" && route === "/api/auth/login") {
       if (!rateLimit(req, "login")) return send(429, { error: "Trop de tentatives. Réessayez dans 15 minutes." });
