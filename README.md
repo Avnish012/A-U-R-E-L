@@ -1,3 +1,9 @@
+## Version 1.12.3 — jumelage et gestion des téléviseurs
+- Ajout dans l'application Android TV d'une commande pour générer un code de jumelage à six chiffres valable cinq minutes afin d'autoriser un autre téléviseur.
+- Ajout d'un écran de gestion des appareils connectés avec possibilité de révoquer un appareil ; la révocation supprime ses sessions AUREL ID.
+- Le téléviseur peut toujours se connecter directement avec l'identifiant et le mot de passe du compte propriétaire.
+- Vérification statique des appels API et de la structure Kotlin ; compilation et test réel sur téléviseur à effectuer.
+
 ## Version 1.12.2 — préparation de compilation et accès distant privé
 - Ajout d'un workflow GitHub Actions manuel/automatique pour compiler l'APK Android TV et publier le fichier comme artefact de build.
 - Ajout du guide `docs/REMOTE-ACCESS.md` pour une architecture WireGuard auto-hébergée, sans compte cloud AUREL ni exposition du port 8096.
