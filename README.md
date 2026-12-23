@@ -1,3 +1,11 @@
+## Version 1.12.10 — tests automatisés AUREL ID
+- Ajout de tests Node.js couvrant la création initiale locale, le refus d'une seconde création, la persistance après redémarrage, la connexion, le jumelage à usage unique et la révocation d'un téléviseur.
+- Ajout de la commande `npm test` et d'un workflow GitHub Actions dédié qui exécute les tests à chaque modification du serveur ou de ses tests.
+- Renforcement de la création initiale pour empêcher deux requêtes simultanées de créer/remplacer le compte propriétaire.
+- Validation stricte du code de jumelage : exactement six chiffres.
+- La file d'écriture JSON récupère maintenant après une erreur ponctuelle au lieu de rester bloquée pour toutes les sauvegardes suivantes.
+- Les tests automatisés sont ajoutés ; leur résultat GitHub Actions doit être vérifié avant de considérer cette étape validée. Les tests sur PC Windows et téléviseur physique restent nécessaires.
+
 ## Version 1.12.9 — correction du lanceur unique
 - Correction du retour des sous-routines du menu : le démarrage du serveur rend maintenant correctement la main au menu, y compris lorsqu'il est déclenché automatiquement pendant la configuration AUREL ID.
 - Le choix « Démarrer le serveur » utilise le même lanceur central ; la configuration AUREL ID continue après le démarrage réussi au lieu d'être interrompue.
