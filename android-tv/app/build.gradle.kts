@@ -5,6 +5,13 @@ plugins {
 android {
     namespace = "com.aurel.media.tv"
     compileSdk = 35
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = "21"
+    }
     defaultConfig {
         applicationId = "com.aurel.media.tv"
         minSdk = 23
