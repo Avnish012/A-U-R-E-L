@@ -1,3 +1,7 @@
+## Version 1.12.6 — précision de la reprise Android TV
+- Correction de la conversion de la position sauvegardée : le serveur stocke les secondes, tandis qu'ExoPlayer attend des millisecondes ; la reprise conserve maintenant aussi les fractions de seconde.
+- Vérification statique du format envoyé et relu par les deux côtés ; compilation CI à confirmer.
+
 ## Version 1.12.5 — reprise de lecture sur Android TV
 - Le lecteur Android TV consulte maintenant la progression déjà enregistrée par le serveur avant de lancer un média et reprend à la dernière position sauvegardée.
 - La progression est envoyée périodiquement pendant la lecture, puis lors du retour au catalogue, de la mise en arrière-plan et de la fermeture de l'activité.
