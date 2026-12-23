@@ -1,3 +1,10 @@
+## Version 1.12.7 — reconnexion automatique et session protégée sur TV
+- Après une première connexion ou un jumelage, l'application conserve l'adresse du serveur et le jeton AUREL ID dans le stockage chiffré Android Keystore via AndroidX Security Crypto.
+- Au prochain démarrage, elle vérifie la session auprès du serveur puis rouvre directement la médiathèque sans demander à nouveau identifiant, mot de passe ou code si la session est encore valide.
+- Une session expirée ou révoquée efface les informations locales et ramène à l'écran de connexion ; la déconnexion efface également les données chiffrées.
+- Le serveur reste l'autorité pour l'expiration (30 jours) et la révocation des appareils ; aucun service de compte externe n'est utilisé.
+- Compilation Android TV à confirmer par GitHub Actions ; test réel sur téléviseur non effectué.
+
 ## Version 1.12.6 — précision de la reprise Android TV
 - Correction de la conversion de la position sauvegardée : le serveur stocke les secondes, tandis qu'ExoPlayer attend des millisecondes ; la reprise conserve maintenant aussi les fractions de seconde.
 - Vérification statique du format envoyé et relu par les deux côtés ; compilation CI à confirmer.
