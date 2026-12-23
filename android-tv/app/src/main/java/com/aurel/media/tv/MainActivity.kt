@@ -8,6 +8,8 @@ import android.view.View
 import android.view.KeyEvent
 import android.widget.*
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.common.MediaItem
 import androidx.media3.ui.PlayerView
 import org.json.JSONArray
@@ -147,10 +149,9 @@ class MainActivity : Activity() {
         root.addView(view, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(button("Retour au catalogue") { player?.release(); player = null; loadItems(library, "Médiathèque") })
         player?.release()
-        player = ExoPlayer.Builder(this).build().also { exo ->
+        player = ExoPlayer.Builder(this).setMediaSourceFactory(DefaultMediaSourceFactory(DefaultHttpDataSource.Factory().setDefaultRequestProperties(mapOf("Authorization" to "Bearer $token")))).build().also { exo ->
             view.player = exo
             exo.setMediaItem(MediaItem.fromUri(url))
-            exo.setMediaItem(MediaItem.fromUri(url).buildUpon().setUri(url).build())
             exo.prepare(); exo.playWhenReady = true
         }
     }
