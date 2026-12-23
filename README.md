@@ -1,3 +1,9 @@
+## Version 1.12.9 — correction du lanceur unique
+- Correction du retour des sous-routines du menu : le démarrage du serveur rend maintenant correctement la main au menu, y compris lorsqu'il est déclenché automatiquement pendant la configuration AUREL ID.
+- Le choix « Démarrer le serveur » utilise le même lanceur central ; la configuration AUREL ID continue après le démarrage réussi au lieu d'être interrompue.
+- Suppression du saut de menu redondant. Le dépôt conserve un seul point d'entrée Windows : `start-aurel.bat`; les anciens scripts séparés AUREL ID restent absents.
+- Vérification statique du flux de commandes et de la documentation. Le test réel doit encore être effectué sur Windows avec Node.js installé.
+
 ## Version 1.12.8 — un seul lanceur Windows
 - Regroupement du démarrage du serveur, de la création initiale AUREL ID, du contrôle d'état, de l'ouverture locale et de l'arrêt dans `start-aurel.bat`.
 - Le lanceur vérifie Node.js 20+, démarre le serveur dans une fenêtre réduite, attend sa disponibilité et évite de lancer une seconde instance si l'API répond déjà.
