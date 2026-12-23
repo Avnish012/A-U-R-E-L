@@ -1,3 +1,9 @@
+## Version 1.12.4 — alignement de la compilation Android TV
+- Correction de la cible JVM : Java et Kotlin compilent maintenant tous deux en version 21, comme le JDK utilisé par le workflow Android TV.
+- Le premier build GitHub Actions avait atteint la compilation Kotlin puis échoué uniquement sur une incompatibilité de cibles JVM (Java 8 contre Kotlin 21) ; ce réglage corrige cette cause.
+- La progression de lecture existe déjà côté serveur (`/api/playback`) mais n'est pas encore intégrée dans le lecteur Android TV ; cette synchronisation reste à ajouter.
+- Compilation à relancer pour confirmer la génération de l'APK.
+
 ## Version 1.12.3 — jumelage et gestion des téléviseurs
 - Ajout dans l'application Android TV d'une commande pour générer un code de jumelage à six chiffres valable cinq minutes afin d'autoriser un autre téléviseur.
 - Ajout d'un écran de gestion des appareils connectés avec possibilité de révoquer un appareil ; la révocation supprime ses sessions AUREL ID.
