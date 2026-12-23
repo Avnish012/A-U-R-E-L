@@ -122,7 +122,41 @@ class MainActivity : Activity() {
             list.addView(button(lib.optString("name", "Bibliothèque")) { loadItems(lib.optString("id"), lib.optString("name")) })
         }
         scroll.addView(list); root.addView(scroll)
+        root.addView(button("Générer un code pour un autre téléviseur", ::generatePairCode))
+        root.addView(button("Gérer les appareils connectés", ::loadDevices))
         root.addView(button("Déconnexion", ::logout))
+    }
+    private fun generatePairCode() {
+        request("POST", "/api/auth/pair/create", JSONObject()) { code, result ->
+            if (code !in 200..299) status.text = result.optString("error", "Création du code impossible.")
+            else status.text = "Code de jumelage : ${result.optString("code")}  ·  valable 5 minutes"
+        }
+    }
+    private fun loadDevices() {
+        request("GET", "/api/auth/devices") { code, result ->
+            if (code !in 200..299) { status.text = result.optString("error", "Liste indisponible."); return@request }
+            showDevices(result.optJSONArray("devices") ?: JSONArray())
+        }
+    }
+    private fun showDevices(devices: JSONArray) {
+        screen("Appareils autorisés")
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (i in 0 until devices.length()) {
+            val device = devices.optJSONObject(i) ?: continue
+            val id = device.optString("deviceId")
+            val name = device.optString("name", "Appareil AUREL")
+            val current = device.optBoolean("current")
+            list.addView(label(name + if (current) " (cet appareil)" else ""))
+            if (!current) list.addView(button("Révoquer cet appareil") {
+                request("DELETE", "/api/auth/devices/" + URLEncoder.encode(id, "UTF-8")) { code, result ->
+                    status.text = if (code in 200..299) "Appareil déconnecté." else result.optString("error", "Révocation impossible.")
+                    loadDevices()
+                }
+            })
+        }
+        scroll.addView(list); root.addView(scroll)
+        root.addView(button("Retour") { loadLibraries() })
     }
     private fun loadItems(id: String, name: String) {
         request("GET", "/api/items?library=" + URLEncoder.encode(id, "UTF-8")) { code, result ->
