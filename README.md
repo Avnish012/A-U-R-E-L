@@ -1,3 +1,12 @@
+## Version 1.12.0 — première base privée AUREL ID
+- Ajout du module serveur `server/aurel-id.mjs` : création locale du compte propriétaire, mots de passe hachés avec scrypt et sel aléatoire, sessions opaques à durée limitée et stockage des empreintes de jetons uniquement.
+- Ajout des routes AUREL ID : état du compte, configuration initiale depuis le PC, connexion, déconnexion, identité de session, liste/révocation des appareils et codes de jumelage à six chiffres à usage unique (validité de cinq minutes).
+- Les API de bibliothèque, catalogue, progression et lecture exigent désormais un jeton AUREL ID depuis un appareil distant. Le PC local conserve son accès d'administration pour ne pas interrompre l'interface actuelle.
+- Les données d'identité sont conservées dans `data/aurel-id.json`, hors du dépôt grâce à l'exclusion du dossier `data/`. Aucun service de compte cloud ni base externe n'est ajouté.
+- Sécurité : limitation des tentatives de connexion/jumelage, comparaison de hachage en temps constant, sessions expirables et fichiers écrits de manière atomique.
+- Important : cette étape fournit le backend AUREL ID et la protection des API distantes, pas encore l'application Android TV native, l'écran de connexion TV ni le tunnel réseau distant. Ne pas exposer directement le port HTTP 8096 sur Internet ; le réseau privé sécurisé sera traité dans l'étape de déploiement.
+- Vérification statique du code ; installation, connexion réelle, jumelage multi-appareils et tests réseau restent à valider sur le PC serveur.
+
 ## Version 1.11.7 — accueil AUREL plus cinématographique
 - Clarification du bandeau principal : remplacement de « AUREL ORIGINAL » par « VOTRE MÉDIATHÈQUE », pour ne pas laisser croire que les contenus sont des productions originales.
 - Renforcement de la hiérarchie visuelle du héros : titre et résumé mieux cadrés, affiche mise en relief avec profondeur et ombre, tout en conservant les commandes, la navigation et les actions existantes.
