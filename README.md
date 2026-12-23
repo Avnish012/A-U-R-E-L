@@ -1,3 +1,10 @@
+## Version 1.12.5 — reprise de lecture sur Android TV
+- Le lecteur Android TV consulte maintenant la progression déjà enregistrée par le serveur avant de lancer un média et reprend à la dernière position sauvegardée.
+- La progression est envoyée périodiquement pendant la lecture, puis lors du retour au catalogue, de la mise en arrière-plan et de la fermeture de l'activité.
+- Réutilisation des routes `/api/playback` et du fichier de progression déjà présents : aucun second système d'historique ni nouvelle base n'est créé.
+- La progression reste partagée dans la médiathèque AUREL actuelle, comme sur l'interface existante ; la séparation par profils n'est pas encore implémentée.
+- Vérification statique des appels et du cycle de vie ; compilation et essai réel sur Android TV à confirmer.
+
 ## Version 1.12.4 — alignement de la compilation Android TV
 - Correction de la cible JVM : Java et Kotlin compilent maintenant tous deux en version 21, comme le JDK utilisé par le workflow Android TV.
 - Le premier build GitHub Actions avait atteint la compilation Kotlin puis échoué uniquement sur une incompatibilité de cibles JVM (Java 8 contre Kotlin 21) ; ce réglage corrige cette cause.
