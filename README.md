@@ -1,3 +1,9 @@
+## Version 1.12.14 — jumelage Android TV plus clair
+- Amélioration de l'écran de jumelage existant : code à six chiffres affiché en grand, compte à rebours actualisé chaque seconde et indication explicite après expiration.
+- Ajout d'une action pour générer un nouveau code et d'un retour direct à la médiathèque ; le code reste à usage unique et sa validité est toujours contrôlée par le serveur (cinq minutes).
+- Aucun second système de jumelage n'est ajouté : les routes AUREL ID existantes sont réutilisées.
+- Compilation Android TV déclenchée par GitHub Actions ; le test sur un téléviseur physique reste nécessaire.
+
 ## Version 1.12.13 — connexion réelle au site AUREL
 - Ajout de `/account.html` et `/account.js` : page dédiée à la création initiale du compte propriétaire et à la connexion AUREL ID.
 - Formulaires avec validation de l'identifiant, mot de passe de 12 caractères minimum et confirmation du mot de passe.
