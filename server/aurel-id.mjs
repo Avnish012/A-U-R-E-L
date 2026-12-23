@@ -61,9 +61,11 @@ export function createAurelId(dataDir, isLocalAdmin) {
     return { token, deviceId, expiresAt: new Date(now + TOKEN_TTL).toISOString() };
   }
   async function authenticate(req) {
-    const match = /^Bearer\s+([A-Za-z0-9_-]{30,})$/i.exec(req.headers.authorization || "");
-    if (!match) return null;
-    const hash = tokenHash(match[1]);
+    const bearer = /^Bearer\s+([A-Za-z0-9_-]{30,})$/i.exec(req.headers.authorization || "");
+    const cookie = /(?:^|;\\s*)aurel_session=([A-Za-z0-9_-]{30,})(?:;|$)/.exec(req.headers.cookie || "");
+    const token = bearer?.[1] || cookie?.[1];
+    if (!token) return null;
+    const hash = tokenHash(token);
     const session = db.sessions.find(x => x.tokenHash === hash && x.expiresAt > Date.now());
     if (!session) return null;
     session.lastSeenAt = Date.now();
@@ -91,6 +93,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
         db.account = { username, salt, passwordHash: hash.toString("hex"), createdAt: new Date().toISOString() };
         const session = issueSession("PC serveur", "server");
         await persist();
+        res.setHeader("Set-Cookie", `aurel_session=${session.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TOKEN_TTL / 1000)}`);
         return send(201, { ok: true, account: publicAccount(), ...session });
       } finally {
         setupInProgress = false;
@@ -105,6 +108,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
       if (hash.length !== expected.length || !crypto.timingSafeEqual(hash, expected)) return send(401, { error: "Identifiant ou mot de passe incorrect." });
       const session = issueSession(b.deviceName, b.deviceType);
       await persist();
+      if (b.deviceType === "web" || b.deviceType === "browser") res.setHeader("Set-Cookie", `aurel_session=${session.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TOKEN_TTL / 1000)}`);
       return send(200, { ok: true, account: publicAccount(), ...session });
     }
     if (method === "POST" && route === "/api/auth/pair/claim") {
@@ -122,7 +126,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
     if (!user) return send(401, { error: "Connexion AUREL ID requise." });
     if (method === "POST" && route === "/api/auth/logout") {
       db.sessions = db.sessions.filter(x => x.id !== user.sessionId);
-      await persist(); return send(200, { ok: true });
+      await persist(); res.setHeader("Set-Cookie", "aurel_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"); return send(200, { ok: true });
     }
     if (method === "POST" && route === "/api/auth/pair/create") {
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
