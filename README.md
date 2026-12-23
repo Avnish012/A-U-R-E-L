@@ -1,3 +1,11 @@
+## Version 1.12.11 — centre d'administration AUREL ID
+- Ajout au panneau local `/admin.html` d'une section AUREL ID : création initiale du compte propriétaire, connexion administrateur et affichage de l'état du compte.
+- Ajout de la génération d'un code de jumelage à six chiffres avec compte à rebours de cinq minutes et copie du code.
+- Ajout de la liste des appareils autorisés, de leur dernière activité et de la révocation individuelle des sessions.
+- Le jeton d'administration du navigateur est conservé dans `sessionStorage` pour la session de l'onglet, puis effacé à la déconnexion ; aucun mot de passe n'est conservé dans le navigateur.
+- Les routes AUREL ID existantes sont réutilisées ; aucune nouvelle base de comptes ni aucun service externe n'est ajouté.
+- Interface adaptée aux écrans mobiles. Tests visuels et essais réels sur PC Windows encore nécessaires.
+
 ## Version 1.12.10 — tests automatisés AUREL ID
 - Ajout de tests Node.js couvrant la création initiale locale, le refus d'une seconde création, la persistance après redémarrage, la connexion, le jumelage à usage unique et la révocation d'un téléviseur.
 - Ajout de la commande `npm test` et d'un workflow GitHub Actions dédié qui exécute les tests à chaque modification du serveur ou de ses tests.
