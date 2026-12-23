@@ -1,0 +1,164 @@
+package com.aurel.media.tv
+
+import android.app.Activity
+import android.os.Bundle
+import android.graphics.Color
+import android.view.Gravity
+import android.view.View
+import android.view.KeyEvent
+import android.widget.*
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.ui.PlayerView
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private val executor = Executors.newSingleThreadExecutor()
+    private var base = ""
+    private var token = ""
+    private var player: ExoPlayer? = null
+    private lateinit var root: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var serverField: EditText
+    private lateinit var userField: EditText
+    private lateinit var passField: EditText
+    private lateinit var codeField: EditText
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        showConnect()
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun label(value: String, size: Float = 18f): TextView = TextView(this).apply {
+        text = value; textSize = size; setTextColor(Color.WHITE); setPadding(dp(8), dp(8), dp(8), dp(8))
+    }
+    private fun field(hintText: String, secret: Boolean = false): EditText = EditText(this).apply {
+        hint = hintText; textSize = 18f; setSingleLine(true); setTextColor(Color.WHITE); setHintTextColor(0xffaaa7b5.toInt())
+        setBackgroundColor(0xff24232c.toInt()); setPadding(dp(14), dp(8), dp(14), dp(8))
+        if (secret) inputType = 129
+    }
+    private fun button(textValue: String, action: () -> Unit): Button = Button(this).apply {
+        text = textValue; isFocusable = true; setOnClickListener { action() }
+    }
+    private fun screen(title: String) {
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(36), dp(24), dp(36), dp(24)); setBackgroundColor(0xff09090d.toInt())
+        }
+        root.addView(label("AUREL", 30f))
+        root.addView(label(title, 24f))
+        status = label(""); root.addView(status)
+        setContentView(root)
+    }
+    private fun showConnect() {
+        screen("Connecter votre serveur privé")
+        serverField = field("Adresse du serveur, ex. http://192.168.1.10:8096")
+        userField = field("Identifiant AUREL ID")
+        passField = field("Mot de passe", true)
+        codeField = field("Ou code de jumelage à 6 chiffres")
+        root.addView(serverField); root.addView(userField); root.addView(passField); root.addView(codeField)
+        root.addView(button("Se connecter", ::login))
+        root.addView(button("Jumeler avec un code", ::claimCode))
+        status.text = "Le serveur doit être allumé et joignable sur le réseau privé."
+    }
+    private fun normalizedServer(): String = serverField.text.toString().trim().trimEnd('/')
+
+    private fun login() {
+        base = normalizedServer()
+        if (base.isBlank()) { status.text = "Saisissez l'adresse du serveur."; return }
+        request("POST", "/api/auth/login", JSONObject().put("username", userField.text.toString()).put("password", passField.text.toString()).put("deviceName", android.os.Build.MODEL).put("deviceType", "android-tv"), false) { _, result ->
+            token = result.optString("token")
+            if (token.isBlank()) status.text = result.optString("error", "Connexion impossible.") else loadLibraries()
+        }
+    }
+    private fun claimCode() {
+        base = normalizedServer()
+        val code = codeField.text.toString().filter { it.isDigit() }
+        if (base.isBlank() || code.length != 6) { status.text = "Saisissez le serveur et le code à six chiffres."; return }
+        request("POST", "/api/auth/pair/claim", JSONObject().put("code", code).put("deviceName", android.os.Build.MODEL).put("deviceType", "android-tv"), false) { _, result ->
+            token = result.optString("token")
+            if (token.isBlank()) status.text = result.optString("error", "Jumelage impossible.") else loadLibraries()
+        }
+    }
+    private fun request(method: String, route: String, data: JSONObject? = null, authenticated: Boolean = true, done: (Int, JSONObject) -> Unit) {
+        status.text = "Connexion au serveur…"
+        executor.execute {
+            var code = 0
+            val result = try {
+                val conn = (URL(base + route).openConnection() as HttpURLConnection).apply {
+                    requestMethod = method; connectTimeout = 8000; readTimeout = 15000
+                    setRequestProperty("Accept", "application/json")
+                    if (authenticated && token.isNotBlank()) setRequestProperty("Authorization", "Bearer $token")
+                    if (data != null) { doOutput = true; setRequestProperty("Content-Type", "application/json"); outputStream.use { it.write(data.toString().toByteArray()) } }
+                }
+                code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val body = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+                conn.disconnect(); JSONObject(body)
+            } catch (e: Exception) { JSONObject().put("error", e.message ?: "Serveur inaccessible.") }
+            runOnUiThread { done(code, result) }
+        }
+    }
+    private fun loadLibraries() {
+        request("GET", "/api/libraries") { code, result ->
+            if (code !in 200..299) { status.text = result.optString("error", "Chargement impossible."); return@request }
+            showLibraries(result.optJSONArray("libraries") ?: JSONArray())
+        }
+    }
+    private fun showLibraries(libraries: JSONArray) {
+        screen("Votre médiathèque")
+        status.text = "Compte AUREL ID connecté"
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (i in 0 until libraries.length()) {
+            val lib = libraries.optJSONObject(i) ?: continue
+            list.addView(button(lib.optString("name", "Bibliothèque")) { loadItems(lib.optString("id"), lib.optString("name")) })
+        }
+        scroll.addView(list); root.addView(scroll)
+        root.addView(button("Déconnexion", ::logout))
+    }
+    private fun loadItems(id: String, name: String) {
+        request("GET", "/api/items?library=" + URLEncoder.encode(id, "UTF-8")) { code, result ->
+            if (code !in 200..299) { status.text = result.optString("error", "Catalogue indisponible."); return@request }
+            showItems(id, name, result.optJSONArray("items") ?: JSONArray())
+        }
+    }
+    private fun showItems(libraryId: String, libraryName: String, items: JSONArray) {
+        screen(libraryName)
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            val file = item.optString("relativePath")
+            list.addView(button(item.optString("name", file)) { play(libraryId, file) })
+        }
+        scroll.addView(list); root.addView(scroll)
+        root.addView(button("Retour aux bibliothèques") { loadLibraries() })
+    }
+    private fun play(library: String, file: String) {
+        val url = "$base/api/stream?library=" + URLEncoder.encode(library, "UTF-8") + "&file=" + URLEncoder.encode(file, "UTF-8")
+        val view = PlayerView(this).apply { useController = true; setBackgroundColor(Color.BLACK) }
+        screen("Lecture")
+        root.addView(view, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(button("Retour au catalogue") { player?.release(); player = null; loadItems(library, "Médiathèque") })
+        player?.release()
+        player = ExoPlayer.Builder(this).build().also { exo ->
+            view.player = exo
+            exo.setMediaItem(MediaItem.fromUri(url))
+            exo.setMediaItem(MediaItem.fromUri(url).buildUpon().setUri(url).build())
+            exo.prepare(); exo.playWhenReady = true
+        }
+    }
+    private fun logout() {
+        request("POST", "/api/auth/logout", JSONObject()) { _, _ ->
+            token = ""; player?.release(); player = null; showConnect()
+        }
+    }
+    override fun onStop() { super.onStop(); player?.pause() }
+    override fun onDestroy() { player?.release(); executor.shutdownNow(); super.onDestroy() }
+}
