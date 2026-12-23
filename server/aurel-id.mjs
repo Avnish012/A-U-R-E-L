@@ -62,7 +62,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
   }
   async function authenticate(req) {
     const bearer = /^Bearer\s+([A-Za-z0-9_-]{30,})$/i.exec(req.headers.authorization || "");
-    const cookie = /(?:^|;\\s*)aurel_session=([A-Za-z0-9_-]{30,})(?:;|$)/.exec(req.headers.cookie || "");
+    const cookie = /(?:^|;\s*)aurel_session=([A-Za-z0-9_-]{30,})(?:;|$)/.exec(req.headers.cookie || "");
     const token = bearer?.[1] || cookie?.[1];
     if (!token) return null;
     const hash = tokenHash(token);
