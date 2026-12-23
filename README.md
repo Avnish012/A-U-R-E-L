@@ -1,3 +1,12 @@
+## Version 1.12.12 — page de compte AUREL ID
+- Ajout de `/account.html` et `/account.js` : page dédiée à la création initiale du compte propriétaire et à la connexion AUREL ID.
+- Formulaires avec validation de l'identifiant, mot de passe de 12 caractères minimum et confirmation du mot de passe.
+- Connexion via les routes AUREL ID existantes ; session de navigateur conservée dans `sessionStorage` et déconnexion disponible.
+- Après connexion, raccourcis vers la médiathèque et le panneau d'administration.
+- Ajout du lien « Mon compte » à la navigation Films et Séries ; l'accueil possédait déjà ce lien.
+- Important : AUREL ID actuel prend en charge un seul compte propriétaire. La création initiale reste limitée au PC serveur ; ce n'est pas encore un système d'inscription publique multi-utilisateurs ni de profils familiaux.
+- Sur le PC serveur, ouvrir `http://localhost:8096/account.html`. Essais réels Windows/navigateur encore à effectuer.
+
 ## Version 1.12.11 — centre d'administration AUREL ID
 - Ajout au panneau local `/admin.html` d'une section AUREL ID : création initiale du compte propriétaire, connexion administrateur et affichage de l'état du compte.
 - Ajout de la génération d'un code de jumelage à six chiffres avec compte à rebours de cinq minutes et copie du code.
