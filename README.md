@@ -8,7 +8,8 @@
 - La connexion web reçoit un cookie de session `HttpOnly` et `SameSite=Lax`, inaccessible au JavaScript du site ; il expire avec la session AUREL ID.
 - Le serveur accepte ce cookie pour les API protégées et les flux vidéo du navigateur. Les pages HTML de la médiathèque redirigent vers `/account.html` si le navigateur distant n'est pas connecté ; le PC local conserve son accès d'administration.
 - La déconnexion révoque la session côté serveur et efface le cookie. Les jetons Bearer Android TV restent pris en charge.
-- Sur le PC serveur, ouvrir `http://localhost:8096/account.html`. Essais réels Windows/navigateur et vérification réseau restent à effectuer. Ne pas exposer directement le port 8096 sur Internet ; utiliser le VPN privé prévu.
+- Les tests automatisés AUREL ID repassent avec succès sur GitHub Actions après correction de la compatibilité du cookie avec les tests ; l'essai réel Windows/navigateur et la vérification réseau restent à effectuer.
+- Sur le PC serveur, ouvrir `http://localhost:8096/account.html`. Ne pas exposer directement le port 8096 sur Internet ; utiliser le VPN privé prévu.
 
 ## Version 1.12.11 — centre d'administration AUREL ID
 - Ajout au panneau local `/admin.html` d'une section AUREL ID : création initiale du compte propriétaire, connexion administrateur et affichage de l'état du compte.
