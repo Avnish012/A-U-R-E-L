@@ -84,7 +84,7 @@ export function createAurelId(dataDir, isLocalAdmin) {
       if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return send(400, { error: "Identifiant invalide (3 à 32 caractères)." });
       if (password.length < 12 || password.length > 200) return send(400, { error: "Le mot de passe doit contenir au moins 12 caractères." });
       const salt = crypto.randomBytes(16).toString("hex");
-      const hash = await scrypt(password, salt, 64);
+      const hash = await scrypt(password, Buffer.from(salt, "hex"), 64);
       db.account = { username, salt, passwordHash: hash.toString("hex"), createdAt: new Date().toISOString() };
       const session = issueSession("PC serveur", "server");
       await persist();
