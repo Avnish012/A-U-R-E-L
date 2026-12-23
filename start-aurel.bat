@@ -28,7 +28,6 @@ if errorlevel 3 goto STATUS
 if errorlevel 2 goto SETUP_ID
 if errorlevel 1 call :START_SERVER
 goto MENU
-goto MENU
 
 :CHECK_NODE
 where node >nul 2>nul
