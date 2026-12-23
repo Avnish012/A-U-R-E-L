@@ -26,7 +26,8 @@ if errorlevel 5 goto STOP_SERVER
 if errorlevel 4 goto OPEN_LOCAL
 if errorlevel 3 goto STATUS
 if errorlevel 2 goto SETUP_ID
-if errorlevel 1 goto START_SERVER
+if errorlevel 1 call :START_SERVER
+goto MENU
 goto MENU
 
 :CHECK_NODE
@@ -56,13 +57,13 @@ exit /b %errorlevel%
 
 :START_SERVER
 call :CHECK_NODE
-if errorlevel 1 goto MENU
+if errorlevel 1 exit /b 1
 call :IS_RUNNING
 if not errorlevel 1 (
   echo.
   echo AUREL est deja demarre.
   pause
-  goto MENU
+  exit /b 0
 )
 if not exist "%~dp0data" mkdir "%~dp0data"
 echo.
@@ -71,7 +72,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=Start-Process -FilePa
 if errorlevel 1 (
   echo Impossible de lancer le serveur.
   pause
-  goto MENU
+  exit /b 1
 )
 for /l %%I in (1,1,15) do (
   timeout /t 1 /nobreak >nul
@@ -82,7 +83,7 @@ echo.
 echo Le serveur ne repond pas encore.
 echo Verifie la fenetre AUREL Server et les messages d'erreur.
 pause
-goto MENU
+exit /b 1
 
 :SERVER_READY
 echo.
@@ -90,7 +91,7 @@ echo AUREL Media est demarre.
 echo Adresse locale : %AUREL_URL%
 echo La console du serveur est reduite dans la barre des taches.
 pause
-goto MENU
+exit /b 0
 
 :SETUP_ID
 call :CHECK_NODE
@@ -100,6 +101,7 @@ if errorlevel 1 (
   echo.
   echo Le serveur doit etre demarre. Demarrage automatique...
   call :START_SERVER
+  if errorlevel 1 goto MENU
 )
 echo.
 echo Configuration du compte prive AUREL ID
