@@ -1,3 +1,10 @@
+## Version 1.12.2 — préparation de compilation et accès distant privé
+- Ajout d'un workflow GitHub Actions manuel/automatique pour compiler l'APK Android TV et publier le fichier comme artefact de build.
+- Ajout du guide `docs/REMOTE-ACCESS.md` pour une architecture WireGuard auto-hébergée, sans compte cloud AUREL ni exposition du port 8096.
+- Harmonisation de l'encodage du sel scrypt entre la création et la vérification du mot de passe AUREL ID.
+- Le VPN reste à configurer sur le routeur et le PC ; l'adresse publique/CGNAT doit être vérifiée avant de générer la configuration. Aucun port Internet n'est ouvert par ce dépôt.
+- Compilation Android et tests sur appareils réels non exécutés dans cette étape.
+
 ## Version 1.12.1 — première application Android TV native
 - Création du projet Android natif dans `android-tv/` (Kotlin, lancement Android TV/Google TV, navigation à la télécommande et lecteur Media3/ExoPlayer).
 - L'application peut se connecter au serveur AUREL avec AUREL ID, ou réclamer un code de jumelage à six chiffres généré depuis un appareil déjà connecté.
