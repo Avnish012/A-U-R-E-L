@@ -1,3 +1,11 @@
+## Version 1.12.8 — un seul lanceur Windows
+- Regroupement du démarrage du serveur, de la création initiale AUREL ID, du contrôle d'état, de l'ouverture locale et de l'arrêt dans `start-aurel.bat`.
+- Le lanceur vérifie Node.js 20+, démarre le serveur dans une fenêtre réduite, attend sa disponibilité et évite de lancer une seconde instance si l'API répond déjà.
+- La configuration AUREL ID est intégrée directement au lanceur : le mot de passe est demandé en saisie masquée et aucun deuxième compte n'est créé si AUREL ID est déjà configuré.
+- Suppression des anciens lanceurs séparés `setup-aurel-id.bat` et `setup-aurel-id.ps1` pour ne garder qu'un seul fichier de démarrage à utiliser.
+- Choix du format BAT pour cette étape : il ne nécessite pas de compilation ni de dépendance supplémentaire. Un EXE autonome et signé pourra être produit séparément si une vraie installation Windows est souhaitée.
+- Vérification statique du script et de la documentation ; exécution réelle sur Windows du poste utilisateur à confirmer.
+
 ## Version 1.12.7 — reconnexion automatique et session protégée sur TV
 - Après une première connexion ou un jumelage, l'application conserve l'adresse du serveur et le jeton AUREL ID dans le stockage chiffré Android Keystore via AndroidX Security Crypto.
 - Au prochain démarrage, elle vérifie la session auprès du serveur puis rouvre directement la médiathèque sans demander à nouveau identifiant, mot de passe ou code si la session est encore valide.
