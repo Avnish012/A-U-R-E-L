@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private var base = ""
     private var token = ""
     private var player: ExoPlayer? = null
+    private var pairExpiryTask: Runnable? = null
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
     private lateinit var serverField: EditText
@@ -168,10 +169,50 @@ class MainActivity : Activity() {
     }
     private fun generatePairCode() {
         request("POST", "/api/auth/pair/create", JSONObject()) { code, result ->
-            if (code !in 200..299) status.text = result.optString("error", "Création du code impossible.")
-            else status.text = "Code de jumelage : ${result.optString("code")}  ·  valable 5 minutes"
+            if (code !in 200..299) {
+                status.text = result.optString("error", "Création du code impossible.")
+                return@request
+            }
+            showPairCode(result.optString("code"), result.optInt("expiresInSeconds", 300))
         }
     }
+
+    private fun showPairCode(code: String, seconds: Int) {
+        stopPairCountdown()
+        screen("Jumeler un autre appareil")
+        root.addView(label("Sur le nouvel appareil, choisissez « Jumeler avec un code » puis saisissez :", 18f))
+        val codeView = label(code, 48f).apply {
+            gravity = Gravity.CENTER
+            setTextColor(0xffc9a7ff.toInt())
+            setPadding(dp(12), dp(22), dp(12), dp(22))
+            letterSpacing = 0.22f
+        }
+        root.addView(codeView, LinearLayout.LayoutParams(-1, dp(110)))
+        val countdown = label("", 20f).apply { gravity = Gravity.CENTER }
+        root.addView(countdown)
+        root.addView(label("Ce code est à usage unique. Ne le partagez qu'avec un appareil que vous autorisez.", 15f))
+        val deadline = System.currentTimeMillis() + seconds.coerceAtLeast(1) * 1000L
+        val task = object : Runnable {
+            override fun run() {
+                val left = ((deadline - System.currentTimeMillis()).coerceAtLeast(0L) + 999L) / 1000L
+                countdown.text = if (left > 0) "Expiration dans %02d:%02d".format(left / 60, left % 60) else "Code expiré — générez-en un nouveau."
+                if (left > 0) mainHandler.postDelayed(this, 1000L)
+            }
+        }
+        pairExpiryTask = task
+        task.run()
+        root.addView(button("Générer un nouveau code", ::generatePairCode))
+        root.addView(button("Retour à ma médiathèque") {
+            stopPairCountdown()
+            loadLibraries()
+        })
+    }
+
+    private fun stopPairCountdown() {
+        pairExpiryTask?.let { mainHandler.removeCallbacks(it) }
+        pairExpiryTask = null
+    }
+
     private fun loadDevices() {
         request("GET", "/api/auth/devices") { code, result ->
             if (code !in 200..299) { status.text = result.optString("error", "Liste indisponible."); return@request }
@@ -320,6 +361,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         saveProgress()
         stopProgressSync()
+        stopPairCountdown()
         player?.release()
         executor.shutdown()
         super.onDestroy()
