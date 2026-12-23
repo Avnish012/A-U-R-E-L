@@ -2,6 +2,8 @@ package com.aurel.media.tv
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -11,6 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -21,6 +24,10 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var progressTask: Runnable? = null
+    private var activeLibrary = ""
+    private var activeFile = ""
     private var base = ""
     private var token = ""
     private var player: ExoPlayer? = null
@@ -177,16 +184,93 @@ class MainActivity : Activity() {
         root.addView(button("Retour aux bibliothèques") { loadLibraries() })
     }
     private fun play(library: String, file: String) {
+        activeLibrary = library
+        activeFile = file
+        stopProgressSync()
         val url = "$base/api/stream?library=" + URLEncoder.encode(library, "UTF-8") + "&file=" + URLEncoder.encode(file, "UTF-8")
         val view = PlayerView(this).apply { useController = true; setBackgroundColor(Color.BLACK) }
         screen("Lecture")
         root.addView(view, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(button("Retour au catalogue") { player?.release(); player = null; loadItems(library, "Médiathèque") })
+        root.addView(button("Retour au catalogue") {
+            saveProgress()
+            stopProgressSync()
+            player?.release(); player = null
+            loadItems(library, "Médiathèque")
+        })
         player?.release()
-        player = ExoPlayer.Builder(this).setMediaSourceFactory(DefaultMediaSourceFactory(DefaultHttpDataSource.Factory().setDefaultRequestProperties(mapOf("Authorization" to "Bearer $token")))).build().also { exo ->
-            view.player = exo
+        val exo = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultHttpDataSource.Factory().setDefaultRequestProperties(mapOf("Authorization" to "Bearer $token"))))
+            .build()
+        player = exo
+        view.player = exo
+        val progressUrl = "/api/playback?library=" + URLEncoder.encode(library, "UTF-8") + "&file=" + URLEncoder.encode(file, "UTF-8")
+        request("GET", progressUrl) { _, result ->
+            if (player !== exo) return@request
+            val saved = result.optJSONObject("progress")
+            val resumeAt = if (saved != null && !saved.optBoolean("completed")) saved.optLong("position", 0L).coerceAtLeast(0L) else 0L
+            if (resumeAt > 0L) {
+                exo.addListener(object : Player.Listener {
+                    override fun onPlaybackStateChanged(state: Int) {
+                        if (state == Player.STATE_READY) {
+                            exo.seekTo(resumeAt)
+                            exo.removeListener(this)
+                        }
+                    }
+                })
+            }
             exo.setMediaItem(MediaItem.fromUri(url))
-            exo.prepare(); exo.playWhenReady = true
+            exo.prepare()
+            exo.playWhenReady = true
+            startProgressSync()
+        }
+    }
+
+    private fun startProgressSync() {
+        stopProgressSync()
+        val task = object : Runnable {
+            override fun run() {
+                saveProgress()
+                mainHandler.postDelayed(this, 10_000L)
+            }
+        }
+        progressTask = task
+        mainHandler.postDelayed(task, 10_000L)
+    }
+
+    private fun stopProgressSync() {
+        progressTask?.let { mainHandler.removeCallbacks(it) }
+        progressTask = null
+    }
+
+    private fun saveProgress() {
+        val exo = player ?: return
+        val library = activeLibrary
+        val file = activeFile
+        val position = exo.currentPosition.coerceAtLeast(0L)
+        val duration = exo.duration.takeIf { it > 0L } ?: return
+        if (library.isBlank() || file.isBlank()) return
+        val payload = JSONObject()
+            .put("library", library)
+            .put("file", file)
+            .put("position", position / 1000.0)
+            .put("duration", duration / 1000.0)
+            .toString()
+        executor.execute {
+            try {
+                val conn = (URL(base + "/api/playback").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 5000
+                    readTimeout = 8000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("Authorization", "Bearer $token")
+                    outputStream.use { it.write(payload.toByteArray()) }
+                }
+                conn.responseCode
+                conn.disconnect()
+            } catch (_: Exception) {
+                // A later periodic save will retry without interrupting playback.
+            }
         }
     }
     private fun logout() {
@@ -194,6 +278,17 @@ class MainActivity : Activity() {
             token = ""; player?.release(); player = null; showConnect()
         }
     }
-    override fun onStop() { super.onStop(); player?.pause() }
-    override fun onDestroy() { player?.release(); executor.shutdownNow(); super.onDestroy() }
+    override fun onStop() {
+        saveProgress()
+        stopProgressSync()
+        super.onStop()
+        player?.pause()
+    }
+    override fun onDestroy() {
+        saveProgress()
+        stopProgressSync()
+        player?.release()
+        executor.shutdown()
+        super.onDestroy()
+    }
 }
