@@ -15,6 +15,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -40,7 +42,38 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showConnect()
+        val prefs = securePreferences()
+        base = prefs.getString("server", "") ?: ""
+        token = prefs.getString("token", "") ?: ""
+        if (base.isNotBlank() && token.isNotBlank()) {
+            screen("Reconnexion à AUREL ID…")
+            request("GET", "/api/auth/me") { code, _ ->
+                if (code in 200..299) loadLibraries() else {
+                    clearCredentials()
+                    showConnect()
+                }
+            }
+        } else {
+            showConnect()
+        }
+    }
+
+    private fun securePreferences() = EncryptedSharedPreferences.create(
+        this,
+        "aurel_secure_preferences",
+        MasterKey.Builder(this).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
+
+    private fun saveCredentials() {
+        securePreferences().edit().putString("server", base).putString("token", token).apply()
+    }
+
+    private fun clearCredentials() {
+        securePreferences().edit().remove("server").remove("token").apply()
+        base = ""
+        token = ""
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -82,7 +115,7 @@ class MainActivity : Activity() {
         if (base.isBlank()) { status.text = "Saisissez l'adresse du serveur."; return }
         request("POST", "/api/auth/login", JSONObject().put("username", userField.text.toString()).put("password", passField.text.toString()).put("deviceName", android.os.Build.MODEL).put("deviceType", "android-tv"), false) { _, result ->
             token = result.optString("token")
-            if (token.isBlank()) status.text = result.optString("error", "Connexion impossible.") else loadLibraries()
+            if (token.isBlank()) status.text = result.optString("error", "Connexion impossible.") else { saveCredentials(); loadLibraries() }
         }
     }
     private fun claimCode() {
@@ -91,7 +124,7 @@ class MainActivity : Activity() {
         if (base.isBlank() || code.length != 6) { status.text = "Saisissez le serveur et le code à six chiffres."; return }
         request("POST", "/api/auth/pair/claim", JSONObject().put("code", code).put("deviceName", android.os.Build.MODEL).put("deviceType", "android-tv"), false) { _, result ->
             token = result.optString("token")
-            if (token.isBlank()) status.text = result.optString("error", "Jumelage impossible.") else loadLibraries()
+            if (token.isBlank()) status.text = result.optString("error", "Jumelage impossible.") else { saveCredentials(); loadLibraries() }
         }
     }
     private fun request(method: String, route: String, data: JSONObject? = null, authenticated: Boolean = true, done: (Int, JSONObject) -> Unit) {
@@ -275,7 +308,7 @@ class MainActivity : Activity() {
     }
     private fun logout() {
         request("POST", "/api/auth/logout", JSONObject()) { _, _ ->
-            token = ""; player?.release(); player = null; showConnect()
+            clearCredentials(); player?.release(); player = null; showConnect()
         }
     }
     override fun onStop() {
