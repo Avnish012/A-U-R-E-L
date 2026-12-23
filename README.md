@@ -1,3 +1,12 @@
+## Version 1.12.1 — première application Android TV native
+- Création du projet Android natif dans `android-tv/` (Kotlin, lancement Android TV/Google TV, navigation à la télécommande et lecteur Media3/ExoPlayer).
+- L'application peut se connecter au serveur AUREL avec AUREL ID, ou réclamer un code de jumelage à six chiffres généré depuis un appareil déjà connecté.
+- Ajout de l'affichage des bibliothèques, du catalogue de fichiers et du démarrage de la lecture en envoyant le jeton AUREL ID également à la requête vidéo.
+- Ajout de `setup-aurel-id.bat` et `setup-aurel-id.ps1` pour créer le premier compte propriétaire directement sur le PC Windows, sans service externe.
+- Cette version est une base native à compiler et tester : APK de production, QR code, reprise de lecture synchronisée par compte, profils multiples et interface TV complète restent à finaliser.
+- Accès distant : les API distantes sont protégées par AUREL ID, mais le tunnel VPN WireGuard et sa configuration routeur ne sont pas encore installés. Ne pas ouvrir le port 8096 directement sur Internet.
+- Vérifications statiques du backend et de la structure du projet Android ; compilation Gradle, test sur Android TV réel et lecture vidéo à valider.
+
 ## Version 1.12.0 — première base privée AUREL ID
 - Ajout du module serveur `server/aurel-id.mjs` : création locale du compte propriétaire, mots de passe hachés avec scrypt et sel aléatoire, sessions opaques à durée limitée et stockage des empreintes de jetons uniquement.
 - Ajout des routes AUREL ID : état du compte, configuration initiale depuis le PC, connexion, déconnexion, identité de session, liste/révocation des appareils et codes de jumelage à six chiffres à usage unique (validité de cinq minutes).
