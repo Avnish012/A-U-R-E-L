@@ -207,7 +207,7 @@ class MainActivity : Activity() {
         request("GET", progressUrl) { _, result ->
             if (player !== exo) return@request
             val saved = result.optJSONObject("progress")
-            val resumeAt = if (saved != null && !saved.optBoolean("completed")) saved.optLong("position", 0L).coerceAtLeast(0L) else 0L
+            val resumeAt = if (saved != null && !saved.optBoolean("completed")) (saved.optDouble("position", 0.0) * 1000.0).toLong().coerceAtLeast(0L) else 0L
             if (resumeAt > 0L) {
                 exo.addListener(object : Player.Listener {
                     override fun onPlaybackStateChanged(state: Int) {
