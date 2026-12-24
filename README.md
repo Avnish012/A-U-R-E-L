@@ -1,3 +1,12 @@
+## Version 1.12.18 — sauvegardes automatiques des données
+- Ajout d'une sauvegarde ZIP automatique du dossier de données avant chaque démarrage du serveur, lorsque des données existent et que le serveur est arrêté.
+- Ajout d'une option de sauvegarde manuelle dans le menu du lanceur unique ; elle refuse de copier les données pendant que le serveur fonctionne afin d'éviter une archive incohérente.
+- Les archives contiennent le compte AUREL ID, ses sessions/appareils, les bibliothèques configurées, le token TMDB, le cache et la progression de lecture. Les fichiers média eux-mêmes restent dans leurs dossiers d'origine et ne sont pas inclus.
+- Emplacement par défaut : « Documents\\AUREL Media Backups » ; le dossier peut être déplacé via la variable d'environnement `AUREL_BACKUP_DIR`.
+- Conservation des 20 sauvegardes ZIP les plus récentes ; une erreur de sauvegarde automatique bloque le démarrage du serveur pour éviter de continuer sans protection.
+- La sauvegarde locale protège contre la suppression du dossier de l'application, mais pas contre une panne du disque ou la perte du PC : copier périodiquement les ZIP sur un disque externe reste recommandé.
+- Le script PowerShell est un helper interne appelé par `start-aurel.bat` ; aucun second lanceur utilisateur n'est ajouté.
+
 ## Version 1.12.17 — données préservées lors des mises à jour
 - Déplacement du stockage persistant hors du dossier de l'application : sous Windows, les données sont enregistrées dans `%LOCALAPPDATA%\\AUREL Media\\data` ; sur les autres systèmes, dans le répertoire de données utilisateur standard.
 - Le lanceur unique `start-aurel.bat` définit explicitement ce répertoire pour chaque démarrage ; les lancements directs utilisent le même emplacement par défaut.
