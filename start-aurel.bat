@@ -79,21 +79,31 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Demarrage de AUREL Media...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=Start-Process -FilePath 'node' -ArgumentList 'server/server.mjs' -WorkingDirectory '%~dp0' -WindowStyle Minimized -PassThru; Set-Content -LiteralPath '%PID_FILE%' -Value $p.Id -Encoding ascii"
+echo Verification de la syntaxe du serveur...
+node --check server/server.mjs
 if errorlevel 1 (
-  echo Impossible de lancer le serveur.
+  echo Le fichier serveur contient une erreur de syntaxe. Consulte le message ci-dessus.
   pause
   exit /b 1
 )
-for /l %%I in (1,1,15) do (
+if not exist "%AUREL_DATA_DIR%" mkdir "%AUREL_DATA_DIR%"
+echo Demarrage de AUREL Media...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$out=Join-Path $env:AUREL_DATA_DIR 'server.log'; $err=Join-Path $env:AUREL_DATA_DIR 'server-error.log'; $p=Start-Process -FilePath 'node' -ArgumentList @('server/server.mjs') -WorkingDirectory '%~dp0' -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru; Set-Content -LiteralPath '%PID_FILE%' -Value $p.Id -Encoding ascii; Write-Host ('PID serveur : '+$p.Id)"
+if errorlevel 1 (
+  echo Impossible de lancer le processus Node.js.
+  pause
+  exit /b 1
+)
+for /l %%I in (1,1,30) do (
   timeout /t 1 /nobreak >nul
   call :IS_RUNNING
   if not errorlevel 1 goto SERVER_READY
 )
 echo.
-echo Le serveur ne repond pas encore.
-echo Verifie la fenetre AUREL Server et les messages d'erreur.
+echo AUREL ne repond pas apres 30 secondes. Dernieres erreurs :
+powershell -NoProfile -Command "$f=Join-Path $env:AUREL_DATA_DIR 'server-error.log'; if(Test-Path $f){Get-Content $f -Tail 35}; $o=Join-Path $env:AUREL_DATA_DIR 'server.log'; if(Test-Path $o){Write-Host '--- Journal serveur ---';Get-Content $o -Tail 20}"
+echo.
+echo Les journaux sont dans : %AUREL_DATA_DIR%
 pause
 exit /b 1
 
