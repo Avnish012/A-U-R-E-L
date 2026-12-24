@@ -3,7 +3,9 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 title AUREL Media - Centre de controle
 set "AUREL_URL=http://127.0.0.1:8096"
-set "PID_FILE=%~dp0data\server.pid"
+set "AUREL_DATA_DIR=%LOCALAPPDATA%\AUREL Media\data"
+if not defined LOCALAPPDATA set "AUREL_DATA_DIR=%USERPROFILE%\.aurel-media\data"
+set "PID_FILE=%AUREL_DATA_DIR%\server.pid"
 
 :MENU
 cls
@@ -64,7 +66,7 @@ if not errorlevel 1 (
   pause
   exit /b 0
 )
-if not exist "%~dp0data" mkdir "%~dp0data"
+if not exist "%AUREL_DATA_DIR%" mkdir "%AUREL_DATA_DIR%"
 echo.
 echo Demarrage de AUREL Media...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=Start-Process -FilePath 'node' -ArgumentList 'server/server.mjs' -WorkingDirectory '%~dp0' -WindowStyle Minimized -PassThru; Set-Content -LiteralPath '%PID_FILE%' -Value $p.Id -Encoding ascii"
