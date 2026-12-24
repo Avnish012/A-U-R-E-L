@@ -1,3 +1,9 @@
+## Version 1.12.16 — affiche à droite, texte à gauche
+- Correction de la composition du bandeau d'accueil : le texte, le titre et les boutons restent à gauche ; la petite affiche du film est replacée à droite.
+- Bannière encadrée et plus équilibrée, avec profondeur légère sur l'affiche et dégradés pour garder la lisibilité du texte.
+- Adaptation mobile : affiche en haut à droite et texte en bas, sans inverser les côtés sur grand écran.
+- Correction CSS uniquement ; le carrousel et les données TMDB ne changent pas. Vérification visuelle réelle encore nécessaire.
+
 ## Version 1.12.15 — bannière d'accueil rééquilibrée
 - Repositionnement du contenu principal de la bannière vers la droite sur grand écran, avec une composition plus équilibrée entre le texte et l'affiche.
 - Bannière plus large visuellement, encadrée avec des coins arrondis, une profondeur discrète et des dégradés qui gardent le texte lisible.
