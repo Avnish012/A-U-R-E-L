@@ -1,3 +1,7 @@
+## Version 1.12.20 — correction du démarrage Windows
+- Suppression d'une déclaration en double de `copyMissing` dans `server/server.mjs`, qui provoquait `SyntaxError: Identifier 'copyMissing' has already been declared` et empêchait Node.js de démarrer.
+- Le lanceur conserve la vérification syntaxique et les journaux ajoutés en version 1.12.19.
+
 ## Version 1.12.19 — diagnostic du démarrage Windows
 - Le lanceur vérifie la syntaxe de `server/server.mjs` avant de lancer Node.js.
 - Les sorties standard et erreurs du serveur sont conservées dans `server.log` et `server-error.log` dans le dossier de données AUREL.
