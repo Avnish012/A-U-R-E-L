@@ -6,7 +6,7 @@ set "AUREL_URL=http://127.0.0.1:8096"
 set "AUREL_DATA_DIR=%LOCALAPPDATA%\AUREL Media\data"
 if not defined LOCALAPPDATA set "AUREL_DATA_DIR=%USERPROFILE%\.aurel-media\data"
 set "PID_FILE=%AUREL_DATA_DIR%\server.pid"
-set "AUREL_BACKUP_DIR=%USERPROFILE%\Documents\AUREL Media Backups"
+if not defined AUREL_BACKUP_DIR set "AUREL_BACKUP_DIR=%USERPROFILE%\Documents\AUREL Media Backups"
 
 :MENU
 cls
@@ -74,7 +74,7 @@ echo.
 echo Creation de la sauvegarde automatique avant demarrage...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backup-aurel-data.ps1" -DataDir "%AUREL_DATA_DIR%" -BackupDir "%AUREL_BACKUP_DIR%"
 if errorlevel 1 (
-  echo Le serveur ne demarrera pas tant que la sauvegarde n\x27a pas reussi.
+  echo Le serveur ne demarrera pas si la sauvegarde echoue.
   pause
   exit /b 1
 )
@@ -127,7 +127,7 @@ echo.
 call :IS_RUNNING
 if not errorlevel 1 (
   echo Arrete le serveur avant une sauvegarde manuelle pour eviter une copie incoherente.
-  echo Utilise d\x27abord l\x27option 6, puis relance cette sauvegarde.
+  echo Utilise d'abord l'option 6, puis relance cette sauvegarde.
   pause
   goto MENU
 )
