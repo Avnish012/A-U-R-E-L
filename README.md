@@ -1,3 +1,10 @@
+## Version 1.12.15 — bannière d'accueil rééquilibrée
+- Repositionnement du contenu principal de la bannière vers la droite sur grand écran, avec une composition plus équilibrée entre le texte et l'affiche.
+- Bannière plus large visuellement, encadrée avec des coins arrondis, une profondeur discrète et des dégradés qui gardent le texte lisible.
+- Adaptation spécifique aux tablettes et téléphones : contenu en bas, visuel secondaire en haut à droite et commandes accessibles.
+- Aucun changement aux données TMDB, au carrousel, aux boutons Lecture/Informations ou aux routes de lecture.
+- Modification CSS uniquement ; rendu réel à vérifier après actualisation du navigateur.
+
 ## Version 1.12.14 — jumelage Android TV plus clair
 - Amélioration de l'écran de jumelage existant : code à six chiffres affiché en grand, compte à rebours actualisé chaque seconde et indication explicite après expiration.
 - Ajout d'une action pour générer un nouveau code et d'un retour direct à la médiathèque ; le code reste à usage unique et sa validité est toujours contrôlée par le serveur (cinq minutes).
