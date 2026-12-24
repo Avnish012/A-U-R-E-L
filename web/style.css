@@ -1344,3 +1344,115 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .aurel-home .stream-row{padding-bottom:25px}
  .aurel-home .stream-row-head h2{font-size:18px}
 }
+
+
+/* AUREL 1.12.15 — bannière d'accueil rééquilibrée vers la droite */
+.aurel-home #home-featured{
+  width:auto;
+  height:clamp(500px,58vw,700px);
+  min-height:500px;
+  margin:18px clamp(18px,3vw,52px) 30px;
+  border:1px solid #ffffff18;
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 24px 80px #0008,0 0 55px #7b42c51a;
+  background:#090711;
+}
+.aurel-home #home-featured .featured-backdrop{
+  background-size:cover;
+  background-position:center;
+  transform:scale(1.015);
+}
+.aurel-home #home-featured .featured-backdrop::after{
+  background:
+    linear-gradient(90deg,#05060910 0%,#05060928 38%,#050609a8 66%,#050609e8 100%),
+    linear-gradient(0deg,#050609d9 0%,transparent 38%,#05060935 100%);
+}
+.aurel-home #home-featured .hero-shade{
+  background:linear-gradient(90deg,transparent 28%,#05060922 48%,#05060975 100%);
+}
+.aurel-home #home-featured .featured-content{
+  left:auto;
+  right:clamp(28px,6vw,92px);
+  top:50%;
+  bottom:auto;
+  transform:translateY(-50%);
+  width:min(590px,48%);
+  max-width:590px;
+  padding:0;
+  align-items:flex-start;
+  text-align:left;
+}
+.aurel-home #home-featured .featured-kicker{display:inline-flex}
+.aurel-home #home-featured .featured-content h1{
+  max-width:100%;
+  font-size:clamp(38px,4.8vw,70px);
+  line-height:1.02;
+  margin:12px 0 16px;
+}
+.aurel-home #home-featured .featured-content p{
+  max-width:500px;
+  font-size:14px;
+  line-height:1.7;
+  margin:0;
+}
+.aurel-home #home-featured .featured-visual{
+  display:flex;
+  left:clamp(24px,7vw,105px);
+  right:auto;
+  top:50%;
+  bottom:auto;
+  transform:translateY(-50%);
+}
+.aurel-home #home-featured .hero-poster-image{
+  width:clamp(190px,21vw,285px);
+  max-height:min(58vh,440px);
+  border-radius:13px;
+  transform:rotateY(7deg) rotateZ(-2deg);
+}
+.aurel-home #home-featured .hero-controls{
+  right:clamp(28px,5vw,72px);
+  left:auto;
+  bottom:22px;
+}
+.aurel-home #home-featured .hero-dots{display:flex;bottom:31px}
+@media(max-width:900px){
+  .aurel-home #home-featured{
+    height:clamp(520px,78vh,680px);
+    min-height:520px;
+    margin:12px 14px 22px;
+    border-radius:17px;
+  }
+  .aurel-home #home-featured .featured-backdrop::after{
+    background:linear-gradient(0deg,#050609f2 0%,#050609b8 36%,#05060925 78%,#05060950 100%);
+  }
+  .aurel-home #home-featured .featured-content{
+    left:22px;
+    right:22px;
+    top:auto;
+    bottom:62px;
+    transform:none;
+    width:auto;
+    max-width:620px;
+  }
+  .aurel-home #home-featured .featured-content h1{font-size:clamp(34px,7vw,52px)}
+  .aurel-home #home-featured .featured-content p{max-width:92%;font-size:12px}
+  .aurel-home #home-featured .featured-visual{
+    left:auto;
+    right:18px;
+    top:22px;
+    bottom:auto;
+    transform:none;
+    opacity:.68;
+  }
+  .aurel-home #home-featured .hero-poster-image{width:clamp(115px,23vw,170px);max-height:230px}
+  .aurel-home #home-featured .hero-controls{right:16px;bottom:13px}
+  .aurel-home #home-featured .hero-dots{display:none}
+}
+@media(max-width:520px){
+  .aurel-home #home-featured{height:560px;min-height:560px;margin:10px 10px 18px}
+  .aurel-home #home-featured .featured-content{left:17px;right:17px;bottom:55px}
+  .aurel-home #home-featured .featured-content h1{font-size:clamp(31px,8vw,43px)}
+  .aurel-home #home-featured .featured-visual{right:10px;top:15px;opacity:.42}
+  .aurel-home #home-featured .hero-poster-image{width:125px}
+}
