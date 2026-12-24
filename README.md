@@ -1,3 +1,10 @@
+## Version 1.12.19 — diagnostic du démarrage Windows
+- Le lanceur vérifie la syntaxe de `server/server.mjs` avant de lancer Node.js.
+- Les sorties standard et erreurs du serveur sont conservées dans `server.log` et `server-error.log` dans le dossier de données AUREL.
+- Le délai de contrôle de disponibilité passe de 15 à 30 secondes ; en cas d'échec, les dernières lignes des journaux sont affichées directement dans la console du lanceur.
+- Le processus est lancé en arrière-plan sans fenêtre console séparée, pour que les erreurs restent consultables dans les journaux.
+- Cette correction améliore le diagnostic ; il reste nécessaire de lire les journaux produits sur le PC concerné pour identifier une éventuelle erreur propre à son environnement.
+
 ## Version 1.12.18 — sauvegardes automatiques des données
 - Ajout d'une sauvegarde ZIP automatique du dossier de données avant chaque démarrage du serveur, lorsque des données existent et que le serveur est arrêté.
 - Ajout d'une option de sauvegarde manuelle dans le menu du lanceur unique ; elle refuse de copier les données pendant que le serveur fonctionne afin d'éviter une archive incohérente.
