@@ -1456,3 +1456,104 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
   .aurel-home #home-featured .featured-visual{right:10px;top:15px;opacity:.42}
   .aurel-home #home-featured .hero-poster-image{width:125px}
 }
+
+
+/* AUREL 1.12.16 — affiche du film à droite, texte conservé à gauche */
+.aurel-home #home-featured{
+  height:clamp(430px,38vw,560px);
+  min-height:430px;
+  margin:12px clamp(14px,2.2vw,34px) 26px;
+  border:1px solid #ffffff18;
+  border-radius:18px;
+  box-shadow:0 22px 65px #0008;
+}
+.aurel-home #home-featured .featured-backdrop{
+  background-size:cover;
+  background-position:center 35%;
+}
+.aurel-home #home-featured .featured-backdrop::after{
+  background:
+    linear-gradient(90deg,#050609ed 0%,#050609bd 28%,#05060945 55%,#05060910 100%),
+    linear-gradient(0deg,#050609b8 0%,transparent 40%);
+}
+.aurel-home #home-featured .hero-shade{
+  background:linear-gradient(90deg,#05060945 0%,transparent 65%);
+}
+.aurel-home #home-featured .featured-content{
+  left:0;
+  right:auto;
+  top:50%;
+  bottom:auto;
+  transform:translateY(-50%);
+  width:min(58%,700px);
+  max-width:700px;
+  padding:0 clamp(24px,5vw,76px);
+  text-align:left;
+}
+.aurel-home #home-featured .featured-kicker{display:inline-flex}
+.aurel-home #home-featured .featured-content h1{
+  font-size:clamp(34px,4.5vw,64px);
+  line-height:1.02;
+  margin:13px 0;
+}
+.aurel-home #home-featured .featured-content p{
+  max-width:490px;
+  font-size:13px;
+  line-height:1.65;
+  margin:0;
+}
+.aurel-home #home-featured .featured-visual{
+  display:flex;
+  left:auto;
+  right:clamp(42px,10vw,155px);
+  top:50%;
+  bottom:auto;
+  transform:translateY(-50%);
+  z-index:3;
+  perspective:1000px;
+}
+.aurel-home #home-featured .hero-poster-image{
+  width:clamp(175px,19vw,255px);
+  max-height:min(52vh,390px);
+  aspect-ratio:2/3;
+  object-fit:cover;
+  border:1px solid #ffffff40;
+  border-radius:11px;
+  box-shadow:0 28px 75px #000c,0 0 45px #9c78ef25;
+  transform:rotateY(-9deg) rotateZ(2deg);
+}
+.aurel-home #home-featured:hover .hero-poster-image{
+  transform:rotateY(-3deg) translateY(-5px);
+}
+.aurel-home #home-featured .hero-controls{right:22px;bottom:18px}
+.aurel-home #home-featured .hero-dots{bottom:27px}
+@media(max-width:900px){
+ .aurel-home #home-featured{height:470px;min-height:470px;margin:10px 12px 20px}
+ .aurel-home #home-featured .featured-content{
+   left:0;right:auto;top:50%;bottom:auto;transform:translateY(-50%);
+   width:62%;padding:0 22px;
+ }
+ .aurel-home #home-featured .featured-content h1{font-size:clamp(30px,5.5vw,45px)}
+ .aurel-home #home-featured .featured-content p{font-size:12px;max-width:100%}
+ .aurel-home #home-featured .featured-visual{right:22px;top:50%;opacity:1}
+ .aurel-home #home-featured .hero-poster-image{width:clamp(120px,23vw,170px);max-height:260px}
+ .aurel-home #home-featured .featured-backdrop::after{
+   background:linear-gradient(90deg,#050609e8 0%,#050609b8 38%,#05060935 75%,#05060920 100%),linear-gradient(0deg,#050609a8 0%,transparent 45%);
+ }
+}
+@media(max-width:560px){
+ .aurel-home #home-featured{height:490px;min-height:490px}
+ .aurel-home #home-featured .featured-content{
+   top:auto;bottom:58px;transform:none;width:100%;padding:0 18px;z-index:4;
+ }
+ .aurel-home #home-featured .featured-content h1{font-size:clamp(29px,8vw,40px)}
+ .aurel-home #home-featured .featured-content p{max-width:88%;-webkit-line-clamp:2}
+ .aurel-home #home-featured .featured-visual{
+   right:16px;top:18px;transform:none;opacity:.9;
+ }
+ .aurel-home #home-featured .hero-poster-image{width:clamp(112px,34vw,145px);max-height:210px}
+ .aurel-home #home-featured .featured-backdrop::after{
+   background:linear-gradient(0deg,#050609f2 0%,#050609c9 37%,#05060930 78%,#05060920 100%);
+ }
+ .aurel-home #home-featured .hero-controls{right:12px;bottom:12px}
+}
