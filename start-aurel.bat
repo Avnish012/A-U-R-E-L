@@ -6,6 +6,7 @@ set "AUREL_URL=http://127.0.0.1:8096"
 set "AUREL_DATA_DIR=%LOCALAPPDATA%\AUREL Media\data"
 if not defined LOCALAPPDATA set "AUREL_DATA_DIR=%USERPROFILE%\.aurel-media\data"
 set "PID_FILE=%AUREL_DATA_DIR%\server.pid"
+set "AUREL_BACKUP_DIR=%USERPROFILE%\Documents\AUREL Media Backups"
 
 :MENU
 cls
@@ -19,12 +20,14 @@ echo    1. Demarrer le serveur AUREL
 echo    2. Installer / configurer AUREL ID
 echo    3. Verifier l'etat du serveur
 echo    4. Ouvrir AUREL sur ce PC
-echo    5. Arreter le serveur
-echo    6. Quitter
+echo    5. Sauvegarder les donnees maintenant
+echo    6. Arreter le serveur
+echo    7. Quitter
 echo.
-choice /c 123456 /n /m "Choisis une option : "
-if errorlevel 6 goto END
-if errorlevel 5 goto STOP_SERVER
+choice /c 1234567 /n /m "Choisis une option : "
+if errorlevel 7 goto END
+if errorlevel 6 goto STOP_SERVER
+if errorlevel 5 goto BACKUP_DATA
 if errorlevel 4 goto OPEN_LOCAL
 if errorlevel 3 goto STATUS
 if errorlevel 2 goto SETUP_ID
@@ -68,6 +71,14 @@ if not errorlevel 1 (
 )
 if not exist "%AUREL_DATA_DIR%" mkdir "%AUREL_DATA_DIR%"
 echo.
+echo Creation de la sauvegarde automatique avant demarrage...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backup-aurel-data.ps1" -DataDir "%AUREL_DATA_DIR%" -BackupDir "%AUREL_BACKUP_DIR%"
+if errorlevel 1 (
+  echo Le serveur ne demarrera pas tant que la sauvegarde n\x27a pas reussi.
+  pause
+  exit /b 1
+)
+echo.
 echo Demarrage de AUREL Media...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=Start-Process -FilePath 'node' -ArgumentList 'server/server.mjs' -WorkingDirectory '%~dp0' -WindowStyle Minimized -PassThru; Set-Content -LiteralPath '%PID_FILE%' -Value $p.Id -Encoding ascii"
 if errorlevel 1 (
@@ -107,6 +118,20 @@ if errorlevel 1 (
 echo.
 echo Configuration du compte prive AUREL ID
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $server='%AUREL_URL%'; try { $state=Invoke-RestMethod -Uri ($server+'/api/auth/status') -TimeoutSec 5 } catch { Write-Host 'Le serveur AUREL ne repond pas.' -ForegroundColor Red; exit 1 }; if($state.configured){ Write-Host 'AUREL ID est deja configure. Aucun nouveau compte ne sera cree.' -ForegroundColor Yellow; exit 0 }; $username=Read-Host 'Choisis ton identifiant'; $secure=Read-Host 'Choisis un mot de passe (12 caracteres minimum)' -AsSecureString; $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { $password=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); $body=@{username=$username;password=$password}|ConvertTo-Json; $result=Invoke-RestMethod -Method Post -Uri ($server+'/api/auth/setup') -ContentType 'application/json' -Body $body -TimeoutSec 15; Write-Host ('Compte AUREL ID cree : '+$result.account.username) -ForegroundColor Green; Write-Host 'Le compte reste stocke sur ce PC.' } catch { Write-Host ('Configuration impossible : '+$_.Exception.Message) -ForegroundColor Red; exit 1 } finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}; $password=$null; $body=$null }"
+echo.
+pause
+goto MENU
+
+:BACKUP_DATA
+echo.
+call :IS_RUNNING
+if not errorlevel 1 (
+  echo Arrete le serveur avant une sauvegarde manuelle pour eviter une copie incoherente.
+  echo Utilise d\x27abord l\x27option 6, puis relance cette sauvegarde.
+  pause
+  goto MENU
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backup-aurel-data.ps1" -DataDir "%AUREL_DATA_DIR%" -BackupDir "%AUREL_BACKUP_DIR%"
 echo.
 pause
 goto MENU
