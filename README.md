@@ -1,3 +1,12 @@
+## Version 1.12.17 — données préservées lors des mises à jour
+- Déplacement du stockage persistant hors du dossier de l'application : sous Windows, les données sont enregistrées dans `%LOCALAPPDATA%\\AUREL Media\\data` ; sur les autres systèmes, dans le répertoire de données utilisateur standard.
+- Le lanceur unique `start-aurel.bat` définit explicitement ce répertoire pour chaque démarrage ; les lancements directs utilisent le même emplacement par défaut.
+- Migration automatique et non destructive de l'ancien dossier `data/` du projet vers le nouveau stockage : les fichiers déjà présents dans la destination ne sont jamais écrasés.
+- Le compte AUREL ID, les sessions/appareils, les chemins des bibliothèques, le token TMDB, le cache de métadonnées et la progression de lecture utilisent désormais ce stockage persistant.
+- Les dossiers de films/séries eux-mêmes ne sont ni déplacés ni copiés : AUREL conserve les chemins des dossiers que l'utilisateur a sélectionnés.
+- Une mise à jour des fichiers de l'application ne doit donc plus supprimer la configuration. Une sauvegarde indépendante du dossier de données reste recommandée avant une réinstallation Windows ou un changement de PC.
+- Vérification statique des chemins et de la migration ; essai réel de mise à jour sur Windows encore nécessaire.
+
 ## Version 1.12.16 — affiche à droite, texte à gauche
 - Correction de la composition du bandeau d'accueil : le texte, le titre et les boutons restent à gauche ; la petite affiche du film est replacée à droite.
 - Bannière encadrée et plus équilibrée, avec profondeur légère sur l'affiche et dégradés pour garder la lisibilité du texte.
