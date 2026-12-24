@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 try {
   $data = [IO.Path]::GetFullPath($DataDir)
   $backup = [IO.Path]::GetFullPath($BackupDir)
-  if ($backup.StartsWith($data.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) -or $data.StartsWith($backup.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+  if ($backup.Equals($data, [StringComparison]::OrdinalIgnoreCase) -or $backup.StartsWith($data.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) -or $data.StartsWith($backup.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Le dossier de sauvegarde doit être séparé du dossier de données.'
   }
   if (-not (Test-Path -LiteralPath $data -PathType Container)) {
