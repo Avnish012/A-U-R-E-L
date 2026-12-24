@@ -23,7 +23,8 @@ try {
   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
   $archive = Join-Path $backup ("AUREL-data-" + $stamp + ".zip")
   if (Test-Path -LiteralPath $archive) { $archive = Join-Path $backup ("AUREL-data-" + $stamp + "-" + [guid]::NewGuid().ToString('N').Substring(0,6) + ".zip") }
-  Compress-Archive -Path (Join-Path $data '*') -DestinationPath $archive -CompressionLevel Optimal
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::CreateFromDirectory($data, $archive, [IO.Compression.CompressionLevel]::Optimal, $false)
   $item = Get-Item -LiteralPath $archive
   Write-Host ("Sauvegarde créée : " + $item.FullName) -ForegroundColor Green
   Write-Host ("Taille : " + [math]::Round($item.Length / 1MB, 2) + " Mo")
