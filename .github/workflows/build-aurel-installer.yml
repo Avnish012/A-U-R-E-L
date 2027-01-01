@@ -38,7 +38,7 @@ jobs:
           $archive = "$env:RUNNER_TEMP\node.zip"
           Invoke-WebRequest "https://nodejs.org/dist/$version/node-$version-win-x64.zip" -OutFile $archive
           Expand-Archive $archive "$env:RUNNER_TEMP\node-unpacked" -Force
-          New-Item -ItemType Directory -Force installer\installer\staging\runtime | Out-Null
+          New-Item -ItemType Directory -Force installer\staging\runtime | Out-Null
           Copy-Item "$env:RUNNER_TEMP\node-unpacked\node-$version-win-x64\*" installer\staging\runtime -Recurse -Force
       - name: Include server and web application
         shell: pwsh
@@ -54,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AUREL-Media-Windows-Installer
-          path: installer\Output\AUREL-Media-Setup-1.14.1.exe
+          path: installer\Output\AUREL-Media-Setup-${{ env.AUREL_VERSION }}.exe
           if-no-files-found: error
 
       - name: Publish GitHub release for automatic updates
