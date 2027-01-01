@@ -3,11 +3,13 @@ project(AurelNativeMedia VERSION 0.3.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+find_package(Threads REQUIRED)
 add_library(aurel_media
   src/file_reader.cpp
   src/container_inspector.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
+target_link_libraries(aurel_media PUBLIC Threads::Threads)
 add_executable(aurel-media-inspect src/main.cpp)
 target_link_libraries(aurel-media-inspect PRIVATE aurel_media)
 if(MSVC)
