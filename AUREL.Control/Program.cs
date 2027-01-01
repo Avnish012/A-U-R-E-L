@@ -127,6 +127,8 @@ internal sealed class ControlWindow : Form
                 Log("Version GitHub ou version installée illisible : mise à jour ignorée.");
                 return;
             }
+            latest = new Version(latest.Major, latest.Minor, Math.Max(0, latest.Build));
+            current = new Version(current.Major, current.Minor, Math.Max(0, current.Build));
             if (latest <= current) { Log("AUREL Media est à jour (version " + current + ")."); return; }
             var asset = release.GetProperty("assets").EnumerateArray()
                 .FirstOrDefault(a => (a.GetProperty("name").GetString() ?? "").StartsWith("AUREL-Media-Setup-", StringComparison.OrdinalIgnoreCase)
