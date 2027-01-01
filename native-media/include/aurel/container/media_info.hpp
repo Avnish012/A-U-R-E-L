@@ -50,6 +50,8 @@ struct MediaInfo {
  std::string container;
  std::uint64_t file_size{};
  std::uint64_t duration_ms{};
+ // Matroska timestamp scale in nanoseconds per tick (default: 1 ms).
+ std::uint64_t matroska_timecode_scale_ns{1000000};
  std::vector<TrackInfo> tracks;
 };
 }
