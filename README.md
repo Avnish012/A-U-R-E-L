@@ -1,3 +1,7 @@
+## Nouveau moteur multimédia natif AUREL
+
+FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. Le nouveau projet C++ est dans `native-media/`. La première étape implémente l’inspection de la structure des conteneurs MP4 et MKV ; elle ne décode pas encore les flux audio/vidéo. Les pistes intégrées, le décodage, l’encodage et le transcodage seront ajoutés et testés progressivement. Les routes serveur non encore prises en charge répondent explicitement que la fonction est en développement. Les sous-titres externes VTT/SRT restent pris en charge.
+
 ## Optimisation — analyses des bibliothèques
 - Les résultats du scan des dossiers médias sont maintenant conservés temporairement en mémoire pendant 15 secondes. Revenir rapidement sur une bibliothèque ne relance donc pas immédiatement une lecture complète des dossiers et un nouveau contrôle de chaque fichier.
 - Les demandes simultanées pour une même bibliothèque partagent le même scan en cours au lieu de lancer plusieurs parcours disque en parallèle.
