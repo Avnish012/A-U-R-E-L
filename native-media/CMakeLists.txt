@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.14.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.15.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -14,6 +14,7 @@ add_library(aurel_media
   src/matroska_demuxer.cpp
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
+  src/pcm_audio_pipeline.cpp
 )
 if(WIN32)
   target_sources(aurel_media PRIVATE src/wasapi_audio_output.cpp)
@@ -61,4 +62,7 @@ if(BUILD_TESTING)
  add_executable(aurel-audio-output-contract-tests tests/audio_output_contract_test.cpp)
  target_link_libraries(aurel-audio-output-contract-tests PRIVATE aurel_media)
  add_test(NAME aurel-audio-output-contract-tests COMMAND aurel-audio-output-contract-tests)
+ add_executable(aurel-pcm-audio-pipeline-tests tests/pcm_audio_pipeline_test.cpp)
+ target_link_libraries(aurel-pcm-audio-pipeline-tests PRIVATE aurel_media)
+ add_test(NAME aurel-pcm-audio-pipeline-tests COMMAND aurel-pcm-audio-pipeline-tests)
 endif()
