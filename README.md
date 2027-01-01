@@ -1,3 +1,10 @@
+## Version 1.12.21 — fiabilisation du lancement Windows
+- Le lanceur résout maintenant explicitement le chemin de `node.exe` et du fichier `server/server.mjs`, puis démarre le serveur avec le dossier du dépôt comme répertoire de travail.
+- Les fichiers `server.log` et `server-error.log` sont créés/vidés avant le lancement afin que leur présence ne dépende pas de la première sortie du processus.
+- Les erreurs PowerShell de création du processus sont affichées directement ; le contrôle après 30 secondes affiche aussi si le PID enregistré est toujours actif.
+- La vérification de syntaxe utilise le chemin absolu du serveur. Le menu et le point d'entrée unique `start-aurel.bat` sont conservés.
+- Modification vérifiée statiquement dans le dépôt ; le test de démarrage doit être confirmé sur le PC Windows.
+
 ## Version 1.12.20 — correction du démarrage Windows
 - Suppression d'une déclaration en double de `copyMissing` dans `server/server.mjs`, qui provoquait `SyntaxError: Identifier 'copyMissing' has already been declared` et empêchait Node.js de démarrer.
 - Le lanceur conserve la vérification syntaxique et les journaux ajoutés en version 1.12.19.
