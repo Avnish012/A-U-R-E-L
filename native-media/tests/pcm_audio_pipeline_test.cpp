@@ -81,6 +81,28 @@ int main() {
             result = 1;
         }
 
+        // MP4 stores each PCM sample at one contiguous file offset.
+        track.codec = "sowt";
+        packet.codec = track.codec;
+        packet.frames.clear();
+        packet.file_offset = 0;
+        packet.size = 8;
+        auto mp4_chunk = aurel::audio::decode_pcm_audio_packet(file, track, packet, error);
+        if (!mp4_chunk || mp4_chunk->samples.size() != 4) {
+            std::cerr << "MP4 PCM sample decode failed: " << error << "\\n";
+            result = 1;
+        }
+
+        // Changing sample format mid-stream must be rejected rather than
+        // sending samples with the wrong channel layout/rate to the device.
+        track.sample_rate = 44100.0;
+        if (renderer.submit(file, track, packet, error)) {
+            std::cerr << "Renderer accepted a mid-stream format change.\\n";
+            result = 1;
+        }
+        renderer.stop();
+        track.sample_rate = 48000.0;
+
         track.codec = "A_AAC";
         packet.codec = track.codec;
         if (aurel::audio::decode_pcm_audio_packet(file, track, packet, error)) {
