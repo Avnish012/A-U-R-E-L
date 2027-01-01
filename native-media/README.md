@@ -2,7 +2,7 @@
 
 Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appelé par le serveur ou l'installateur.
 
-## Version 0.8.0 — parcours Matroska en flux
+## Version 0.9.0 — temps Matroska normalisés
 
 - Lecteur seekable thread-safe : lecture bornée des fichiers, sans charger le film entier en RAM.
 - Métadonnées initiales de pistes MP4/Matroska : type, codec, langue, durée, dimensions, canaux et fréquence lorsque disponibles.
@@ -10,11 +10,14 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 - Localisation d'un échantillon MP4 par index : offset, taille, DTS, PTS, durée et indicateur de synchronisation.
 - Analyse des Blocks/SimpleBlocks Matroska et plages de frames pour lacing none, Xiph, fixed et EBML.
 - Lecture des Clusters Matroska : Timecode, SimpleBlock, BlockGroup, ReferenceBlock, BlockDuration et timestamps relatifs.
+- Lecture de `TimecodeScale` Matroska (nanosecondes par tick) dans les métadonnées du conteneur, avec valeur EBML par défaut de 1 000 000 ns.
+- Lecture de `DefaultDuration` par piste en nanosecondes.
+- Fonction de normalisation des timestamps de Cluster et des durées BlockDuration vers les nanosecondes, avec contrôles de débordement.
 - Nouveau visiteur visit_matroska_clusters : le moteur analyse et remet un Cluster au callback, puis passe au suivant. Le consommateur peut arrêter le scan sans conserver tous les Clusters en mémoire.
 - Le helper scan_matroska_clusters reste disponible pour les usages qui souhaitent explicitement collecter les résultats.
 - Cinq suites CTest couvrent le lecteur de fichiers, les métadonnées MP4/MKV, le lacing, les Clusters et le scan/visiteur du Segment.
 
-**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. Les timecodes sont encore exprimés en ticks Matroska, pas en temps réel normalisé. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
+**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. La conversion des timestamps de Cluster/BlockDuration est maintenant disponible en nanosecondes ; le branchement automatique de la TimecodeScale et du DefaultDuration dans le futur démultiplexeur reste à faire. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
 
 ## Build
 
