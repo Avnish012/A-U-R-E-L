@@ -1,3 +1,10 @@
+## Optimisation — analyses des bibliothèques
+- Les résultats du scan des dossiers médias sont maintenant conservés temporairement en mémoire pendant 15 secondes. Revenir rapidement sur une bibliothèque ne relance donc pas immédiatement une lecture complète des dossiers et un nouveau contrôle de chaque fichier.
+- Les demandes simultanées pour une même bibliothèque partagent le même scan en cours au lieu de lancer plusieurs parcours disque en parallèle.
+- Le cache est limité à 40 bibliothèques et reste temporaire : les fichiers nouvellement ajoutés apparaissent après l'expiration du délai, sans modifier ni déplacer les médias ni les données persistantes.
+- Cette optimisation réduit les accès disque et le travail CPU lors de la navigation répétée. Elle ne modifie pas le transcodage, la qualité vidéo ou les réglages audio.
+- Vérification du code à effectuer par le workflow Windows ; mesures de consommation et test réel sur le PC restent nécessaires.
+
 ## Correctif lecteur — chargement des nouveaux flux vidéo
 - Le lecteur installe maintenant les écouteurs `loadedmetadata` et `error` avant de changer la source et de lancer le chargement. Cela évite de manquer un événement rapide pendant le remplacement du flux.
 - Un délai maximal de 90 secondes évite qu'un changement de source reste bloqué indéfiniment ; les erreurs média incluent désormais leur code lorsque le navigateur le fournit.
