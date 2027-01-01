@@ -93,8 +93,12 @@ int main() {
             result = 1;
         }
 
-        // Changing sample format mid-stream must be rejected rather than
-        // sending samples with the wrong channel layout/rate to the device.
+        // Start a fresh stream, then verify that changing its format is rejected.
+        track.sample_rate = 48000.0;
+        if (!renderer.submit(file, track, packet, error)) {
+            std::cerr << "PCM renderer could not start the MP4 stream: " << error << "\\n";
+            result = 1;
+        }
         track.sample_rate = 44100.0;
         if (renderer.submit(file, track, packet, error)) {
             std::cerr << "Renderer accepted a mid-stream format change.\\n";
