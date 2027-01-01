@@ -1,3 +1,8 @@
+## Étape 0.11.0 — files de paquets bornées
+- Ajout d'une file thread-safe limitée par nombre de paquets et par volume d'octets ; elle applique une contre-pression au lieu de laisser la mémoire croître sans limite.
+- Arrêt propre des producteurs/consommateurs, retrait FIFO, vidage et rejet des paquets dépassant la limite configurée.
+- Le raccordement du démultiplexage aux consommateurs, les décodeurs audio/vidéo et la lecture ne sont pas encore disponibles.
+
 ## Étape 0.10.0 — démultiplexage Matroska et paquets communs
 - Ajout de la structure commune `MediaPacket` : identifiant/type de piste, codec, timestamp et durée en nanosecondes, indicateur de keyframe et plages de frames.
 - Ajout du visiteur `visit_matroska_packets`, qui convertit les Clusters un par un, associe les paquets aux métadonnées des pistes et applique automatiquement `TimecodeScale` et `DefaultDuration`.
