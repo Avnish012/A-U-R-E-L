@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.IO.Compression;
 using System.Text.Json;
+using System.Drawing.Drawing2D;
 
 namespace AurelControl;
 
@@ -48,45 +49,40 @@ internal sealed class ControlWindow : Form
 
     private Button MakeButton(string caption, int width = 150)
     {
-        var b = new Button { Text = caption, Width = width, Height = 42, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(34, 43, 58), ForeColor = Color.White, Cursor = Cursors.Hand, Margin = new Padding(5) };
-        b.FlatAppearance.BorderColor = Color.FromArgb(70, 86, 108);
-        b.FlatAppearance.BorderSize = 1;
+        var b = new Button { Text = caption, Width = width, Height = 44, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(30, 34, 44), ForeColor = Color.FromArgb(238, 241, 248), Cursor = Cursors.Hand, Margin = new Padding(6), Font = new Font("Segoe UI Semibold", 9.5f) };
+        b.FlatAppearance.BorderColor = Color.FromArgb(65, 73, 91); b.FlatAppearance.BorderSize = 1;
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(48, 53, 67); b.FlatAppearance.MouseDownBackColor = Color.FromArgb(65, 71, 88);
         return b;
     }
 
     private void BuildUi()
     {
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(24), BackColor = BackColor };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 86));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        Controls.Add(layout);
-
-        var header = new Panel { Dock = DockStyle.Fill };
-        var logo = new Label { Text = "AUREL", Font = new Font("Segoe UI", 23, FontStyle.Bold), ForeColor = Color.White, AutoSize = true, Location = new Point(0, 0) };
-        var sub = new Label { Text = "CONTROL  •  MEDIA SERVER", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(145, 163, 188), AutoSize = true, Location = new Point(4, 43) };
-        header.Controls.Add(logo); header.Controls.Add(sub); layout.Controls.Add(header, 0, 0);
-
-        var statusPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(23, 30, 42), Padding = new Padding(18) };
-        state.Text = "Vérification du serveur…"; state.Font = new Font("Segoe UI", 16, FontStyle.Bold); state.AutoSize = true; state.Location = new Point(18, 14);
-        detail.Text = "http://127.0.0.1:8096"; detail.ForeColor = Color.FromArgb(165, 180, 200); detail.AutoSize = true; detail.Location = new Point(20, 54);
-        statusPanel.Controls.Add(state); statusPanel.Controls.Add(detail); layout.Controls.Add(statusPanel, 0, 1);
-
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Padding = new Padding(0, 10, 0, 0) };
-        start.Text = "▶  Démarrer"; start.Click += async (_, _) => await StartServer();
-        stop.Text = "■  Arrêter"; stop.Click += async (_, _) => await StopServer();
-        var open = MakeButton("Ouvrir AUREL", 145); open.Click += (_, _) => OpenAurel();
-        var backup = MakeButton("Sauvegarder", 145); backup.Click += async (_, _) => await Backup();
-        var setup = MakeButton("Configurer AUREL ID", 175); setup.Click += async (_, _) => await SetupId();
-        var logsButton = MakeButton("Ouvrir les journaux", 175); logsButton.Click += (_, _) => OpenLogs();
-        foreach (var b in new[] { start, stop, open, backup, setup, logsButton }) actions.Controls.Add(b);
-        layout.Controls.Add(actions, 0, 2);
-
-        logs.Dock = DockStyle.Fill; logs.Multiline = true; logs.ReadOnly = true; logs.ScrollBars = ScrollBars.Vertical;
-        logs.BackColor = Color.FromArgb(8, 11, 17); logs.ForeColor = Color.FromArgb(190, 205, 222); logs.BorderStyle = BorderStyle.FixedSingle; logs.Font = new Font("Consolas", 9);
-        logs.Text = "Les événements de démarrage et les diagnostics apparaîtront ici.";
-        layout.Controls.Add(logs, 0, 3);
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(30, 24, 30, 24), BackColor = BackColor };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92)); layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 142));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); Controls.Add(layout);
+        var header = new Panel { Dock = DockStyle.Fill, BackColor = BackColor };
+        var logo = new Label { Text = "AUREL", Font = new Font("Segoe UI", 27, FontStyle.Bold), ForeColor = Color.FromArgb(248, 249, 252), AutoSize = true, Location = new Point(0, -2) };
+        var sub = new Label { Text = "CONTROL  /  PRIVATE MEDIA SERVER", Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Color.FromArgb(139, 151, 174), AutoSize = true, Location = new Point(4, 51) };
+        var version = new Label { Text = "LIQUID GLASS", Font = new Font("Segoe UI", 8, FontStyle.Bold), ForeColor = Color.FromArgb(176, 185, 204), AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(690, 22) };
+        header.Resize += (_, _) => version.Left = header.ClientSize.Width - version.Width - 8; header.Controls.AddRange(new Control[] { logo, sub, version }); layout.Controls.Add(header, 0, 0);
+        var statusPanel = new GlassPanel { Dock = DockStyle.Fill, Padding = new Padding(22), Radius = 18 };
+        var eyebrow = new Label { Text = "ÉTAT DU SYSTÈME", Font = new Font("Segoe UI", 8, FontStyle.Bold), ForeColor = Color.FromArgb(145, 157, 180), AutoSize = true, Location = new Point(22, 17) };
+        state.Text = "Vérification du serveur…"; state.Font = new Font("Segoe UI Semibold", 17); state.ForeColor = Color.FromArgb(235, 239, 247); state.AutoSize = true; state.Location = new Point(22, 42);
+        detail.Text = "http://127.0.0.1:8096"; detail.Font = new Font("Segoe UI", 9); detail.ForeColor = Color.FromArgb(157, 169, 190); detail.AutoSize = true; detail.Location = new Point(24, 82);
+        var dot = new Label { Text = "●", Font = new Font("Segoe UI", 14), ForeColor = Color.FromArgb(157, 169, 190), AutoSize = true, Location = new Point(780, 45) };
+        statusPanel.Resize += (_, _) => dot.Left = statusPanel.ClientSize.Width - dot.Width - 22; statusPanel.Controls.AddRange(new Control[] { eyebrow, state, detail, dot }); layout.Controls.Add(statusPanel, 0, 1);
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Padding = new Padding(0, 16, 0, 0), BackColor = BackColor };
+        start.Text = "▶   Démarrer"; start.Width = 150; start.Height = 46; start.BackColor = Color.FromArgb(235, 238, 245); start.ForeColor = Color.FromArgb(20, 23, 31); start.Font = new Font("Segoe UI Semibold", 9.5f); start.FlatAppearance.BorderSize = 0; start.Click += async (_, _) => await StartServer();
+        stop.Text = "■   Arrêter"; stop.Click += async (_, _) => await StopServer();
+        var open = MakeButton("↗   Ouvrir AUREL", 160); open.Click += (_, _) => OpenAurel();
+        var backup = MakeButton("◈   Sauvegarder", 150); backup.Click += async (_, _) => await Backup();
+        var setup = MakeButton("◎   Configurer AUREL ID", 190); setup.Click += async (_, _) => await SetupId();
+        var logsButton = MakeButton("☷   Journaux", 130); logsButton.Click += (_, _) => OpenLogs();
+        foreach (var button in new[] { start, stop, open, backup, setup, logsButton }) actions.Controls.Add(button); layout.Controls.Add(actions, 0, 2);
+        var logsCard = new GlassPanel { Dock = DockStyle.Fill, Padding = new Padding(16), Radius = 16 };
+        var logsTitle = new Label { Text = "JOURNAUX ET ACTIVITÉ", Font = new Font("Segoe UI", 8, FontStyle.Bold), ForeColor = Color.FromArgb(148, 160, 182), Dock = DockStyle.Top, Height = 24 };
+        logs.Dock = DockStyle.Fill; logs.Multiline = true; logs.ReadOnly = true; logs.ScrollBars = ScrollBars.Vertical; logs.BackColor = Color.FromArgb(12, 15, 22); logs.ForeColor = Color.FromArgb(190, 201, 219); logs.BorderStyle = BorderStyle.None; logs.Font = new Font("Cascadia Mono", 9);
+        logs.Text = "Les événements de démarrage et les diagnostics apparaîtront ici."; logsCard.Controls.Add(logs); logsCard.Controls.Add(logsTitle); layout.Controls.Add(logsCard, 0, 3);
     }
 
     private void Log(string message)
@@ -353,6 +349,22 @@ internal sealed class ControlWindow : Form
     }
 }
 
+internal sealed class GlassPanel : Panel
+{
+    public int Radius { get; set; } = 16;
+    public GlassPanel() { DoubleBuffered = true; BackColor = Color.FromArgb(23, 27, 37); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e); if (Width < 2 || Height < 2) return;
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        var rect = new Rectangle(0, 0, Width - 1, Height - 1); using var path = new GraphicsPath();
+        int d = Math.Min(Radius * 2, Math.Min(Width, Height));
+        path.AddArc(rect.X, rect.Y, d, d, 180, 90); path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+        path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90); path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90); path.CloseFigure();
+        using var fill = new LinearGradientBrush(rect, Color.FromArgb(31, 36, 48), Color.FromArgb(19, 23, 32), 90f);
+        using var pen = new Pen(Color.FromArgb(61, 69, 86), 1f); e.Graphics.FillPath(fill, path); e.Graphics.DrawPath(pen, path);
+    }
+}
 internal sealed class ProcessStamp { public int Pid { get; set; } public long StartedUtcTicks { get; set; } public string Executable { get; set; } = ""; }
 internal sealed class AuthStatus { public bool Configured { get; set; } }
 
