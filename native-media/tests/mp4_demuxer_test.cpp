@@ -1,4 +1,5 @@
 #include "aurel/container/mp4_demuxer.hpp"
+#include "aurel/container/packet_pipeline.hpp"
 #include <iostream>
 int main(){
  aurel::container::MediaInfo media;media.container="MP4 / ISO-BMFF";
@@ -13,5 +14,6 @@ int main(){
    !p.has_duration||p.keyframe!=(count==1)||!p.frames.empty())return false;return true;
  });
  if(!ok||count!=2){std::cerr<<"MP4 packet visitor test failed\n";return 1;}
+ MediaPacketQueue queue(4,32);if(!demux_mp4_to_queue(media,queue)){std::cerr<<"MP4 queue pipeline failed\n";return 1;}auto queued1=queue.pop();auto queued2=queue.pop();if(!queued1||!queued2||queued1->track_id!=7||queued1->size!=5||queued2->size!=6){std::cerr<<"MP4 queue packet order failed\n";return 1;}queue.close();
  std::cout<<"MP4 sample-to-packet tests passed\n";return 0;
 }
