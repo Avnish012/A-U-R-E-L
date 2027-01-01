@@ -62,6 +62,7 @@ std::optional<MatroskaBlock> parse_matroska_block(const aurel::io::FileReader& f
  }else{
   std::uint64_t first=0;std::size_t first_len=0;
   if(!read_vint(file,pos,end,first,first_len,false))return std::nullopt;
+  if(first>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return std::nullopt;
   sizes.push_back(first);std::uint64_t used=first;
   for(std::size_t i=1;i+1<frame_count;++i){
    std::uint64_t encoded=0;std::size_t len=0;if(!read_vint(file,pos,end,encoded,len,false)||len>8)return std::nullopt;
