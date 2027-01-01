@@ -1,3 +1,9 @@
+## Version 1.12.22 — suppression de l’ancienne interface
+- Suppression de l’ancien écran multimédia historique `web/index.html` et de son script de redirection devenu inutile `web/app.js`.
+- La racine du serveur (`http://localhost:8096/`) ouvre désormais directement la nouvelle interface `home.html` ; la vérification AUREL ID du serveur continue de rediriger les visiteurs non connectés vers `account.html`.
+- Les pages modernes Accueil, Films, Séries et Administration sont conservées. La feuille `style.css` reste en place car elle contient aussi les styles utilisés par la nouvelle interface.
+- Vérification du changement dans le code GitHub ; le rendu doit encore être confirmé sur le PC après redémarrage du serveur et actualisation du navigateur.
+
 ## Version 1.12.21 — fiabilisation du lancement Windows
 - Le lanceur résout maintenant explicitement le chemin de `node.exe` et du fichier `server/server.mjs`, puis démarre le serveur avec le dossier du dépôt comme répertoire de travail.
 - Les fichiers `server.log` et `server-error.log` sont créés/vidés avant le lancement afin que leur présence ne dépende pas de la première sortie du processus.
