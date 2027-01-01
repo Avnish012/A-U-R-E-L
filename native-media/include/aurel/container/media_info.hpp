@@ -6,6 +6,30 @@
 
 namespace aurel::container {
 enum class TrackKind { video, audio, subtitles, other };
+struct Mp4SampleToChunk { std::uint32_t first_chunk{}, samples_per_chunk{}, sample_description_index{}; };
+struct Mp4TimeRun { std::uint32_t sample_count{}, sample_delta{}; };
+struct Mp4CompositionRun { std::uint32_t sample_count{}; std::int64_t offset{}; };
+struct SampleLocation {
+ std::uint32_t sample_index{};
+ std::uint64_t offset{};
+ std::uint32_t size{};
+ std::int64_t dts{};
+ std::int64_t pts{};
+ std::uint32_t duration{};
+ bool is_sync{};
+};
+struct Mp4SampleTable {
+ std::uint32_t default_sample_size{};
+ std::uint32_t sample_count{};
+ std::vector<std::uint32_t> sample_sizes;
+ std::vector<std::uint64_t> chunk_offsets;
+ std::vector<Mp4SampleToChunk> sample_to_chunk;
+ std::vector<Mp4TimeRun> decode_time_runs;
+ std::vector<Mp4CompositionRun> composition_time_runs;
+ std::vector<std::uint32_t> sync_samples;
+ std::vector<std::uint64_t> sample_prefix_offsets;
+ [[nodiscard]] std::optional<SampleLocation> locate(std::uint32_t sample_index) const;
+};
 struct TrackInfo {
  std::uint64_t number{};
  TrackKind kind{TrackKind::other};
@@ -13,11 +37,13 @@ struct TrackInfo {
  std::string language{"und"};
  std::string name;
  std::uint64_t duration_ms{};
+ std::uint32_t time_scale{};
  std::uint32_t width{};
  std::uint32_t height{};
  std::uint32_t channels{};
  double sample_rate{};
  bool is_default{};
+ std::optional<Mp4SampleTable> mp4_samples;
 };
 struct MediaInfo {
  std::string container;
