@@ -9,6 +9,8 @@ struct MediaPacket {
  TrackKind kind{TrackKind::other};
  std::string codec;
  std::int64_t timestamp_ns{};
+ std::uint64_t file_offset{};
+ std::uint64_t size{};
  std::uint64_t duration_ns{};
  bool has_duration{};
  bool keyframe{};
