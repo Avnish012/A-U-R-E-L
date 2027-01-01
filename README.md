@@ -4,7 +4,7 @@
 - La vidéo occupe toute la scène sans être étirée (`object-fit: contain`), tandis que les commandes restent masquées automatiquement pendant la lecture et réapparaissent à l'interaction.
 - Conservation des identifiants et des scripts existants : lecture/pause, avance/recul de 10 secondes, volume, recherche, aperçu d'image, plein écran, reprise et sauvegarde de progression, pistes audio, sous-titres, vitesse et transcodage restent reliés aux mêmes fonctions.
 - Aucun changement aux API serveur, aux comptes, aux bibliothèques, aux médias ou aux données persistantes.
-- Vérification statique des références HTML/JavaScript et du CSS ; test visuel et de lecture réel sur le PC Windows encore requis.
+- Vérification statique des références HTML/JavaScript et du CSS ; l'élément de compatibilité utilisé par le script de commandes est conservé hors écran pour éviter une référence DOM manquante. Test visuel et de lecture réel sur le PC Windows encore requis.
 
 ## Version 1.12.23 — correction du diagnostic d’arrêt
 - Correction d’une apostrophe non échappée dans la commande PowerShell exécutée lorsque le serveur ne répond pas après 30 secondes ; cette erreur empêchait l’affichage du diagnostic.
