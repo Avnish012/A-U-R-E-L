@@ -1,5 +1,7 @@
 #include "aurel/container/matroska_cluster.hpp"
+#include <bit>
 #include <limits>
+#include <utility>
 #include <span>
 #include <vector>
 
@@ -31,12 +33,12 @@ struct PendingGroup {std::optional<MatroskaBlock> block;std::optional<std::uint6
 std::optional<MatroskaClusterInfo> parse_matroska_cluster(const aurel::io::FileReader& file,
  std::uint64_t payload_offset,std::uint64_t payload_size){
  if(payload_offset>file.size()||payload_size>file.size()-payload_offset)return std::nullopt;
- const auto end=payload_offset+payload_size;auto p=payload_offset;MatroskaClusterInfo cluster;
+ const auto end=payload_offset+payload_size;auto p=payload_offset;MatroskaClusterInfo cluster;bool has_timecode=false;
  while(p<end){
   std::uint64_t id=0,size=0;std::size_t id_len=0,size_len=0;
   if(!vint(file,p,end,id,id_len,true)||!vint(file,p,end,size,size_len,false)||size>end-p)return std::nullopt;
   const auto data=p,element_end=p+size;
-  if(id==0xE7){if(!read_uint(file,data,size,cluster.timecode))return std::nullopt;}
+  if(id==0xE7){if(!read_uint(file,data,size,cluster.timecode))return std::nullopt;has_timecode=true;}
   else if(id==0xA3){
    auto block=parse_matroska_block(file,data,size);if(!block)return std::nullopt;
    cluster.packets.push_back({std::move(*block),0,std::nullopt,false,true});
@@ -55,10 +57,14 @@ std::optional<MatroskaClusterInfo> parse_matroska_cluster(const aurel::io::FileR
   }
   p=element_end;
  }
+ if(!has_timecode)return std::nullopt;
+ if(cluster.timecode>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return std::nullopt;
  for(auto& packet:cluster.packets){
   const auto rel=static_cast<std::int64_t>(packet.block.relative_timecode);
-  if((rel>0&&cluster.timecode>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()-rel)))return std::nullopt;
-  packet.timestamp=static_cast<std::int64_t>(cluster.timecode)+rel;
+  const auto base=static_cast<std::int64_t>(cluster.timecode);
+  if((rel>0&&base>std::numeric_limits<std::int64_t>::max()-rel)||
+     (rel<0&&base<std::numeric_limits<std::int64_t>::min()-rel))return std::nullopt;
+  packet.timestamp=base+rel;
   if(packet.from_simple_block)packet.keyframe=packet.block.keyframe_flag;
  }
  return cluster;
