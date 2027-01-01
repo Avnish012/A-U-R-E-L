@@ -21,9 +21,9 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 - Fonction de normalisation des timestamps de Cluster et des durées BlockDuration vers les nanosecondes, avec contrôles de débordement.
 - Nouveau visiteur visit_matroska_clusters : le moteur analyse et remet un Cluster au callback, puis passe au suivant. Le consommateur peut arrêter le scan sans conserver tous les Clusters en mémoire.
 - Le helper scan_matroska_clusters reste disponible pour les usages qui souhaitent explicitement collecter les résultats.
-- Cinq suites CTest couvrent le lecteur de fichiers, les métadonnées MP4/MKV, le lacing, les Clusters et le scan/visiteur du Segment.
+- Six suites CTest couvrent le lecteur de fichiers, les métadonnées MP4/MKV, le lacing, les Clusters et le scan/visiteur du Segment.
 
-**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. La conversion des timestamps de Cluster/BlockDuration est maintenant disponible en nanosecondes ; le visiteur de paquets Matroska branche maintenant automatiquement TimecodeScale et DefaultDuration. Le démultiplexage MP4 vers MediaPacket, les files bornées, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
+**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. La conversion des timestamps de Cluster/BlockDuration est maintenant disponible en nanosecondes ; le visiteur de paquets Matroska branche maintenant automatiquement TimecodeScale et DefaultDuration. Les files bornées, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Le démultiplexeur MP4 dépend encore des tables d'échantillons déjà reconnues et ne couvre pas les MP4 fragmentés ni toutes les variantes avancées. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
 
 ## Build
 
@@ -37,8 +37,7 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 
 ## Prochaines étapes
 
-1. Ajouter le démultiplexeur MP4 vers MediaPacket et couvrir les échantillons avec des tests.
-2. Compléter les variantes MP4 (edit lists, offsets étendus, fragments) et valider sur des fichiers réels.
+1. Compléter les variantes MP4 (edit lists, offsets étendus, fragments) et valider sur des fichiers réels.
 3. Construire le démultiplexage continu et les files de paquets bornées.
 4. Développer des décodeurs logiciels AUREL, d'abord un codec vidéo et un codec audio.
 5. Ajouter sous-titres, horloge A/V, pause, recherche, sélection de pistes et sorties natives.
