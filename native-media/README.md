@@ -1,33 +1,32 @@
 # AUREL Native Media Engine
 
-Fondation C++20 indépendante. Aucun FFmpeg, FFprobe, GStreamer, Godot ou moteur multimédia externe n'est utilisé.
+Moteur multimédia indépendant C++20. Aucun FFmpeg/FFprobe, GStreamer, Godot ou moteur multimédia tiers.
 
-## État de cette étape (0.2.0)
+## Version 0.3.0 — inspection des pistes
 
-- Lecteur de fichiers seekable : lecture bornée à une plage demandée, sans charger le film entier en RAM.
-- Détection MP4/ISO-BMFF et lecture des boîtes de premier niveau, avec inspection structurelle bornée des niveaux internes de moov et des boîtes de piste.
-- Détection EBML/Matroska et lecture des éléments directs du Segment ; inspection des entrées TrackEntry et de quelques champs de piste.
-- Vérification des tailles et limites des conteneurs avant les lectures.
-- Ce programme n'est pas encore un démultiplexeur ni un décodeur. Les identifiants des champs MKV sont affichés pour diagnostic ; l'extraction complète des métadonnées normalisées et des paquets reste à faire.
+- Lecture aléatoire bornée des fichiers, sans charger le film entier en RAM.
+- API de métadonnées normalisées (conteneur, durée, type de piste, codec, langue, dimensions, canaux, fréquence et piste par défaut lorsque disponible).
+- Parcours initial des structures de pistes MP4 et des éléments EBML Matroska.
+- Tests CTest du lecteur de fichiers.
 
-## Compilation
+**Limites :** ce jalon est un inspecteur de conteneurs, pas un démultiplexeur ni un lecteur. Certaines métadonnées Matroska/MP4 et variantes de fichiers ne sont pas encore prises en charge. Aucun paquet audio/vidéo n'est encore décodé.
 
-CMake 3.20+ et compilateur C++20 :
+## Build
 
     cmake -S . -B build
     cmake --build build --config Release
+    ctest --test-dir build -C Release --output-on-failure
 
-## Utilisation
+## CLI
 
-    aurel-media-inspect chemin/vers/video.mkv
+    aurel-media-inspect chemin/vers/film.mkv
 
-## Prochaines étapes
+## Feuille de route
 
-1. Tests automatisés avec fichiers synthétiques MP4/MKV et cas malformés.
-2. Décodage complet des structures MP4 (moov/trak/mdia/stbl) et EBML (Info/Tracks/TrackEntry), avec métadonnées normalisées.
-3. Tables d'échantillons MP4, blocs/lacing MKV et démultiplexage.
-4. Décodeurs logiciels natifs développés par AUREL, en commençant par un codec vidéo et un codec audio.
-5. Horloge audio/vidéo, sortie audio/vidéo, sous-titres, pause, recherche et sélection de pistes.
-6. Interface locale stable entre le moteur C++ et le serveur AUREL.
+1. Tests de conteneurs synthétiques (MP4/MKV) et fichiers malformés.
+2. Compléter les tables d'échantillons MP4, les blocs/lacing Matroska et le démultiplexage.
+3. Implémenter des décodeurs logiciels AUREL, d'abord un codec vidéo et un codec audio.
+4. Ajouter sous-titres, horloge A/V, pause, recherche, sélection de pistes et sorties natives.
+5. Connecter le moteur au serveur et au client AUREL.
 
-MP4 et MKV sont des conteneurs, pas des codecs. La prise en charge réelle dépendra des codecs présents et des décodeurs AUREL effectivement implémentés et validés. Cette version ne prétend pas encore lire les films.
+MP4 et MKV sont des conteneurs, pas des codecs. La compatibilité réelle doit être démontrée avec des échantillons et des tests de lecture ; cette version ne lit pas encore les films.
