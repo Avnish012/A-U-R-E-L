@@ -2,6 +2,7 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 title AUREL Media - Centre de controle
+set "AUREL_ROOT=%~dp0"
 set "AUREL_URL=http://127.0.0.1:8096"
 set "AUREL_DATA_DIR=%LOCALAPPDATA%\AUREL Media\data"
 if not defined LOCALAPPDATA set "AUREL_DATA_DIR=%USERPROFILE%\.aurel-media\data"
@@ -35,19 +36,18 @@ if errorlevel 1 call :START_SERVER
 goto MENU
 
 :CHECK_NODE
-where node >nul 2>nul
+where node.exe >nul 2>nul
 if errorlevel 1 (
   echo.
   echo Node.js 20 ou plus recent est necessaire.
   echo Installe-le depuis https://nodejs.org/
-  echo Puis relance ce fichier.
   pause
   exit /b 1
 )
 for /f "tokens=1 delims=." %%V in ('node -p "process.versions.node"') do set "NODE_MAJOR=%%V"
 if %NODE_MAJOR% LSS 20 (
   echo.
-  echo Version Node.js detectee : 
+  echo Version Node.js detectee :
   node --version
   echo AUREL necessite Node.js 20 ou plus recent.
   pause
@@ -74,23 +74,24 @@ echo.
 echo Creation de la sauvegarde automatique avant demarrage...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backup-aurel-data.ps1" -DataDir "%AUREL_DATA_DIR%" -BackupDir "%AUREL_BACKUP_DIR%"
 if errorlevel 1 (
-  echo Le serveur ne demarrera pas si la sauvegarde echoue.
+  echo La sauvegarde a echoue. Le serveur ne demarrera pas.
   pause
   exit /b 1
 )
 echo.
 echo Verification de la syntaxe du serveur...
-node --check server/server.mjs
+node --check "%AUREL_ROOT%server\server.mjs"
 if errorlevel 1 (
-  echo Le fichier serveur contient une erreur de syntaxe. Consulte le message ci-dessus.
+  echo Le fichier serveur contient une erreur de syntaxe.
   pause
   exit /b 1
 )
-if not exist "%AUREL_DATA_DIR%" mkdir "%AUREL_DATA_DIR%"
+echo.
 echo Demarrage de AUREL Media...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$out=Join-Path $env:AUREL_DATA_DIR 'server.log'; $err=Join-Path $env:AUREL_DATA_DIR 'server-error.log'; $p=Start-Process -FilePath 'node' -ArgumentList @('server/server.mjs') -WorkingDirectory '%~dp0' -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru; Set-Content -LiteralPath '%PID_FILE%' -Value $p.Id -Encoding ascii; Write-Host ('PID serveur : '+$p.Id)"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $root=$env:AUREL_ROOT; $data=$env:AUREL_DATA_DIR; if([string]::IsNullOrWhiteSpace($root) -or [string]::IsNullOrWhiteSpace($data)){ throw 'Chemins AUREL absents de l environnement.' }; $node=(Get-Command node.exe -ErrorAction Stop).Source; $script=Join-Path $root 'server\server.mjs'; if(!(Test-Path -LiteralPath $script)){ throw ('Fichier serveur introuvable : '+$script) }; New-Item -ItemType Directory -Force -Path $data | Out-Null; $out=Join-Path $data 'server.log'; $err=Join-Path $data 'server-error.log'; Set-Content -LiteralPath $out -Value '' -Encoding utf8; Set-Content -LiteralPath $err -Value '' -Encoding utf8; $p=Start-Process -FilePath $node -ArgumentList @($script) -WorkingDirectory $root -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru; Set-Content -LiteralPath (Join-Path $data 'server.pid') -Value $p.Id -Encoding ascii; Write-Host ('Processus Node lance : PID '+$p.Id) } catch { Write-Host ('Echec du lancement : '+$_.Exception.Message) -ForegroundColor Red; exit 1 }"
 if errorlevel 1 (
-  echo Impossible de lancer le processus Node.js.
+  echo.
+  echo Windows n'a pas pu lancer le serveur. Verifie Node.js et les chemins.
   pause
   exit /b 1
 )
@@ -100,10 +101,10 @@ for /l %%I in (1,1,30) do (
   if not errorlevel 1 goto SERVER_READY
 )
 echo.
-echo AUREL ne repond pas apres 30 secondes. Dernieres erreurs :
-powershell -NoProfile -Command "$f=Join-Path $env:AUREL_DATA_DIR 'server-error.log'; if(Test-Path $f){Get-Content $f -Tail 35}; $o=Join-Path $env:AUREL_DATA_DIR 'server.log'; if(Test-Path $o){Write-Host '--- Journal serveur ---';Get-Content $o -Tail 20}"
+echo AUREL ne repond pas apres 30 secondes. Diagnostic :
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:AUREL_DATA_DIR; $f=Join-Path $d 'server-error.log'; $o=Join-Path $d 'server.log'; if(Test-Path -LiteralPath $f){Write-Host '--- ERREURS SERVEUR ---';Get-Content -LiteralPath $f -Tail 40}; if(Test-Path -LiteralPath $o){Write-Host '--- JOURNAL SERVEUR ---';Get-Content -LiteralPath $o -Tail 25}; $pf=Join-Path $d 'server.pid'; if(Test-Path -LiteralPath $pf){$id=[int](Get-Content -LiteralPath $pf -Raw); if(Get-Process -Id $id -ErrorAction SilentlyContinue){Write-Host ('Processus toujours actif : '+$id)}else{Write-Host ('Le processus '+$id+' s'est arrete.')}}"
 echo.
-echo Les journaux sont dans : %AUREL_DATA_DIR%
+echo Journaux : %AUREL_DATA_DIR%
 pause
 exit /b 1
 
@@ -111,7 +112,7 @@ exit /b 1
 echo.
 echo AUREL Media est demarre.
 echo Adresse locale : %AUREL_URL%
-echo La console du serveur est reduite dans la barre des taches.
+echo Le serveur fonctionne en arriere-plan.
 pause
 exit /b 0
 
