@@ -1,3 +1,14 @@
+## Version 1.13.0 — nouvelle application Windows AUREL Control
+- Ajout du projet Windows Forms .NET 8 `AUREL.Control` pour fournir une interface graphique de gestion du serveur, à la place des commandes PowerShell imbriquées du lanceur historique.
+- L'interface permet de démarrer, arrêter, surveiller et ouvrir AUREL Media, créer le compte AUREL ID initial, lancer une sauvegarde manuelle et consulter les journaux.
+- Le démarrage vérifie la présence de Node.js 20+, contrôle la syntaxe du serveur, évite une seconde instance si l'API répond déjà et effectue la sauvegarde automatique existante avant lancement.
+- Le processus lancé est suivi avec son PID, son heure de création et le chemin de l'exécutable Node afin de refuser un arrêt si le PID a été réutilisé par un autre processus.
+- AUREL Control recherche automatiquement le dossier du serveur dans ses dossiers parents. Place l'EXE dans le dossier racine AUREL, à côté de `server` et `web`.
+- Ajout du workflow GitHub Actions `Build AUREL Control` qui publie un EXE Windows x64 autonome .NET 8 en artefact téléchargeable. L'EXE ne nécessite pas l'installation du runtime .NET ; Node.js 20+ reste requis pour le serveur.
+- Les données restent dans `%LOCALAPPDATA%\\AUREL Media\\data` et les sauvegardes dans Documents ; le projet ne déplace ni ne supprime les bibliothèques ou les médias.
+- `start-aurel.bat` est conservé temporairement comme solution de secours pendant la validation de l'EXE. Le retrait du BAT ne sera envisagé qu'après un essai réel réussi sur le PC Windows.
+- Validation actuelle : fichiers et workflow ajoutés au dépôt. La compilation GitHub Actions et le test de démarrage/arrêt sur Windows doivent encore être confirmés ; aucune garantie d'absence totale de bugs n'est avancée.
+
 ## Version 1.12.25 — correction robuste du diagnostic Windows
 - Simplification du message de statut du processus après un délai de démarrage : suppression des guillemets imbriqués et de l’apostrophe qui pouvaient casser l’analyse de la commande PowerShell dans `cmd.exe`.
 - Le diagnostic continue d’afficher les journaux du serveur et indique si le processus Node est toujours actif ou s’est terminé.
