@@ -35,7 +35,8 @@ int main(){
     const auto& simple=c->packets[0];const auto& grouped=c->packets[1];
     if(simple.timestamp!=1005||!simple.keyframe||!simple.from_simple_block||simple.block.frames.size()!=1||
        grouped.timestamp!=997||grouped.keyframe||grouped.from_simple_block||!grouped.duration||*grouped.duration!=10||
-       grouped.block.frames.size()!=1)++failed;
+       grouped.block.frames.size()!=1||!aurel::container::normalize_matroska_cluster_timestamps(*c,1000000ULL))++failed;
+    else if(c->packets[0].timestamp_ns!=1005000000LL||!c->packets[1].duration_ns||*c->packets[1].duration_ns!=10000000ULL)++failed;
    }
   }
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
