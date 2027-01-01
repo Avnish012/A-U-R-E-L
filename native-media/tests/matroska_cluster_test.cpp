@@ -29,7 +29,7 @@ int main(){
   element(cluster,0xA0,group);
   if(!write_file(path,cluster))++failed;
   else{
-   aurel::io::FileReader f(path);const auto c=aurel::container::parse_matroska_cluster(f,0,cluster.size());
+   aurel::io::FileReader f(path);auto c=aurel::container::parse_matroska_cluster(f,0,cluster.size());
    if(!c||c->timecode!=1000||c->packets.size()!=2)++failed;
    else{
     const auto& simple=c->packets[0];const auto& grouped=c->packets[1];
