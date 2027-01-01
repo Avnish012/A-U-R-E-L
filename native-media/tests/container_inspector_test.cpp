@@ -41,15 +41,22 @@ int main(){
   ebml(audio,{0xB5},{0x46,0x6A,0x60,0x00}); // 15000.0 Hz float32
   ebml(entry,{0xE1},audio);
   std::vector<std::uint8_t> tracks;ebml(tracks,{0xAE},entry);
-  std::vector<std::uint8_t> segment;ebml(segment,{0x16,0x54,0xAE,0x6B},tracks);
+  std::vector<std::uint8_t> info;
+  ebml(info,{0x2A,0xD7,0xB1},{0x0F,0x42,0x40}); // TimecodeScale: 1 ms
+  ebml(info,{0x44,0x89},{0x47,0xEA,0x60,0x00}); // Duration: 120000 ticks
+  std::vector<std::uint8_t> segment;
+  ebml(segment,{0x15,0x49,0xA9,0x66},info);
+  ebml(segment,{0x16,0x54,0xAE,0x6B},tracks);
   std::vector<std::uint8_t> mkv{0x1A,0x45,0xDF,0xA3,0x80};
-  ebml(mkv,{0x18,0x53,0x80,0x67},segment);
+  // Unknown-size Segment is valid Matroska; children extend to end of file.
+  mkv.insert(mkv.end(),{0x18,0x53,0x80,0x67,0xFF});
+  mkv.insert(mkv.end(),segment.begin(),segment.end());
   if(!write_file(mkv_path,mkv))++failed;
   else{
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=1){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
    else {const auto& x=m->tracks[0];std::cerr<<"MKV: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" lang="<<x.language<<" rate="<<x.sample_rate<<"\\n";
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0)++failed;}
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||m->duration_ms!=120000)++failed;}
   }
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
