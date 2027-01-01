@@ -14,7 +14,6 @@ add_library(aurel_media
   src/matroska_demuxer.cpp
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
-  src/audio_output.cpp
 )
 if(WIN32)
   target_sources(aurel_media PRIVATE src/wasapi_audio_output.cpp)
