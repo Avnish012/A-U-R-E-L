@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <span>
 namespace aurel::io {
 class FileReader {
@@ -11,6 +12,7 @@ public:
  [[nodiscard]] bool read_at(std::uint64_t offset, std::span<std::uint8_t> destination) const;
 private:
  mutable std::ifstream stream_;
+ mutable std::mutex stream_mutex_;
  std::uint64_t size_{};
 };
 }
