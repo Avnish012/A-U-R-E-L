@@ -61,7 +61,7 @@ int main(){
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
   std::vector<std::uint8_t> tkhd(20,0);tkhd[15]=7;
-  std::vector<std::uint8_t> mdhd(24,0);mdhd[15]=100;mdhd[19]=500; // timescale 100, duration 500
+  std::vector<std::uint8_t> mdhd(24,0);mdhd[14]=3;mdhd[15]=232;mdhd[18]=1;mdhd[19]=244; // timescale 1000, duration 500
   const std::uint16_t lang=static_cast<std::uint16_t>((5U<<10U)|(14U<<5U)|7U);mdhd[20]=static_cast<std::uint8_t>(lang>>8U);mdhd[21]=static_cast<std::uint8_t>(lang);
   std::vector<std::uint8_t> hdlr(12,0);hdlr[8]='s';hdlr[9]='o';hdlr[10]='u';hdlr[11]='n';
   std::vector<std::uint8_t> sample(36,0);sample[16]=0;sample[17]=2;const std::uint32_t rate=48000U<<16U;
