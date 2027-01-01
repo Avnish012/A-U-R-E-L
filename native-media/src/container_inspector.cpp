@@ -90,7 +90,8 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
   if(!vint(f,p,id,il,true)||!vint(f,p,n,nl,false))return;
   const auto unknown=(std::uint64_t{1}<<(7U*nl))-1U;
   if(n==unknown){if(id==0x18538067)n=end-p;else return;}
-  if(n>end-p)return;\n  const auto data=p,child_end=p+n;
+  if(n>end-p)return;
+  const auto data=p,child_end=p+n;
   if(id==0xAE){out.tracks.emplace_back();parse_mkv_level(f,data,child_end,out,&out.tracks.back(),depth+1);}
   else if(master(id))parse_mkv_level(f,data,child_end,out,track,depth+1,timecode_scale);
   else {
