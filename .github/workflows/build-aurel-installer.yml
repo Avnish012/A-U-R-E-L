@@ -44,6 +44,31 @@ jobs:
           Expand-Archive $archive "$env:RUNNER_TEMP\node-unpacked" -Force
           New-Item -ItemType Directory -Force installer\staging\runtime | Out-Null
           Copy-Item "$env:RUNNER_TEMP\node-unpacked\node-$version-win-x64\*" installer\staging\runtime -Recurse -Force
+      - name: Bundle FFmpeg and FFprobe
+        shell: pwsh
+        run: |
+          $archive = "$env:RUNNER_TEMP\\ffmpeg.zip"
+          $unpacked = "$env:RUNNER_TEMP\\ffmpeg-unpacked"
+          $url = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-30-12-43/ffmpeg-n9.1-69-g8cae55430e-win64-gpl-9.1.zip"
+          Invoke-WebRequest $url -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = "229037dcf5399c9b3b510bbbe32f8a4b01b975c4a27071c009c6fe8420efcf27"
+          if ($actual -ne $expected) { throw "FFmpeg archive checksum mismatch." }
+          Expand-Archive $archive $unpacked -Force
+          $ffmpeg = Get-ChildItem $unpacked -Filter ffmpeg.exe -Recurse | Select-Object -First 1
+          $ffprobe = Get-ChildItem $unpacked -Filter ffprobe.exe -Recurse | Select-Object -First 1
+          if (-not $ffmpeg -or -not $ffprobe) { throw "FFmpeg/FFprobe executables are missing from the archive." }
+          New-Item -ItemType Directory -Force installer\\staging\\runtime | Out-Null
+          Copy-Item $ffmpeg.FullName installer\\staging\\runtime\\ffmpeg.exe -Force
+          Copy-Item $ffprobe.FullName installer\\staging\\runtime\\ffprobe.exe -Force
+          New-Item -ItemType Directory -Force installer\\staging\\runtime\\ffmpeg-notices | Out-Null
+          Get-ChildItem $unpacked -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|README|NOTICE)' } | ForEach-Object {
+            $target = Join-Path installer\\staging\\runtime\\ffmpeg-notices $_.Name
+            Copy-Item $_.FullName $target -Force
+          }
+          Set-Content installer\\staging\\runtime\\ffmpeg-notices\\BUILD-INFO.txt "FFmpeg 9.1 GPL static Windows x64 build. Source: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz. Build archive: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-30-12-43"
+          & installer\\staging\\runtime\\ffmpeg.exe -version
+          & installer\\staging\\runtime\\ffprobe.exe -version
       - name: Include server and web application
         shell: pwsh
         run: |
