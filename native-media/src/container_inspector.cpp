@@ -19,16 +19,20 @@ std::string lang15(std::uint16_t v){
  std::string s(3,'u');for(int i=2;i>=0;--i){const auto ch=static_cast<char>(((v>>(i*5))&31U)+0x60U);s[static_cast<std::size_t>(2-i)]=(ch>='a'&&ch<='z')?ch:'u';}return s;
 }
 bool read_bytes(const FileReader& f,std::uint64_t p,std::size_t n,std::vector<std::uint8_t>& b){
- if(p>f.size()||n>f.size()-p)return false;\n b.resize(n);return f.read_at(p,b);
+ if(p>f.size()||n>f.size()-p)return false;
+ b.resize(n);return f.read_at(p,b);
 }
 struct Box {std::uint64_t start{},payload{},end{};std::string type;};
 bool box_at(const FileReader& f,std::uint64_t p,std::uint64_t parent_end,Box& b){
- if(p>parent_end||parent_end-p<8)return false;\n std::vector<std::uint8_t> h;
- if(!read_bytes(f,p,8,h))return false;\n std::uint64_t n=u32(h.data());std::uint64_t head=8;
+ if(p>parent_end||parent_end-p<8)return false;
+ std::vector<std::uint8_t> h;
+ if(!read_bytes(f,p,8,h))return false;
+ std::uint64_t n=u32(h.data());std::uint64_t head=8;
  b.type.assign(reinterpret_cast<const char*>(h.data()+4),4);
  if(n==1){if(parent_end-p<16||!read_bytes(f,p,16,h))return false;n=u64(h.data()+8);head=16;}
  else if(n==0)n=parent_end-p;
- if(n<head||n>parent_end-p)return false;\n b.start=p;b.payload=p+head;b.end=p+n;return true;
+ if(n<head||n>parent_end-p)return false;
+ b.start=p;b.payload=p+head;b.end=p+n;return true;
 }
 void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t end,MediaInfo& out,TrackInfo* track,unsigned depth){
  if(depth>8)return;
