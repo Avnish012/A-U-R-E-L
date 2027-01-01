@@ -38,7 +38,7 @@ int main(){
   ebml(entry,{0x86},{'A','_','A','A','C'}); // CodecID
   ebml(entry,{0x22,0xB5,0x9C},{'e','n','g'}); // LanguageIETF
   std::vector<std::uint8_t> audio;ebml(audio,{0x9F},{0x02}); // Channels
-  ebml(audio,{0xB5},{0x44,0xBB,0x80,0x00}); // 15000.0 Hz float32
+  ebml(audio,{0xB5},{0x46,0x6A,0x60,0x00}); // 15000.0 Hz float32
   ebml(entry,{0xE1},audio);
   std::vector<std::uint8_t> tracks;ebml(tracks,{0xAE},entry);
   std::vector<std::uint8_t> segment;ebml(segment,{0x16,0x54,0xAE,0x6B},tracks);
