@@ -127,7 +127,8 @@ std::optional<MediaInfo> inspect_media(const FileReader& f){
  if(f.size()>=8){std::vector<std::uint8_t> h;if(read_bytes(f,0,8,h)&&std::string(reinterpret_cast<const char*>(h.data()+4),4)=="ftyp"){
   MediaInfo m;m.container="MP4 / ISO-BMFF";m.file_size=f.size();parse_mp4_children(f,0,f.size(),m,nullptr,0);
   m.tracks.erase(std::remove_if(m.tracks.begin(),m.tracks.end(),[](const auto&t){return t.number==0&&t.codec.empty()&&t.kind==TrackKind::other;}),m.tracks.end());
-  for(const auto&t:m.tracks)m.duration_ms=std::max(m.duration_ms,t.duration_ms);\n  return m;
+  for(const auto&t:m.tracks)m.duration_ms=std::max(m.duration_ms,t.duration_ms);
+  return m;
  }}
  if(f.size()>=4){std::array<std::uint8_t,4>s{};if(f.read_at(0,s)&&s==std::array<std::uint8_t,4>{0x1A,0x45,0xDF,0xA3}){
   MediaInfo m;m.container="Matroska / EBML";m.file_size=f.size();parse_mkv_level(f,0,f.size(),m,nullptr,0,1000000ULL);return m;
