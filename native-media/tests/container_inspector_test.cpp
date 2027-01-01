@@ -55,7 +55,7 @@ int main(){
   else{
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=1){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
-   else {const auto& x=m->tracks[0];std::cerr<<"MKV: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" lang="<<x.language<<" rate="<<x.sample_rate<<"\\n";
+   else {const auto& x=m->tracks[0];
     if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||m->duration_ms!=120000)++failed;}
   }
 
@@ -89,7 +89,7 @@ int main(){
   else{
    aurel::io::FileReader f(mp4_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=1){std::cerr<<"MP4 track count/container mismatch\\n";++failed;}
-   else {const auto& x=m->tracks[0];std::cerr<<"MP4: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" duration="<<x.duration_ms<<" rate="<<x.sample_rate<<"\\n";
+   else {const auto& x=m->tracks[0];
     const auto first=x.mp4_samples?x.mp4_samples->locate(0):std::nullopt;
     const auto second=x.mp4_samples?x.mp4_samples->locate(1):std::nullopt;
     if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0||
