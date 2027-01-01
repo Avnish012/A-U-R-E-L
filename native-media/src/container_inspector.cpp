@@ -124,7 +124,7 @@ void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t en
     if(count<=1000000U&&bytes<=payload_size-8U){
      std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(bytes),entries)){
       auto& rows=track->mp4_samples->composition_time_runs;rows.reserve(count);
-      for(std::uint32_t i=0;i<count;++i){const auto* q=entries.data()+static_cast<std::size_t>(i)*8U;const auto raw=u32(q+4);const auto offset=signed_offsets?static_cast<std::int64_t>(static_cast<std::int32_t>(raw)):static_cast<std::int64_t>(raw);rows.push_back({u32(q),offset});}
+      for(std::uint32_t i=0;i<count;++i){const auto* q=entries.data()+static_cast<std::size_t>(i)*8U;const auto raw=u32(q+4);const auto offset=signed_offsets?static_cast<std::int64_t>(std::bit_cast<std::int32_t>(raw)):static_cast<std::int64_t>(raw);rows.push_back({u32(q),offset});}
      }
     }
    }
