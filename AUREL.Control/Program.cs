@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace AurelControl;
@@ -103,8 +103,7 @@ internal sealed class ControlWindow : Form
     }
 
     private string ServerScript => Path.Combine(root, "server", "server.mjs");
-    private string BackupScript => Path.Combine(root, "backup-aurel-data.ps1");
-    private string PidInfo => Path.Combine(dataDir, "control-process.json");
+        private string PidInfo => Path.Combine(dataDir, "control-process.json");
     private string StdOut => Path.Combine(dataDir, "server.log");
     private string StdErr => Path.Combine(dataDir, "server-error.log");
 
@@ -126,6 +125,8 @@ internal sealed class ControlWindow : Form
 
     private string? FindNode()
     {
+        var bundled = Path.Combine(root, "runtime", "node.exe");
+        if (File.Exists(bundled)) return bundled;
         var candidates = new List<string>();
         var path = Environment.GetEnvironmentVariable("PATH") ?? "";
         foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
@@ -151,7 +152,6 @@ internal sealed class ControlWindow : Form
             Directory.CreateDirectory(dataDir);
             var version = await RunCapture(nodePath, "--version");
             if (!int.TryParse(version.TrimStart('v').Split('.')[0], out var major) || major < 20) throw new InvalidOperationException("Node.js 20 ou plus récent est requis. Version trouvée : " + version);
-            if (File.Exists(BackupScript))
             {
                 Log("Sauvegarde automatique avant démarrage…");
                 await RunBackup();
@@ -188,18 +188,27 @@ internal sealed class ControlWindow : Form
         return output;
     }
 
-    private async Task RunBackup()
+    private Task RunBackup()
     {
-        var powershell = FindExecutable("powershell.exe") ?? FindExecutable("pwsh.exe");
-        if (powershell is null) throw new InvalidOperationException("PowerShell est introuvable : sauvegarde non exécutée, démarrage annulé.");
-        var psi = new ProcessStartInfo(powershell) { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        psi.ArgumentList.Add("-NoProfile"); psi.ArgumentList.Add("-ExecutionPolicy"); psi.ArgumentList.Add("Bypass"); psi.ArgumentList.Add("-File"); psi.ArgumentList.Add(BackupScript);
-        psi.ArgumentList.Add("-DataDir"); psi.ArgumentList.Add(dataDir);
-        psi.ArgumentList.Add("-BackupDir"); psi.ArgumentList.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AUREL Media Backups"));
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException("Impossible de lancer la sauvegarde.");
-        var output = await p.StandardOutput.ReadToEndAsync(); var error = await p.StandardError.ReadToEndAsync(); await p.WaitForExitAsync();
-        if (!string.IsNullOrWhiteSpace(output)) Log(output.Trim());
-        if (p.ExitCode != 0) throw new InvalidOperationException("Sauvegarde impossible : " + error + output);
+        var backupDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AUREL Media Backups");
+        Directory.CreateDirectory(dataDir);
+        var files = Directory.EnumerateFiles(dataDir, "*", SearchOption.AllDirectories)
+            .Where(f => !string.Equals(Path.GetFileName(f), "server.pid", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (files.Length == 0) { Log("Aucune donnée AUREL à sauvegarder pour le moment."); return Task.CompletedTask; }
+        Directory.CreateDirectory(backupDir);
+        var archive = Path.Combine(backupDir, "AUREL-data-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
+        using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
+        {
+            foreach (var file in files)
+            {
+                var entry = Path.GetRelativePath(dataDir, file).Replace(Path.DirectorySeparatorChar, '/');
+                zip.CreateEntryFromFile(file, entry, CompressionLevel.Optimal);
+            }
+        }
+        foreach (var old in new DirectoryInfo(backupDir).GetFiles("AUREL-data-*.zip").OrderByDescending(f => f.LastWriteTimeUtc).Skip(20)) old.Delete();
+        Log("Sauvegarde créée : " + archive);
+        return Task.CompletedTask;
     }
 
     private static string? FindExecutable(string name)
