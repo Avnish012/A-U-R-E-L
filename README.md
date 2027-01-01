@@ -1,3 +1,10 @@
+## Étape 0.14.0 — sortie audio native AUREL (Windows)
+- Ajout d'une interface C++ portable `AudioOutput` pour envoyer des échantillons float32 entrelacés à la sortie audio du système.
+- Ajout d'un backend Windows WASAPI en mode partagé : ouverture du périphérique par défaut, validation du format et soumission des échantillons par tampon.
+- Les autres plateformes utilisent un backend explicite indiquant que la sortie native n'y est pas encore disponible.
+- Tests du format audio et du rejet d'un format invalide.
+- Limite : la sortie n'est pas encore raccordée aux paquets MKV/MP4 ni au décodeur PCM. WASAPI demande pour le moment un format float32 exactement accepté par le périphérique ; rééchantillonnage et conversion de canaux restent à faire. Aucune lecture de film n'est encore possible.
+
 ## Étape 0.13.0 — premier décodeur audio AUREL
 - Ajout d'un décodeur logiciel PCM S16LE indépendant : conversion des échantillons 16 bits signés little-endian vers des flottants normalisés, avec validation des canaux et de l'alignement des trames.
 - Tests dédiés pour les valeurs limites, l'endianess, les entrées vides et les données invalides.
