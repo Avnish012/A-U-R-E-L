@@ -1,0 +1,79 @@
+#include "aurel/container/inspector.hpp"
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+namespace {
+void vint_size(std::vector<std::uint8_t>& out,std::size_t n){
+ if(n<127){out.push_back(static_cast<std::uint8_t>(0x80U|n));return;}
+ throw std::runtime_error("test element too large");
+}
+void ebml(std::vector<std::uint8_t>& out,std::initializer_list<std::uint8_t> id,const std::vector<std::uint8_t>& data){
+ out.insert(out.end(),id.begin(),id.end());vint_size(out,data.size());out.insert(out.end(),data.begin(),data.end());
+}
+std::vector<std::uint8_t> mp4box(const std::string& type,const std::vector<std::uint8_t>& data){
+ std::vector<std::uint8_t> out;const auto n=static_cast<std::uint32_t>(data.size()+8);
+ out.push_back(static_cast<std::uint8_t>(n>>24U));out.push_back(static_cast<std::uint8_t>(n>>16U));out.push_back(static_cast<std::uint8_t>(n>>8U));out.push_back(static_cast<std::uint8_t>(n));
+ out.insert(out.end(),type.begin(),type.end());out.insert(out.end(),data.begin(),data.end());return out;
+}
+std::vector<std::uint8_t> join(std::initializer_list<std::vector<std::uint8_t>> chunks){
+ std::vector<std::uint8_t> out;for(const auto& c:chunks)out.insert(out.end(),c.begin(),c.end());return out;
+}
+bool write_file(const std::filesystem::path& p,const std::vector<std::uint8_t>& data){
+ std::ofstream f(p,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),static_cast<std::streamsize>(data.size()));return f.good();
+}
+}
+int main(){
+ int failed=0;const auto dir=std::filesystem::temp_directory_path();
+ const auto mkv_path=dir/"aurel-track-parser-test.mkv";
+ const auto mp4_path=dir/"aurel-track-parser-test.mp4";
+ try{
+  // A small Matroska Segment containing one AAC audio TrackEntry.
+  std::vector<std::uint8_t> entry;
+  ebml(entry,{0xD7},{0x01}); // TrackNumber
+  ebml(entry,{0x83},{0x02}); // TrackType: audio
+  ebml(entry,{0x86},{'A','_','A','A','C'}); // CodecID
+  ebml(entry,{0x22,0xB5,0x9C},{'e','n','g'}); // LanguageIETF
+  std::vector<std::uint8_t> audio;ebml(audio,{0x9F},{0x02}); // Channels
+  ebml(audio,{0xB5},{0x44,0xBB,0x80,0x00}); // 15000.0 Hz float32
+  ebml(entry,{0xE1},audio);
+  std::vector<std::uint8_t> tracks;ebml(tracks,{0xAE},entry);
+  std::vector<std::uint8_t> segment;ebml(segment,{0x16,0x54,0xAE,0x6B},tracks);
+  std::vector<std::uint8_t> mkv{0x1A,0x45,0xDF,0xA3,0x80};
+  ebml(mkv,{0x18,0x53,0x80,0x67},segment);
+  if(!write_file(mkv_path,mkv))++failed;
+  else{
+   aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
+   if(!m||m->tracks.size()!=1||m->tracks[0].kind!=aurel::container::TrackKind::audio||
+      m->tracks[0].codec!="A_AAC"||m->tracks[0].number!=1||m->tracks[0].channels!=2||
+      m->tracks[0].language!="eng"||m->tracks[0].sample_rate<14999.0||m->tracks[0].sample_rate>15001.0)++failed;
+  }
+
+  // Minimal ISO-BMFF hierarchy with one AAC audio track.
+  std::vector<std::uint8_t> tkhd(20,0);tkhd[15]=7;
+  std::vector<std::uint8_t> mdhd(24,0);mdhd[15]=3;mdhd[19]=100; // timescale 100, duration 500
+  const std::uint16_t lang=static_cast<std::uint16_t>((5U<<10U)|(14U<<5U)|7U);mdhd[20]=static_cast<std::uint8_t>(lang>>8U);mdhd[21]=static_cast<std::uint8_t>(lang);
+  std::vector<std::uint8_t> hdlr(12,0);hdlr[8]='s';hdlr[9]='o';hdlr[10]='u';hdlr[11]='n';
+  std::vector<std::uint8_t> sample(36,0);sample[24]=0;sample[25]=2;const std::uint32_t rate=48000U<<16U;
+  sample[32]=static_cast<std::uint8_t>(rate>>24U);sample[33]=static_cast<std::uint8_t>(rate>>16U);sample[34]=static_cast<std::uint8_t>(rate>>8U);sample[35]=static_cast<std::uint8_t>(rate);
+  auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",sample)}));
+  auto stbl=mp4box("stbl",stsd);auto minf=mp4box("minf",stbl);
+  auto mdia=mp4box("mdia",join({mp4box("mdhd",mdhd),mp4box("hdlr",hdlr),minf}));
+  auto trak=mp4box("trak",join({mp4box("tkhd",tkhd),mdia}));
+  auto moov=mp4box("moov",trak);auto ftyp=mp4box("ftyp",{'i','s','o','m',0,0,0,0});
+  auto mp4=join({ftyp,moov});
+  if(!write_file(mp4_path,mp4))++failed;
+  else{
+   aurel::io::FileReader f(mp4_path);const auto m=aurel::container::inspect_media(f);
+   if(!m||m->tracks.size()!=1||m->tracks[0].kind!=aurel::container::TrackKind::audio||
+      m->tracks[0].codec!="mp4a"||m->tracks[0].number!=7||m->tracks[0].channels!=2||
+      m->tracks[0].duration_ms!=500||m->tracks[0].sample_rate<47999.0||m->tracks[0].sample_rate>48001.0)++failed;
+  }
+ }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
+ std::error_code ec;std::filesystem::remove(mkv_path,ec);std::filesystem::remove(mp4_path,ec);
+ if(failed){std::cerr<<"Container parser tests failed: "<<failed<<"\n";return 1;}
+ std::cout<<"MP4 and Matroska track metadata tests passed\n";return 0;
+}
