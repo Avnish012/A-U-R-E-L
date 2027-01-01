@@ -1,6 +1,7 @@
 #include "aurel/container/mp4_demuxer.hpp"
 #include <cmath>
 #include <limits>
+#include <string>
 namespace aurel::container {
 namespace {
 bool to_nanoseconds(std::int64_t ticks,std::uint32_t scale,std::int64_t& out){
