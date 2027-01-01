@@ -67,17 +67,35 @@ int main(){
   std::vector<std::uint8_t> sample(36,0);sample[16]=0;sample[17]=2;const std::uint32_t rate=48000U<<16U;
   sample[24]=static_cast<std::uint8_t>(rate>>24U);sample[25]=static_cast<std::uint8_t>(rate>>16U);sample[26]=static_cast<std::uint8_t>(rate>>8U);sample[27]=static_cast<std::uint8_t>(rate);
   auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",sample)}));
-  auto stbl=mp4box("stbl",stsd);auto minf=mp4box("minf",stbl);
-  auto mdia=mp4box("mdia",join({mp4box("mdhd",mdhd),mp4box("hdlr",hdlr),minf}));
-  auto trak=mp4box("trak",join({mp4box("tkhd",tkhd),mdia}));
-  auto moov=mp4box("moov",trak);auto ftyp=mp4box("ftyp",{'i','s','o','m',0,0,0,0});
-  auto mp4=join({ftyp,moov});
+  const auto stsz=mp4box("stsz",{0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,4,0,0,0,3});
+  const auto stsc=mp4box("stsc",{0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,1});
+  const auto stts=mp4box("stts",{0,0,0,0,0,0,0,1,0,0,0,2,0,0,3,232});
+  const auto stss=mp4box("stss",{0,0,0,0,0,0,0,1,0,0,0,1});
+  auto ftyp=mp4box("ftyp",{'i','s','o','m',0,0,0,0});
+  auto make_moov=[&](std::uint32_t chunk_offset){
+   auto stco=mp4box("stco",{0,0,0,0,0,0,0,1,
+    static_cast<std::uint8_t>(chunk_offset>>24U),static_cast<std::uint8_t>(chunk_offset>>16U),
+    static_cast<std::uint8_t>(chunk_offset>>8U),static_cast<std::uint8_t>(chunk_offset)});
+   auto stbl=mp4box("stbl",join({stsd,stsz,stco,stsc,stts,stss}));auto minf=mp4box("minf",stbl);
+   auto mdia=mp4box("mdia",join({mp4box("mdhd",mdhd),mp4box("hdlr",hdlr),minf}));
+   return mp4box("moov",mp4box("trak",join({mp4box("tkhd",tkhd),mdia})));
+  };
+  auto moov=make_moov(0);
+  const auto mdat_payload_offset=static_cast<std::uint32_t>(ftyp.size()+moov.size()+8U);
+  moov=make_moov(mdat_payload_offset);
+  const auto mdat=mp4box("mdat",{11,22,33,44,55,66,77});
+  auto mp4=join({ftyp,moov,mdat});
   if(!write_file(mp4_path,mp4))++failed;
   else{
    aurel::io::FileReader f(mp4_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=1){std::cerr<<"MP4 track count/container mismatch\\n";++failed;}
    else {const auto& x=m->tracks[0];std::cerr<<"MP4: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" duration="<<x.duration_ms<<" rate="<<x.sample_rate<<"\\n";
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0)++failed;}
+    const auto first=x.mp4_samples?x.mp4_samples->locate(0):std::nullopt;
+    const auto second=x.mp4_samples?x.mp4_samples->locate(1):std::nullopt;
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0||
+       !x.mp4_samples||x.mp4_samples->sample_count!=2||!first||!second||
+       first->offset!=mdat_payload_offset||first->size!=4||first->dts!=0||first->duration!=1000||!first->is_sync||
+       second->offset!=mdat_payload_offset+4U||second->size!=3||second->dts!=1000||second->duration!=1000||second->is_sync)++failed;}
   }
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
  std::error_code ec;std::filesystem::remove(mkv_path,ec);std::filesystem::remove(mp4_path,ec);
