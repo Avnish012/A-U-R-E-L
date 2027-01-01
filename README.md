@@ -1,3 +1,8 @@
+## Version 1.12.25 — correction robuste du diagnostic Windows
+- Simplification du message de statut du processus après un délai de démarrage : suppression des guillemets imbriqués et de l’apostrophe qui pouvaient casser l’analyse de la commande PowerShell dans `cmd.exe`.
+- Le diagnostic continue d’afficher les journaux du serveur et indique si le processus Node est toujours actif ou s’est terminé.
+- Correction limitée au lanceur et à sa documentation ; aucune donnée, bibliothèque ou média n’est modifié. Le redémarrage doit être retesté sur le PC Windows.
+
 ## Version 1.12.24 — refonte hybride du lecteur AUREL
 - Recomposition de `web/player.html` autour d'un lecteur cinéma plein écran : suppression de la grande carte d'information superposée à la vidéo et hiérarchie plus discrète pour le titre et l'état de lecture.
 - Nouveau traitement Liquid Glass pour les commandes, avec surfaces translucides, flou, bordures fines, états au survol et adaptation aux zones de sécurité mobiles.
