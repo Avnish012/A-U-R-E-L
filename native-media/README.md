@@ -2,7 +2,7 @@
 
 Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appelé par le serveur ou l'installateur.
 
-## Version 0.3.0 — inspection des pistes
+## Version 0.4.0 — inspection des pistes et index MP4
 
 - Lecture aléatoire bornée des fichiers, sans charger le film entier en RAM.
 - Lectures seekable protégées pour les accès concurrents des futurs workers.
