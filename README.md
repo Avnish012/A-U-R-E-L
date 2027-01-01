@@ -1,3 +1,8 @@
+## Étape 0.9.0 — temps natifs Matroska
+- Le moteur lit désormais la TimecodeScale globale et le DefaultDuration par piste dans les métadonnées MKV.
+- Les timestamps de paquets et BlockDuration peuvent être convertis en nanosecondes, avec contrôles de débordement.
+- Cette conversion est une brique du futur démultiplexeur ; la connexion automatique des métadonnées aux files de lecture et le décodage restent à construire.
+
 ## Nouveau moteur multimédia natif AUREL
 
 Le moteur multimédia tiers et ses appels ont été retirés du serveur et de l'installateur : aucune installation de FFmpeg/FFprobe n'est demandée ni utilisée. Étape 0.8.0 : analyse des métadonnées MP4/MKV, indexation des échantillons MP4, analyse des blocs Matroska et visiteur de Clusters en flux pour limiter la mémoire retenue. Cinq suites CTest couvrent les lectures concurrentes, les pistes MP4/MKV, le lacing, les timestamps et le parcours du Segment. Le serveur et le player ne disposent pas encore du pont natif ni de décodeurs audio/vidéo ; la lecture MKV/MP4 native n'est donc pas encore opérationnelle. Les sous-titres externes VTT/SRT restent pris en charge.
