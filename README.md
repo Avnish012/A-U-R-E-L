@@ -1,3 +1,8 @@
+## Correctif lecteur — chargement des nouveaux flux vidéo
+- Le lecteur installe maintenant les écouteurs `loadedmetadata` et `error` avant de changer la source et de lancer le chargement. Cela évite de manquer un événement rapide pendant le remplacement du flux.
+- Un délai maximal de 90 secondes évite qu'un changement de source reste bloqué indéfiniment ; les erreurs média incluent désormais leur code lorsque le navigateur le fournit.
+- Ce correctif concerne le chargement du flux direct, le mode de conversion et le changement de piste audio. Il ne remplace pas un test réel de lecture MKV/MP4 sur Windows.
+
 ## Correctif lecteur — barre de progression après changement de langue
 - Le mode compatibilité ne renvoie plus un MP4 fragmenté en flux continu sans durée finale. AUREL prépare un fichier MP4 complet pour la piste audio choisie, puis le sert avec les requêtes HTTP Range habituelles.
 - La durée totale du film reste ainsi connue du lecteur et la barre de progression peut être déplacée librement après un changement de langue.
