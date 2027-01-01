@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Set release version
         shell: bash
-        run: echo "AUREL_VERSION=1.14.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+        run: echo "AUREL_VERSION=1.15.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
@@ -47,8 +47,8 @@ jobs:
       - name: Bundle FFmpeg and FFprobe
         shell: pwsh
         run: |
-          $archive = "$env:RUNNER_TEMP\\ffmpeg.zip"
-          $unpacked = "$env:RUNNER_TEMP\\ffmpeg-unpacked"
+          $archive = "$env:RUNNER_TEMP\ffmpeg.zip"
+          $unpacked = "$env:RUNNER_TEMP\ffmpeg-unpacked"
           $url = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-30-12-43/ffmpeg-n9.1-69-g8cae55430e-win64-gpl-9.1.zip"
           Invoke-WebRequest $url -OutFile $archive
           $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -58,23 +58,28 @@ jobs:
           $ffmpeg = Get-ChildItem $unpacked -Filter ffmpeg.exe -Recurse | Select-Object -First 1
           $ffprobe = Get-ChildItem $unpacked -Filter ffprobe.exe -Recurse | Select-Object -First 1
           if (-not $ffmpeg -or -not $ffprobe) { throw "FFmpeg/FFprobe executables are missing from the archive." }
-          New-Item -ItemType Directory -Force installer\\staging\\runtime | Out-Null
-          Copy-Item $ffmpeg.FullName installer\\staging\\runtime\\ffmpeg.exe -Force
-          Copy-Item $ffprobe.FullName installer\\staging\\runtime\\ffprobe.exe -Force
-          New-Item -ItemType Directory -Force installer\\staging\\runtime\\ffmpeg-notices | Out-Null
+          New-Item -ItemType Directory -Force installer\staging\runtime | Out-Null
+          Copy-Item $ffmpeg.FullName installer\staging\runtime\ffmpeg.exe -Force
+          Copy-Item $ffprobe.FullName installer\staging\runtime\ffprobe.exe -Force
+          New-Item -ItemType Directory -Force installer\staging\runtime\ffmpeg-notices | Out-Null
           Get-ChildItem $unpacked -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|README|NOTICE)' } | ForEach-Object {
-            $target = Join-Path installer\\staging\\runtime\\ffmpeg-notices $_.Name
+            $target = Join-Path installer\staging\runtime\ffmpeg-notices $_.Name
             Copy-Item $_.FullName $target -Force
           }
-          Set-Content installer\\staging\\runtime\\ffmpeg-notices\\BUILD-INFO.txt "FFmpeg 9.1 GPL static Windows x64 build. Source: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz. Build archive: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-30-12-43"
-          & installer\\staging\\runtime\\ffmpeg.exe -version
-          & installer\\staging\\runtime\\ffprobe.exe -version
+          Set-Content installer\staging\runtime\ffmpeg-notices\BUILD-INFO.txt "FFmpeg 9.1 GPL static Windows x64 build. Source: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz. Build archive: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-30-12-43"
+          & installer\staging\runtime\ffmpeg.exe -version
+          & installer\staging\runtime\ffprobe.exe -version
       - name: Include server and web application
         shell: pwsh
         run: |
           Copy-Item server installer\staging\server -Recurse
           Copy-Item web installer\staging\web -Recurse
           Copy-Item package.json installer\staging\package.json
+      - name: Check server and player JavaScript syntax
+        shell: pwsh
+        run: |
+          & installer\staging\runtime\node.exe --check server\server.mjs
+          & installer\staging\runtime\node.exe --check web\player.js
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
       - name: Build installer
