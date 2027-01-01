@@ -9,7 +9,8 @@ namespace aurel::container {
 namespace {
 bool vint(const aurel::io::FileReader& f,std::uint64_t& p,std::uint64_t end,
           std::uint64_t& value,std::size_t& length,bool marker){
- if(p>=end)return false;std::uint8_t first{};
+ if(p>=end)return false;
+ std::uint8_t first{};
  if(!f.read_at(p,std::span<std::uint8_t>(&first,1))||first==0)return false;
  std::uint8_t mask=0x80;length=1;while((first&mask)==0&&length<=8){mask>>=1U;++length;}
  if(length>8||length>end-p)return false;
