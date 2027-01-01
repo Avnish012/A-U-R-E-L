@@ -1,3 +1,10 @@
+## Version 0.13.0 — premier décodeur audio PCM
+
+- Ajout de `decode_pcm_s16le` : conversion des échantillons PCM signés 16 bits little-endian entrelacés vers des échantillons `float` normalisés dans [-1, 1).
+- Validation du nombre de canaux et de l'alignement des trames ; les entrées vides sont acceptées.
+- Tests dédiés : silence, valeurs négatives/positives, ordre little-endian, entrée mal alignée et nombre de canaux invalide.
+- Limite importante : PCM S16LE est un format audio non compressé. Ce décodeur ne décode pas AAC, MP3, Opus, Vorbis, AC-3 ni DTS et n'est pas encore relié à la sortie audio ou au lecteur.
+
 ## Version 0.12.0 — raccordement des démultiplexeurs aux files
 
 - Ajout de `packet_pipeline.hpp` : `demux_matroska_to_queue` et `demux_mp4_to_queue` alimentent directement la file bornée depuis les visiteurs de paquets.
