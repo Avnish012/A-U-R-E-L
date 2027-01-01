@@ -1,3 +1,10 @@
+## Version 0.11.0 — files de paquets bornées
+
+- Ajout de `MediaPacketQueue`, une file thread-safe limitée par nombre de paquets et par octets.
+- `push` applique une contre-pression lorsque la file est pleine ; les paquets trop volumineux sont rejetés plutôt que de dépasser la limite mémoire.
+- `pop` conserve l'ordre FIFO ; `close` réveille les producteurs/consommateurs bloqués et permet de vider les éléments déjà en attente ; `clear` libère immédiatement la file.
+- Un test couvre les limites en octets/éléments, la contre-pression, l'ordre FIFO, le rejet des paquets trop volumineux et l'arrêt pendant une attente.
+
 # AUREL Native Media Engine
 
 Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appelé par le serveur ou l'installateur.
@@ -21,9 +28,9 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 - Fonction de normalisation des timestamps de Cluster et des durées BlockDuration vers les nanosecondes, avec contrôles de débordement.
 - Nouveau visiteur visit_matroska_clusters : le moteur analyse et remet un Cluster au callback, puis passe au suivant. Le consommateur peut arrêter le scan sans conserver tous les Clusters en mémoire.
 - Le helper scan_matroska_clusters reste disponible pour les usages qui souhaitent explicitement collecter les résultats.
-- Six suites CTest couvrent le lecteur de fichiers, les métadonnées MP4/MKV, le lacing, les Clusters et le scan/visiteur du Segment.
+- Sept suites CTest couvrent le lecteur de fichiers, les métadonnées MP4/MKV, le lacing, les Clusters et le scan/visiteur du Segment.
 
-**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. La conversion des timestamps de Cluster/BlockDuration est maintenant disponible en nanosecondes ; le visiteur de paquets Matroska branche maintenant automatiquement TimecodeScale et DefaultDuration. Les files bornées, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Le démultiplexeur MP4 dépend encore des tables d'échantillons déjà reconnues et ne couvre pas les MP4 fragmentés ni toutes les variantes avancées. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
+**Limites :** chaque Cluster et ses paquets sont encore matérialisés le temps du callback. La conversion des timestamps de Cluster/BlockDuration est maintenant disponible en nanosecondes ; le visiteur de paquets Matroska branche maintenant automatiquement TimecodeScale et DefaultDuration. La file bornée est maintenant disponible, mais son raccordement aux consommateurs audio/vidéo, les décodeurs, la synchronisation A/V et la lecture ne sont pas encore implémentés. Le démultiplexeur MP4 dépend encore des tables d'échantillons déjà reconnues et ne couvre pas les MP4 fragmentés ni toutes les variantes avancées. Le démultiplexage continu complet, les décodeurs audio/vidéo, la synchronisation A/V et la lecture ne sont pas encore implémentés. Les tests synthétiques ne remplacent pas les essais avec des films réels.
 
 ## Build
 
@@ -38,7 +45,7 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 ## Prochaines étapes
 
 1. Compléter les variantes MP4 (edit lists, offsets étendus, fragments) et valider sur des fichiers réels.
-3. Construire le démultiplexage continu et les files de paquets bornées.
+3. Relier les démultiplexeurs aux files bornées et créer les étapes de consommation audio/vidéo.
 4. Développer des décodeurs logiciels AUREL, d'abord un codec vidéo et un codec audio.
 5. Ajouter sous-titres, horloge A/V, pause, recherche, sélection de pistes et sorties natives.
 6. Connecter le moteur au serveur et au client AUREL.
