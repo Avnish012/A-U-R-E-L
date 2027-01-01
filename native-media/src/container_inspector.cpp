@@ -186,7 +186,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
       case 0x86:track->codec=text(v);break;
       case 0x22B59C:case 0x22B59D:track->language=text(v);break;
-      case 0x23E383:track->duration_ms=num/1000000ULL;break;
+      case 0x23E383:track->default_duration_ns=num;break;
       case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
       case 0xBA:track->height=static_cast<std::uint32_t>(num);break;
       case 0x9F:track->channels=static_cast<std::uint32_t>(num);break;
@@ -195,7 +195,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       default:break;
      }
     } else if(id==0x2AD7B1&&v.size()<=8&&!v.empty()) {
-     timecode_scale=num;
+     timecode_scale=num;out.matroska_timecode_scale_ns=num;
     } else if(id==0x4489){
      const auto d=float_value(v);
      if(std::isfinite(d)&&d>0)out.duration_ms=static_cast<std::uint64_t>((d*static_cast<double>(timecode_scale))/1000000.0);
