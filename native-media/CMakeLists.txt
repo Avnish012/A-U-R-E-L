@@ -9,6 +9,7 @@ add_library(aurel_media
   src/container_inspector.cpp
   src/mp4_sample_table.cpp
   src/matroska_block.cpp
+  src/matroska_cluster.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
 target_link_libraries(aurel_media PUBLIC Threads::Threads)
@@ -32,4 +33,7 @@ if(BUILD_TESTING)
  add_executable(aurel-matroska-block-tests tests/matroska_block_test.cpp)
  target_link_libraries(aurel-matroska-block-tests PRIVATE aurel_media)
  add_test(NAME aurel-matroska-block-tests COMMAND aurel-matroska-block-tests)
+ add_executable(aurel-matroska-cluster-tests tests/matroska_cluster_test.cpp)
+ target_link_libraries(aurel-matroska-cluster-tests PRIVATE aurel_media)
+ add_test(NAME aurel-matroska-cluster-tests COMMAND aurel-matroska-cluster-tests)
 endif()
