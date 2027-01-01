@@ -12,7 +12,35 @@ async function libs(){await ensure();return JSON.parse(await fs.readFile(DB,"utf
 async function save(x){await fs.writeFile(DB,JSON.stringify(x,null,2)+"\n")}
 function json(res,s,obj){res.writeHead(s,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(JSON.stringify(obj))}
 async function body(req){let s="";for await(const c of req){s+=c;if(s.length>32000)throw Error("Requête trop volumineuse.")}return s?JSON.parse(s):{}}
-async function scan(root,type){const ok=new Set(TYPES[type]||TYPES.other),q=[root],out=[];while(q.length&&out.length<3000){const dir=q.shift();let es=[];try{es=await fs.readdir(dir,{withFileTypes:true})}catch{}for(const e of es){if(e.name.startsWith(".")||["$RECYCLE.BIN","System Volume Information"].includes(e.name)||e.isSymbolicLink())continue;const f=path.join(dir,e.name);if(e.isDirectory()){q.push(f);continue}if(!e.isFile()||!ok.has(path.extname(e.name).toLowerCase()))continue;try{const st=await fs.stat(f),rel=path.relative(root,f).split(path.sep).join("/");out.push({id:rel,name:path.basename(e.name,path.extname(e.name)),fileName:e.name,relativePath:rel,extension:path.extname(e.name).toLowerCase(),size:st.size,modifiedAt:st.mtime.toISOString()})}catch{}if(out.length>=3000)break}}return out.sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}))}
+const LIBRARY_SCAN_CACHE=new Map(),LIBRARY_SCAN_TTL=15000,LIBRARY_SCAN_MAX=40;
+async function scan(root,type){
+ const key=path.resolve(root)+"|"+type,now=Date.now(),cached=LIBRARY_SCAN_CACHE.get(key);
+ if(cached?.items&&cached.expiresAt>now)return cached.items;
+ if(cached?.pending)return cached.pending;
+ const entry=cached||{};const pending=(async()=>{
+  const ok=new Set(TYPES[type]||TYPES.other),q=[root],out=[];
+  while(q.length&&out.length<3000){
+   const dir=q.shift();let es=[];
+   try{es=await fs.readdir(dir,{withFileTypes:true})}catch{}
+   for(const e of es){
+    if(e.name.startsWith(".")||["$RECYCLE.BIN","System Volume Information"].includes(e.name)||e.isSymbolicLink())continue;
+    const f=path.join(dir,e.name);
+    if(e.isDirectory()){q.push(f);continue}
+    if(!e.isFile()||!ok.has(path.extname(e.name).toLowerCase()))continue;
+    try{const st=await fs.stat(f),rel=path.relative(root,f).split(path.sep).join("/");out.push({id:rel,name:path.basename(e.name,path.extname(e.name)),fileName:e.name,relativePath:rel,extension:path.extname(e.name).toLowerCase(),size:st.size,modifiedAt:st.mtime.toISOString()})}catch{}
+    if(out.length>=3000)break
+   }
+  }
+  return out.sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}))
+ })();
+ entry.pending=pending;LIBRARY_SCAN_CACHE.set(key,entry);
+ try{
+  const items=await pending;entry.items=items;entry.expiresAt=Date.now()+LIBRARY_SCAN_TTL;return items
+ }finally{
+  delete entry.pending;
+  while(LIBRARY_SCAN_CACHE.size>LIBRARY_SCAN_MAX)LIBRARY_SCAN_CACHE.delete(LIBRARY_SCAN_CACHE.keys().next().value)
+ }
+}
 async function stream(req,res,lib,relative){const root=path.resolve(lib.path),file=path.resolve(root,relative);if(file!==root&&!file.startsWith(root+path.sep))return json(res,403,{error:"Chemin interdit."});let st;try{st=await fs.stat(file)}catch{return json(res,404,{error:"Fichier introuvable."})}if(!st.isFile())return json(res,404,{error:"Fichier introuvable."});const h={"Content-Type":MIME[path.extname(file).toLowerCase()]||"application/octet-stream","Accept-Ranges":"bytes","Cache-Control":"no-store"};if(req.headers.range){const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);if(!m)return res.writeHead(416).end();let a=m[1]?+m[1]:0,b=m[2]?+m[2]:st.size-1;if(!m[1]&&m[2])a=Math.max(0,st.size-(+m[2]));b=Math.min(b,st.size-1);if(a>b||a>=st.size){res.writeHead(416,{"Content-Range":`bytes */${st.size}`});return res.end()}res.writeHead(206,{...h,"Content-Length":b-a+1,"Content-Range":`bytes ${a}-${b}/${st.size}`});return createReadStream(file,{start:a,end:b}).pipe(res)}res.writeHead(200,{...h,"Content-Length":st.size});createReadStream(file).pipe(res)}
 
 function chooseTrailer(videos){const trailers=(videos||[]).filter(x=>x.site==="YouTube"&&x.type==="Trailer"&&x.key);const preferred=trailers.find(x=>x.iso_639_1==="fr")||trailers.find(x=>x.iso_639_1==="en")||trailers.find(x=>!x.iso_639_1);return (preferred||trailers[0])?.key||""}
