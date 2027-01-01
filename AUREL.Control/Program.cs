@@ -18,7 +18,7 @@ internal static class Program
 
 internal sealed class ControlWindow : Form
 {
-    private readonly string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+    private readonly string root = FindAurelRoot();
     private readonly string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AUREL Media", "data");
     private readonly string url = "http://127.0.0.1:8096";
     private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(2) };
@@ -41,6 +41,7 @@ internal sealed class ControlWindow : Form
         Font = new Font("Segoe UI", 10);
         BuildUi();
         Shown += async (_, _) => { await RefreshStatus(); poll.Start(); };
+        FormClosing += async (_, e) => { if (await IsHealthy()) { e.Cancel = true; MessageBox.Show("Arrête AUREL Media avant de fermer AUREL Control. Tu peux réduire cette fenêtre : le serveur restera surveillé et ses journaux seront enregistrés.", "Serveur encore actif", MessageBoxButtons.OK, MessageBoxIcon.Information); } };
         FormClosed += (_, _) => { poll.Stop(); http.Dispose(); };
         poll.Tick += async (_, _) => await RefreshStatus();
     }
@@ -92,6 +93,13 @@ internal sealed class ControlWindow : Form
     {
         if (logs.Text.StartsWith("Les événements")) logs.Clear();
         logs.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
+    }
+
+    private static string FindAurelRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null) { if (File.Exists(Path.Combine(dir.FullName, "server", "server.mjs")) && Directory.Exists(Path.Combine(dir.FullName, "web"))) return dir.FullName; dir = dir.Parent; }
+        return AppContext.BaseDirectory;
     }
 
     private string ServerScript => Path.Combine(root, "server", "server.mjs");
@@ -151,10 +159,13 @@ internal sealed class ControlWindow : Form
             Log("Vérification de la syntaxe du serveur…");
             await RunCapture(nodePath, $"--check \"{ServerScript}\"");
             File.WriteAllText(StdOut, ""); File.WriteAllText(StdErr, "");
-            var info = new ProcessStartInfo(nodePath) { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = false, RedirectStandardError = false };
+            var info = new ProcessStartInfo(nodePath) { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
             info.ArgumentList.Add(ServerScript);
             info.Environment["AUREL_DATA_DIR"] = dataDir;
             var process = Process.Start(info) ?? throw new InvalidOperationException("Windows n'a pas créé le processus Node.js.");
+            process.OutputDataReceived += (_, e) => { if (e.Data is not null) try { File.AppendAllText(StdOut, e.Data + Environment.NewLine); } catch { } };
+            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) try { File.AppendAllText(StdErr, e.Data + Environment.NewLine); } catch { } };
+            process.BeginOutputReadLine(); process.BeginErrorReadLine();
             var stamp = new ProcessStamp { Pid = process.Id, StartedUtcTicks = process.StartTime.ToUniversalTime().Ticks, Executable = Path.GetFullPath(nodePath) };
             File.WriteAllText(PidInfo, JsonSerializer.Serialize(stamp));
             Log($"Processus Node lancé (PID {process.Id}). Attente de disponibilité…");
