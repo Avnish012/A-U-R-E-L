@@ -1,3 +1,11 @@
+
+## Interface principale — thème Cinema Black & Electric Blue
+- Première passe visuelle du thème principal : fond noir cinéma, accents bleu électrique, navigation plus contrastée, recherche affinée et commandes de bannière harmonisées.
+- Les rangées de contenus restent horizontales et les cartes de l'accueil conservent un format panoramique 16:9 ; la bannière dynamique, la recherche, les liens de détails, la lecture et la progression existants ne sont pas remplacés.
+- Harmonisation des accents bleus sur les pages Films, Séries et détails via des règles CSS ciblées. Aucune API, donnée utilisateur, bibliothèque ou logique de lecture n'a été modifiée.
+- Les entrées « Ma liste » et « Historique » restent visuellement non actives tant que leurs fonctions ne sont pas implémentées ; elles ne sont pas présentées comme opérationnelles.
+- Vérification du changement dans le dépôt uniquement. Le rendu responsive et les parcours réels doivent encore être contrôlés dans le navigateur sur le PC Windows.
+
 ## Mises à jour automatiques de AUREL Media
 - AUREL Control vérifie les dernières versions publiées dans les Releases du dépôt GitHub officiel au lancement.
 - Lorsqu'une version plus récente est disponible, l'application télécharge l'installateur Windows officiel et lance la mise à jour en mode silencieux, puis relance AUREL Control.
