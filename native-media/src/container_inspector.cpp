@@ -19,16 +19,16 @@ std::string lang15(std::uint16_t v){
  std::string s(3,'u');for(int i=2;i>=0;--i){const auto ch=static_cast<char>(((v>>(i*5))&31U)+0x60U);s[static_cast<std::size_t>(2-i)]=(ch>='a'&&ch<='z')?ch:'u';}return s;
 }
 bool read_bytes(const FileReader& f,std::uint64_t p,std::size_t n,std::vector<std::uint8_t>& b){
- if(p>f.size()||n>f.size()-p)return false;b.resize(n);return f.read_at(p,b);
+ if(p>f.size()||n>f.size()-p)return false;\n b.resize(n);return f.read_at(p,b);
 }
 struct Box {std::uint64_t start{},payload{},end{};std::string type;};
 bool box_at(const FileReader& f,std::uint64_t p,std::uint64_t parent_end,Box& b){
- if(p>parent_end||parent_end-p<8)return false;std::vector<std::uint8_t> h;
- if(!read_bytes(f,p,8,h))return false;std::uint64_t n=u32(h.data());std::uint64_t head=8;
+ if(p>parent_end||parent_end-p<8)return false;\n std::vector<std::uint8_t> h;
+ if(!read_bytes(f,p,8,h))return false;\n std::uint64_t n=u32(h.data());std::uint64_t head=8;
  b.type.assign(reinterpret_cast<const char*>(h.data()+4),4);
  if(n==1){if(parent_end-p<16||!read_bytes(f,p,16,h))return false;n=u64(h.data()+8);head=16;}
  else if(n==0)n=parent_end-p;
- if(n<head||n>parent_end-p)return false;b.start=p;b.payload=p+head;b.end=p+n;return true;
+ if(n<head||n>parent_end-p)return false;\n b.start=p;b.payload=p+head;b.end=p+n;return true;
 }
 void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t end,MediaInfo& out,TrackInfo* track,unsigned depth){
  if(depth>8)return;
@@ -90,7 +90,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
   if(!vint(f,p,id,il,true)||!vint(f,p,n,nl,false))return;
   const auto unknown=(std::uint64_t{1}<<(7U*nl))-1U;
   if(n==unknown){if(id==0x18538067)n=end-p;else return;}
-  if(n>end-p)return;const auto data=p,child_end=p+n;
+  if(n>end-p)return;\n  const auto data=p,child_end=p+n;
   if(id==0xAE){out.tracks.emplace_back();parse_mkv_level(f,data,child_end,out,&out.tracks.back(),depth+1);}
   else if(master(id))parse_mkv_level(f,data,child_end,out,track,depth+1,timecode_scale);
   else {
@@ -102,7 +102,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       case 0xD7:track->number=num;break;
       case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
       case 0x86:track->codec=text(v);break;
-      case 0x22B59C:track->language=text(v);break;
+      case 0x22B59C:case 0x22B59D:track->language=text(v);break;
       case 0x23E383:track->duration_ms=num/1000000ULL;break;
       case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
       case 0xBA:track->height=static_cast<std::uint32_t>(num);break;
@@ -127,7 +127,7 @@ std::optional<MediaInfo> inspect_media(const FileReader& f){
  if(f.size()>=8){std::vector<std::uint8_t> h;if(read_bytes(f,0,8,h)&&std::string(reinterpret_cast<const char*>(h.data()+4),4)=="ftyp"){
   MediaInfo m;m.container="MP4 / ISO-BMFF";m.file_size=f.size();parse_mp4_children(f,0,f.size(),m,nullptr,0);
   m.tracks.erase(std::remove_if(m.tracks.begin(),m.tracks.end(),[](const auto&t){return t.number==0&&t.codec.empty()&&t.kind==TrackKind::other;}),m.tracks.end());
-  for(const auto&t:m.tracks)m.duration_ms=std::max(m.duration_ms,t.duration_ms);return m;
+  for(const auto&t:m.tracks)m.duration_ms=std::max(m.duration_ms,t.duration_ms);\n  return m;
  }}
  if(f.size()>=4){std::array<std::uint8_t,4>s{};if(f.read_at(0,s)&&s==std::array<std::uint8_t,4>{0x1A,0x45,0xDF,0xA3}){
   MediaInfo m;m.container="Matroska / EBML";m.file_size=f.size();parse_mkv_level(f,0,f.size(),m,nullptr,0,1000000ULL);return m;
