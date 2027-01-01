@@ -34,14 +34,14 @@ jobs:
           $archive = "$env:RUNNER_TEMP\node.zip"
           Invoke-WebRequest "https://nodejs.org/dist/$version/node-$version-win-x64.zip" -OutFile $archive
           Expand-Archive $archive "$env:RUNNER_TEMP\node-unpacked" -Force
-          New-Item -ItemType Directory -Force installer\staging\runtime | Out-Null
-          Copy-Item "$env:RUNNER_TEMP\node-unpacked\node-$version-win-x64\*" staging\runtime -Recurse -Force
+          New-Item -ItemType Directory -Force installer\installer\staging\runtime | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\node-unpacked\node-$version-win-x64\*" installer\staging\runtime -Recurse -Force
       - name: Include server and web application
         shell: pwsh
         run: |
-          Copy-Item server staging\server -Recurse
-          Copy-Item web staging\web -Recurse
-          Copy-Item package.json staging\package.json
+          Copy-Item server installer\staging\server -Recurse
+          Copy-Item web installer\staging\web -Recurse
+          Copy-Item package.json installer\staging\package.json
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
       - name: Build installer
