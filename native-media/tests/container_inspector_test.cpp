@@ -54,11 +54,11 @@ int main(){
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
   std::vector<std::uint8_t> tkhd(20,0);tkhd[15]=7;
-  std::vector<std::uint8_t> mdhd(24,0);mdhd[15]=3;mdhd[19]=100; // timescale 100, duration 500
+  std::vector<std::uint8_t> mdhd(24,0);mdhd[15]=100;mdhd[19]=500; // timescale 100, duration 500
   const std::uint16_t lang=static_cast<std::uint16_t>((5U<<10U)|(14U<<5U)|7U);mdhd[20]=static_cast<std::uint8_t>(lang>>8U);mdhd[21]=static_cast<std::uint8_t>(lang);
   std::vector<std::uint8_t> hdlr(12,0);hdlr[8]='s';hdlr[9]='o';hdlr[10]='u';hdlr[11]='n';
-  std::vector<std::uint8_t> sample(36,0);sample[24]=0;sample[25]=2;const std::uint32_t rate=48000U<<16U;
-  sample[32]=static_cast<std::uint8_t>(rate>>24U);sample[33]=static_cast<std::uint8_t>(rate>>16U);sample[34]=static_cast<std::uint8_t>(rate>>8U);sample[35]=static_cast<std::uint8_t>(rate);
+  std::vector<std::uint8_t> sample(36,0);sample[16]=0;sample[17]=2;const std::uint32_t rate=48000U<<16U;
+  sample[24]=static_cast<std::uint8_t>(rate>>24U);sample[25]=static_cast<std::uint8_t>(rate>>16U);sample[26]=static_cast<std::uint8_t>(rate>>8U);sample[27]=static_cast<std::uint8_t>(rate);
   auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",sample)}));
   auto stbl=mp4box("stbl",stsd);auto minf=mp4box("minf",stbl);
   auto mdia=mp4box("mdia",join({mp4box("mdhd",mdhd),mp4box("hdlr",hdlr),minf}));
