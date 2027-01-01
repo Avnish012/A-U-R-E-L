@@ -29,9 +29,16 @@ std::optional<SampleLocation> Mp4SampleTable::locate(std::uint32_t index) const 
  if(!found)return std::nullopt;
 
  std::int64_t dts=0;std::uint32_t duration=0;std::uint64_t time_sample=0;
+ const auto add_ticks=[&dts](std::uint64_t count,std::uint32_t delta){
+  if(delta!=0&&count>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())/delta)return false;
+  const auto increment=static_cast<std::int64_t>(count*delta);
+  if(dts>std::numeric_limits<std::int64_t>::max()-increment)return false;
+  dts+=increment;return true;
+ };
  for(const auto& run:decode_time_runs){
-  if(index<time_sample+run.sample_count){dts+=static_cast<std::int64_t>(index-time_sample)*run.sample_delta;duration=run.sample_delta;break;}
-  dts+=static_cast<std::int64_t>(run.sample_count)*run.sample_delta;time_sample+=run.sample_count;
+  if(index<time_sample+run.sample_count){if(!add_ticks(index-time_sample,run.sample_delta))return std::nullopt;duration=run.sample_delta;break;}
+  if(!add_ticks(run.sample_count,run.sample_delta))return std::nullopt;
+  time_sample+=run.sample_count;
  }
  if(duration==0)return std::nullopt;
  std::int64_t composition=0;std::uint64_t composition_sample=0;
