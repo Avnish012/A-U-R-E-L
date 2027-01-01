@@ -1,4 +1,6 @@
 #include "aurel/container/matroska_block.hpp"
+#include <array>
+#include <bit>
 #include <limits>
 #include <span>
 #include <vector>
@@ -18,20 +20,21 @@ bool read_vint(const aurel::io::FileReader& file,std::uint64_t& pos,std::uint64_
  pos+=length;return true;
 }
 bool read_byte(const aurel::io::FileReader& f,std::uint64_t& p,std::uint64_t end,std::uint8_t& v){
- if(p>=end||!f.read_at(p,std::span<std::uint8_t>(&v,1)))return false;++p;return true;
+ if(p>=end||!f.read_at(p,std::span<std::uint8_t>(&v,1)))return false;
+ ++p;return true;
 }
 }
 std::optional<MatroskaBlock> parse_matroska_block(const aurel::io::FileReader& file,
  std::uint64_t payload_offset,std::uint64_t payload_size){
  if(payload_offset>file.size()||payload_size>file.size()-payload_offset||payload_size<4)return std::nullopt;
  const auto end=payload_offset+payload_size;auto pos=payload_offset;
- MatroskaBlock block;std::size_t track_vint=0;std::uint64_t track=0;
+ MatroskaBlock block;[[maybe_unused]] std::size_t track_vint=0;std::uint64_t track=0;
  if(!read_vint(file,pos,end,track,track_vint,false)||track==0||end-pos<3)return std::nullopt;
  block.track_number=track;
  std::array<std::uint8_t,3> header{};
  if(!file.read_at(pos,header))return std::nullopt;
  const auto raw_time=static_cast<std::uint16_t>((std::uint16_t(header[0])<<8U)|header[1]);
- block.relative_timecode=static_cast<std::int16_t>(raw_time);
+ block.relative_timecode=std::bit_cast<std::int16_t>(raw_time);
  block.flags=header[2];pos+=3;
  block.keyframe_flag=(block.flags&0x80U)!=0;
  block.invisible=(block.flags&0x08U)!=0;
@@ -51,7 +54,8 @@ std::optional<MatroskaBlock> parse_matroska_block(const aurel::io::FileReader& f
    if(used>std::numeric_limits<std::uint64_t>::max()-frame_size)return std::nullopt;
    used+=frame_size;sizes.push_back(frame_size);
   }
-  if(used>end-pos)return std::nullopt;sizes.push_back(end-pos-used);
+  if(used>end-pos)return std::nullopt;
+  sizes.push_back(end-pos-used);
  }else if(lace==2){
   const auto remaining=end-pos;if(remaining%frame_count!=0)return std::nullopt;
   const auto each=remaining/frame_count;for(std::size_t i=0;i<frame_count;++i)sizes.push_back(each);
@@ -70,7 +74,8 @@ std::optional<MatroskaBlock> parse_matroska_block(const aurel::io::FileReader& f
    if(used>std::numeric_limits<std::uint64_t>::max()-value)return std::nullopt;
    used+=value;sizes.push_back(value);
   }
-  if(used>end-pos)return std::nullopt;sizes.push_back(end-pos-used);
+  if(used>end-pos)return std::nullopt;
+  sizes.push_back(end-pos-used);
  }
  std::uint64_t cursor=pos;
  for(const auto size:sizes){
