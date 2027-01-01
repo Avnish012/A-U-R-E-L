@@ -1,3 +1,8 @@
+## Version 1.14.1 — correction du chemin de préparation de l'installateur
+- Correction du workflow Windows : AUREL Control, le runtime Node.js, le serveur et l'interface web sont maintenant tous préparés dans `installer/staging`, le dossier attendu par Inno Setup.
+- Le nom de sortie passe à `AUREL-Media-Setup-1.14.1.exe`.
+- La correction doit être confirmée par une nouvelle compilation GitHub Actions ; l'installation et le démarrage réels sur Windows restent à tester.
+
 ## Version 1.14.0 — installation Windows complète sans fichier BAT
 - Suppression de `start-aurel.bat` : AUREL Control devient le point d'entrée graphique unique. Le script PowerShell de sauvegarde historique est également retiré ; les sauvegardes ZIP sont désormais gérées directement par l'application Windows.
 - Ajout de `installer/AUREL.iss` et du workflow GitHub Actions `Build AUREL Windows Installer` pour produire un installateur Windows x64 `AUREL-Media-Setup-1.14.0.exe`.
