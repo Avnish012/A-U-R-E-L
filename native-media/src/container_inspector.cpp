@@ -34,12 +34,26 @@ bool box_at(const FileReader& f,std::uint64_t p,std::uint64_t parent_end,Box& b)
  if(n<head||n>parent_end-p)return false;
  b.start=p;b.payload=p+head;b.end=p+n;return true;
 }
+void finalize_mp4_track(TrackInfo& track){
+ if(!track.mp4_samples)return;
+ auto& table=*track.mp4_samples;
+ if(table.sample_count==0)return;
+ if(table.default_sample_size==0&&table.sample_sizes.size()!=table.sample_count)return;
+ table.sample_prefix_offsets.clear();table.sample_prefix_offsets.reserve(static_cast<std::size_t>(table.sample_count)+1U);
+ table.sample_prefix_offsets.push_back(0);
+ for(std::uint32_t i=0;i<table.sample_count;++i){
+  const auto size=table.default_sample_size?table.default_sample_size:table.sample_sizes[i];
+  const auto previous=table.sample_prefix_offsets.back();
+  if(previous>std::numeric_limits<std::uint64_t>::max()-size){table.sample_prefix_offsets.clear();return;}
+  table.sample_prefix_offsets.push_back(previous+size);
+ }
+}
 void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t end,MediaInfo& out,TrackInfo* track,unsigned depth){
  if(depth>8)return;
  for(auto p=begin;p<=end&&end-p>=8;){
   Box b;if(!box_at(f,p,end,b))return;
   const auto payload_size=b.end-b.payload;
-  if(b.type=="trak"){out.tracks.emplace_back();parse_mp4_children(f,b.payload,b.end,out,&out.tracks.back(),depth+1);}
+  if(b.type=="trak"){out.tracks.emplace_back();out.tracks.back().mp4_samples.emplace();parse_mp4_children(f,b.payload,b.end,out,&out.tracks.back(),depth+1);finalize_mp4_track(out.tracks.back());}
   else if(b.type=="mdia"||b.type=="minf"||b.type=="stbl"||b.type=="edts"||b.type=="dinf"||b.type=="moov"){
    parse_mp4_children(f,b.payload,b.end,out,track,depth+1);
   } else if(track&&b.type=="tkhd"){
@@ -55,8 +69,72 @@ void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t en
    std::vector<std::uint8_t> v;if(read_bytes(f,b.payload,static_cast<std::size_t>(std::min<std::uint64_t>(payload_size,40)),v)&&v.size()>=24){
     const bool v1=v[0]==1;const auto ts_off=v1?20U:12U;const auto dur_off=v1?24U:16U;const auto lang_off=v1?32U:20U;
     if(v.size()>=lang_off+2){const auto ts=u32(v.data()+ts_off);const auto d=v1?u64(v.data()+dur_off):u32(v.data()+dur_off);
+     track->time_scale=ts;
      if(ts&&d!=std::numeric_limits<std::uint64_t>::max())track->duration_ms=static_cast<std::uint64_t>((static_cast<long double>(d)*1000.0L)/ts);
      track->language=lang15(static_cast<std::uint16_t>(((v[lang_off]<<8U)|v[lang_off+1])&0x7FFFU));
+    }
+   }
+  } else if(track&&track->mp4_samples&&b.type=="stsz"&&payload_size>=12){
+   std::vector<std::uint8_t> v;if(read_bytes(f,b.payload,12,v)){
+    auto& t=*track->mp4_samples;t.default_sample_size=u32(v.data()+4);t.sample_count=u32(v.data()+8);
+    if(t.sample_count>10000000U){t.sample_count=0;t.sample_sizes.clear();}
+    else if(t.default_sample_size==0){
+     const auto bytes=static_cast<std::uint64_t>(t.sample_count)*4U;
+     if(bytes<=payload_size-12U&&bytes<=std::numeric_limits<std::size_t>::max()){
+      std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+12,static_cast<std::size_t>(bytes),entries)){
+       t.sample_sizes.reserve(t.sample_count);
+       for(std::uint32_t i=0;i<t.sample_count;++i)t.sample_sizes.push_back(u32(entries.data()+static_cast<std::size_t>(i)*4U));
+      }
+     }
+    }
+   }
+  } else if(track&&track->mp4_samples&&(b.type=="stco"||b.type=="co64")&&payload_size>=8){
+   std::vector<std::uint8_t> h;if(read_bytes(f,b.payload,8,h)){
+    const auto count=u32(h.data()+4);const std::uint64_t stride=b.type=="co64"?8U:4U;
+    if(count<=10000000U&&static_cast<std::uint64_t>(count)*stride<=payload_size-8U){
+     std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(static_cast<std::uint64_t>(count)*stride),entries)){
+      auto& offsets=track->mp4_samples->chunk_offsets;offsets.reserve(count);
+      for(std::uint32_t i=0;i<count;++i)offsets.push_back(stride==8?u64(entries.data()+static_cast<std::size_t>(i)*8U):u32(entries.data()+static_cast<std::size_t>(i)*4U));
+     }
+    }
+   }
+  } else if(track&&track->mp4_samples&&b.type=="stsc"&&payload_size>=8){
+   std::vector<std::uint8_t> h;if(read_bytes(f,b.payload,8,h)){
+    const auto count=u32(h.data()+4);const auto bytes=static_cast<std::uint64_t>(count)*12U;
+    if(count<=1000000U&&bytes<=payload_size-8U){
+     std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(bytes),entries)){
+      auto& rows=track->mp4_samples->sample_to_chunk;rows.reserve(count);
+      for(std::uint32_t i=0;i<count;++i){const auto* q=entries.data()+static_cast<std::size_t>(i)*12U;rows.push_back({u32(q),u32(q+4),u32(q+8)});}
+     }
+    }
+   }
+  } else if(track&&track->mp4_samples&&b.type=="stts"&&payload_size>=8){
+   std::vector<std::uint8_t> h;if(read_bytes(f,b.payload,8,h)){
+    const auto count=u32(h.data()+4);const auto bytes=static_cast<std::uint64_t>(count)*8U;
+    if(count<=1000000U&&bytes<=payload_size-8U){
+     std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(bytes),entries)){
+      auto& rows=track->mp4_samples->decode_time_runs;rows.reserve(count);
+      for(std::uint32_t i=0;i<count;++i){const auto* q=entries.data()+static_cast<std::size_t>(i)*8U;rows.push_back({u32(q),u32(q+4)});}
+     }
+    }
+   }
+  } else if(track&&track->mp4_samples&&b.type=="ctts"&&payload_size>=8){
+   std::vector<std::uint8_t> h;if(read_bytes(f,b.payload,8,h)){
+    const auto count=u32(h.data()+4);const auto bytes=static_cast<std::uint64_t>(count)*8U;const bool signed_offsets=h[0]==1;
+    if(count<=1000000U&&bytes<=payload_size-8U){
+     std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(bytes),entries)){
+      auto& rows=track->mp4_samples->composition_time_runs;rows.reserve(count);
+      for(std::uint32_t i=0;i<count;++i){const auto* q=entries.data()+static_cast<std::size_t>(i)*8U;const auto raw=u32(q+4);const auto offset=signed_offsets?static_cast<std::int64_t>(static_cast<std::int32_t>(raw)):static_cast<std::int64_t>(raw);rows.push_back({u32(q),offset});}
+     }
+    }
+   }
+  } else if(track&&track->mp4_samples&&b.type=="stss"&&payload_size>=8){
+   std::vector<std::uint8_t> h;if(read_bytes(f,b.payload,8,h)){
+    const auto count=u32(h.data()+4);const auto bytes=static_cast<std::uint64_t>(count)*4U;auto& t=*track->mp4_samples;t.has_sync_table=true;
+    if(count<=10000000U&&bytes<=payload_size-8U){
+     std::vector<std::uint8_t> entries;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(bytes),entries)){
+      t.sync_samples.reserve(count);for(std::uint32_t i=0;i<count;++i)t.sync_samples.push_back(u32(entries.data()+static_cast<std::size_t>(i)*4U));
+     }
     }
    }
   } else if(track&&b.type=="stsd"&&payload_size>=16){
