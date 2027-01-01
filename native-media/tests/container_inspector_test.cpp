@@ -36,11 +36,17 @@ int main(){
   ebml(entry,{0xD7},{0x01}); // TrackNumber
   ebml(entry,{0x83},{0x02}); // TrackType: audio
   ebml(entry,{0x86},{'A','_','A','A','C'}); // CodecID
-  ebml(entry,{0x22,0xB5,0x9C},{'e','n','g'}); // LanguageIETF
+  ebml(entry,{0x22,0xB5,0x9D},{'e','n','g'}); // LanguageIETF
   std::vector<std::uint8_t> audio;ebml(audio,{0x9F},{0x02}); // Channels
   ebml(audio,{0xB5},{0x46,0x6A,0x60,0x00}); // 15000.0 Hz float32
   ebml(entry,{0xE1},audio);
-  std::vector<std::uint8_t> tracks;ebml(tracks,{0xAE},entry);
+  std::vector<std::uint8_t> video_entry;
+  ebml(video_entry,{0xD7},{0x02}); // TrackNumber
+  ebml(video_entry,{0x83},{0x01}); // TrackType: video
+  ebml(video_entry,{0x86},{'V','_','M','P','E','G','4','/','I','S','O','/','A','V','C'});
+  std::vector<std::uint8_t> video;ebml(video,{0xB0},{0x07,0x80});ebml(video,{0xBA},{0x04,0x38});
+  ebml(video_entry,{0xE0},video);
+  std::vector<std::uint8_t> tracks;ebml(tracks,{0xAE},entry);ebml(tracks,{0xAE},video_entry);
   std::vector<std::uint8_t> info;
   ebml(info,{0x2A,0xD7,0xB1},{0x0F,0x42,0x40}); // TimecodeScale: 1 ms
   ebml(info,{0x44,0x89},{0x47,0xEA,0x60,0x00}); // Duration: 120000 ticks
@@ -54,9 +60,10 @@ int main(){
   if(!write_file(mkv_path,mkv))++failed;
   else{
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
-   if(!m||m->tracks.size()!=1){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
-   else {const auto& x=m->tracks[0];
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||m->duration_ms!=120000)++failed;}
+   if(!m||m->tracks.size()!=2){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
+   else {const auto& x=m->tracks[0];const auto& y=m->tracks[1];
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||
+       y.kind!=aurel::container::TrackKind::video||y.codec!="V_MPEG4/ISO/AVC"||y.number!=2||y.width!=1920||y.height!=1080||m->duration_ms!=120000)++failed;}
   }
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
