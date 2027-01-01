@@ -43,6 +43,7 @@ struct TrackInfo {
  std::uint32_t height{};
  std::uint32_t channels{};
  double sample_rate{};
+ std::uint64_t default_duration_ns{};
  bool is_default{};
  std::optional<Mp4SampleTable> mp4_samples;
 };
