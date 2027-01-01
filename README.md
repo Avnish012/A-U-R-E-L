@@ -1,3 +1,10 @@
+## Mises à jour automatiques de AUREL Media
+- AUREL Control vérifie les dernières versions publiées dans les Releases du dépôt GitHub officiel au lancement.
+- Lorsqu'une version plus récente est disponible, l'application télécharge l'installateur Windows officiel et lance la mise à jour en mode silencieux, puis relance AUREL Control.
+- Les versions sont publiées automatiquement par GitHub Actions avec un numéro unique ; le runtime Node.js, le serveur et l'interface web sont inclus dans chaque installateur.
+- Les fichiers du programme sont remplacés dans le dossier d'installation, mais les données, le compte AUREL ID, les paramètres et les bibliothèques restent dans le dossier local AUREL Media data. Les dossiers contenant les médias ne sont pas déplacés.
+- La vérification nécessite une connexion Internet. Si GitHub est inaccessible, AUREL Control continue sans installer de mise à jour.
+- Cette fonction doit encore être validée sur un PC Windows réel, notamment le téléchargement, l'installation silencieuse et la conservation des données.
 ## Version 1.14.1 — correction du chemin de préparation de l'installateur
 - Correction du workflow Windows : AUREL Control, le runtime Node.js, le serveur et l'interface web sont maintenant tous préparés dans `installer/staging`, le dossier attendu par Inno Setup.
 - Le nom de sortie passe à `AUREL-Media-Setup-1.14.1.exe`.
