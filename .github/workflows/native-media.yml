@@ -1,0 +1,24 @@
+name: Build AUREL Native Media Engine
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native-media/**"
+      - ".github/workflows/native-media.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S native-media -B native-media/build
+      - name: Build
+        run: cmake --build native-media/build --config Release
