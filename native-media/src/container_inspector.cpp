@@ -95,26 +95,28 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
   else if(master(id))parse_mkv_level(f,data,child_end,out,track,depth+1,timecode_scale);
   else {
    const auto sz=static_cast<std::size_t>(std::min<std::uint64_t>(n,256));std::vector<std::uint8_t> v;
-   if(track&&read_bytes(f,data,sz,v)){
+   if(read_bytes(f,data,sz,v)){
     std::uint64_t num=0;if(!v.empty()&&v.size()<=8)for(auto x:v)num=(num<<8U)|x;
-    switch(id){
-     case 0xD7:track->number=num;break;
-     case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
-     case 0x86:track->codec=text(v);break;
-     case 0x22B59C:track->language=text(v);break;
-     case 0x23E383:track->duration_ms=num/1000000ULL;break;
-     case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
-     case 0xBA:track->height=static_cast<std::uint32_t>(num);break;
-     case 0x9F:track->channels=static_cast<std::uint32_t>(num);break;
-     case 0xB5:track->sample_rate=float_value(v);break;
-     case 0x88:track->is_default=num!=0;break;
-     default:break;
+    if(track){
+     switch(id){
+      case 0xD7:track->number=num;break;
+      case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
+      case 0x86:track->codec=text(v);break;
+      case 0x22B59C:track->language=text(v);break;
+      case 0x23E383:track->duration_ms=num/1000000ULL;break;
+      case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
+      case 0xBA:track->height=static_cast<std::uint32_t>(num);break;
+      case 0x9F:track->channels=static_cast<std::uint32_t>(num);break;
+      case 0xB5:track->sample_rate=float_value(v);break;
+      case 0x88:track->is_default=num!=0;break;
+      default:break;
+     }
+    } else if(id==0x2AD7B1&&v.size()<=8&&!v.empty()) {
+     timecode_scale=num;
+    } else if(id==0x4489){
+     const auto d=float_value(v);
+     if(std::isfinite(d)&&d>0)out.duration_ms=static_cast<std::uint64_t>((d*static_cast<double>(timecode_scale))/1000000.0);
     }
-   } else if(!track&&id==0x2AD7B1&&v.size()<=8&&!v.empty()) {
-    timecode_scale=num;
-   } else if(!track&&id==0x4489){
-    const auto d=float_value(v);
-    if(std::isfinite(d)&&d>0)out.duration_ms=static_cast<std::uint64_t>((d*static_cast<double>(timecode_scale))/1000000.0);
    }
   }
   p=child_end;if(p<=start)return;
