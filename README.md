@@ -1,3 +1,12 @@
+## Version 1.15.0 — détection audio et FFmpeg intégré
+- Correction de la détection des pistes : FFprobe renvoie maintenant la langue, le titre, le codec, les canaux, la disposition des canaux, la fréquence et le marqueur de piste par défaut.
+- Le menu Audio conserve son bouton existant et affiche les pistes trouvées avec des libellés plus complets ; les changements de piste valident qu'il s'agit bien d'une piste audio et conservent la position de lecture.
+- Le transcodage sans choix explicite utilise la piste marquée par défaut dans le fichier, ou la première piste audio si aucun marqueur n'existe.
+- Le serveur recherche maintenant `runtime/ffmpeg.exe` et `runtime/ffprobe.exe` en priorité, puis utilise les exécutables du PATH en solution de repli.
+- Le workflow de l'installateur télécharge une archive FFmpeg 9.1 GPL statique Windows x64, vérifie son SHA-256 avant extraction et place FFmpeg/FFprobe dans `runtime` ; aucune installation séparée de FFmpeg n'est alors prévue sur le PC.
+- FFmpeg est un composant tiers distinct. L'archive et la version source correspondante sont référencées dans `runtime/ffmpeg-notices/BUILD-INFO.txt` et les avis de licence disponibles dans l'archive sont copiés dans l'installateur. FFmpeg est distribué sous GPL pour cette compilation ; voir https://www.ffmpeg.org/legal.html et les sources FFmpeg 9.1 : https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz.
+- Vérification du code et de la configuration dans GitHub uniquement. La compilation Windows et le test avec plusieurs vrais MKV et pistes audio doivent encore réussir avant de déclarer le correctif validé sur le PC.
+
 
 ## Interface principale — thème Cinema Black & Electric Blue
 - Première passe visuelle du thème principal : fond noir cinéma, accents bleu électrique, navigation plus contrastée, recherche affinée et commandes de bannière harmonisées.
