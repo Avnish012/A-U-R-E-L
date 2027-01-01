@@ -27,6 +27,7 @@ struct Mp4SampleTable {
  std::vector<Mp4TimeRun> decode_time_runs;
  std::vector<Mp4CompositionRun> composition_time_runs;
  std::vector<std::uint32_t> sync_samples;
+ bool has_sync_table{};
  std::vector<std::uint64_t> sample_prefix_offsets;
  [[nodiscard]] std::optional<SampleLocation> locate(std::uint32_t sample_index) const;
 };
