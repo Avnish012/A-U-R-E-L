@@ -1,3 +1,18 @@
+## Version 0.14.0 — sortie audio native Windows (WASAPI)
+
+- Ajout d'une interface C++ portable `AudioOutput` pour soumettre des échantillons float32 entrelacés à la sortie audio du système.
+- Ajout d'un backend Windows WASAPI en mode partagé : ouverture du périphérique de sortie par défaut, validation du format, gestion du tampon et soumission des échantillons.
+- Les autres plateformes compilent avec un backend explicite « non disponible » plutôt que de simuler une lecture.
+- Tests du contrat de format audio (fréquence et nombre de canaux).
+- Limite importante : cette sortie n'est pas encore raccordée au démultiplexeur ni au décodeur PCM. Le backend WASAPI exige actuellement que le périphérique accepte exactement le format demandé ; aucun rééchantillonnage ni conversion de canaux n'est encore fait. Aucun son de film ne peut donc être lu à ce stade.
+
+## Version 0.13.0 — premier décodeur audio PCM
+
+- Ajout de `decode_pcm_s16le` : conversion des échantillons PCM signés 16 bits little-endian entrelacés vers des échantillons `float` normalisés dans [-1, 1).
+- Validation du nombre de canaux et de l'alignement des trames ; les entrées vides sont acceptées.
+- Tests dédiés : silence, valeurs négatives/positives, ordre little-endian, entrée mal alignée et nombre de canaux invalide.
+- Limite importante : PCM S16LE est un format audio non compressé. Ce décodeur ne décode pas AAC, MP3, Opus, Vorbis, AC-3 ni DTS et n'est pas encore relié à la sortie audio ou au lecteur.
+
 ## Version 0.13.0 — premier décodeur audio PCM
 
 - Ajout de `decode_pcm_s16le` : conversion des échantillons PCM signés 16 bits little-endian entrelacés vers des échantillons `float` normalisés dans [-1, 1).
