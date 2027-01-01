@@ -1,14 +1,14 @@
 [Setup]
 AppId={{A6D8B72A-11A4-4D8E-9E11-8A0E1A0E0A14}}
 AppName=AUREL Media
-AppVersion=1.14.0
+AppVersion=1.14.1
 AppPublisher=AUREL
 DefaultDirName={localappdata}\Programs\AUREL Media
 DefaultGroupName=AUREL Media
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=Output
-OutputBaseFilename=AUREL-Media-Setup-1.14.0
+OutputBaseFilename=AUREL-Media-Setup-1.14.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
