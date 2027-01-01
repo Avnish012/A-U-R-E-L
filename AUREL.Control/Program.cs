@@ -40,7 +40,7 @@ internal sealed class ControlWindow : Form
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
         BuildUi();
-        Shown += async (_, _) => { await RefreshStatus(); poll.Start(); };
+        Shown += async (_, _) => { await CheckForUpdates(); await RefreshStatus(); poll.Start(); };
         FormClosing += async (_, e) => { if (await IsHealthy()) { e.Cancel = true; MessageBox.Show("Arrête AUREL Media avant de fermer AUREL Control. Tu peux réduire cette fenêtre : le serveur restera surveillé et ses journaux seront enregistrés.", "Serveur encore actif", MessageBoxButtons.OK, MessageBoxIcon.Information); } };
         FormClosed += (_, _) => { poll.Stop(); http.Dispose(); };
         poll.Tick += async (_, _) => await RefreshStatus();
@@ -106,6 +106,68 @@ internal sealed class ControlWindow : Form
         private string PidInfo => Path.Combine(dataDir, "control-process.json");
     private string StdOut => Path.Combine(dataDir, "server.log");
     private string StdErr => Path.Combine(dataDir, "server-error.log");
+
+    private async Task CheckForUpdates()
+    {
+        try
+        {
+            Log("Recherche automatique des mises à jour GitHub…");
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("AUREL-Control-Updater/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            using var response = await client.GetAsync("https://api.github.com/repos/Avnish012/A-U-R-E-L/releases/latest");
+            if (response.StatusCode == HttpStatusCode.NotFound) { Log("Aucune version publiée sur GitHub pour le moment."); return; }
+            response.EnsureSuccessStatusCode();
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var release = document.RootElement;
+            var tag = release.GetProperty("tag_name").GetString() ?? "";
+            var latestText = tag.TrimStart('v', 'V');
+            if (!Version.TryParse(latestText, out var latest) || !Version.TryParse(Application.ProductVersion.Split('+')[0], out var current))
+            {
+                Log("Version GitHub ou version installée illisible : mise à jour ignorée.");
+                return;
+            }
+            if (latest <= current) { Log("AUREL Media est à jour (version " + current + ")."); return; }
+            var asset = release.GetProperty("assets").EnumerateArray()
+                .FirstOrDefault(a => (a.GetProperty("name").GetString() ?? "").StartsWith("AUREL-Media-Setup-", StringComparison.OrdinalIgnoreCase)
+                    && (a.GetProperty("name").GetString() ?? "").EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+            if (asset.ValueKind == JsonValueKind.Undefined) { Log("Une nouvelle version existe, mais son installateur n'est pas encore disponible."); return; }
+            var downloadUrl = asset.GetProperty("browser_download_url").GetString();
+            if (string.IsNullOrWhiteSpace(downloadUrl) || !downloadUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Adresse de téléchargement GitHub non valide.");
+            Log("Nouvelle version " + latest + " trouvée. Téléchargement automatique…");
+            var installerPath = Path.Combine(Path.GetTempPath(), "AUREL-Media-Setup-" + latest + ".exe");
+            using (var download = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead))
+            {
+                download.EnsureSuccessStatusCode();
+                await using var source = await download.Content.ReadAsStreamAsync();
+                await using var target = File.Create(installerPath);
+                await source.CopyToAsync(target);
+            }
+            if (!File.Exists(installerPath) || new FileInfo(installerPath).Length < 1024 * 1024)
+                throw new InvalidOperationException("Le fichier d'installation téléchargé est incomplet.");
+            if (await IsHealthy())
+            {
+                await StopServer();
+                if (await IsHealthy())
+                {
+                    Log("Mise à jour reportée : le serveur actif n'a pas pu être arrêté en toute sécurité.");
+                    return;
+                }
+            }
+            Log("Installation de la mise à jour " + latest + "…");
+            Process.Start(new ProcessStartInfo(installerPath, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS")
+            {
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(installerPath)!
+            });
+            Application.Exit();
+        }
+        catch (Exception ex)
+        {
+            Log("Vérification des mises à jour impossible : " + ex.Message);
+        }
+    }
 
     private async Task<bool> IsHealthy()
     {
