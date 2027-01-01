@@ -40,6 +40,14 @@ int main(){
    if(!b||b->lacing!=aurel::container::MatroskaLacing::fixed||b->frames.size()!=2||
       b->frames[0].size!=2||b->frames[1].size!=2)++failed;
   }
+  // EBML lacing: sizes 2, then +1, then the remaining 4 bytes.
+  const std::vector<std::uint8_t> ebml{0x81,0x00,0x00,0x86,0x02,0x82,0xC0,1,2,3,4,5,6,7,8,9};
+  if(!write_file(path,ebml))++failed;
+  else{
+   aurel::io::FileReader f(path);const auto b=aurel::container::parse_matroska_block(f,0,ebml.size());
+   if(!b||b->lacing!=aurel::container::MatroskaLacing::ebml||b->frames.size()!=3||
+      b->frames[0].size!=2||b->frames[1].size!=3||b->frames[2].size!=4)++failed;
+  }
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
  std::error_code ec;std::filesystem::remove(path,ec);
  if(failed){std::cerr<<"Matroska block tests failed: "<<failed<<"\n";return 1;}
