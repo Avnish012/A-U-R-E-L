@@ -45,7 +45,7 @@
        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
        <span>Audio &amp; sous-titres</span>
       </button>
-      <button id="transcode-button" class="aurel-glass-pill">HD <span>Compatibilité</span></button>
+      <button id="transcode-button" class="aurel-glass-pill" disabled title="Le décodage natif AUREL est en développement">AUREL <span>Moteur natif</span></button>
       <button id="fullscreen-button" class="aurel-dock-icon aurel-action-button" aria-label="Plein écran" title="Plein écran">
        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -57,7 +57,7 @@
     <label><span>Audio</span><select id="audio-select"><option value="">Piste par défaut</option></select></label>
     <label><span>Sous-titres</span><select id="subtitle-select"><option value="">Désactivés</option></select></label>
     <label><span>Vitesse</span><select id="speed-select"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>Normale · 1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select></label>
-    <p class="aurel-settings-note">Pistes intégrées et mode compatibilité : FFmpeg / FFprobe requis sur le PC serveur.</p>
+    <p class="aurel-settings-note">Les pistes intégrées et la lecture des formats non pris en charge seront gérées par le moteur natif AUREL. Aucune installation de moteur multimédia tiers n’est nécessaire.</p>
    </section>
    <div id="player-error" class="aurel-player-error" role="alert" hidden></div>
    <span id="player-card-status" class="aurel-sr-only" aria-live="polite">Lecteur prêt</span>
