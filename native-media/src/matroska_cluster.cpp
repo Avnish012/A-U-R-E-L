@@ -33,11 +33,11 @@ bool read_signed(const aurel::io::FileReader& f,std::uint64_t p,std::uint64_t n,
 struct PendingGroup {std::optional<MatroskaBlock> block;std::optional<std::uint64_t> duration;bool has_reference{};};
 }
 bool normalize_matroska_cluster_timestamps(MatroskaClusterInfo& cluster,std::uint64_t scale){
- if(scale==0||cluster.timecode>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return false;
+ if(scale==0||scale>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())||cluster.timecode>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return false;
  for(auto& packet:cluster.packets){
   const auto ticks=packet.timestamp;
   if(ticks>0&&static_cast<std::uint64_t>(ticks)>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())/scale)return false;
-  if(ticks<0&&ticks<std::numeric_limits<std::int64_t>::min()/static_cast<std::int64_t>(std::min<std::uint64_t>(scale,static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))))return false;
+  if(ticks<0&&ticks<std::numeric_limits<std::int64_t>::min()/static_cast<std::int64_t>(scale))return false;
   packet.timestamp_ns=ticks*static_cast<std::int64_t>(scale);
   if(packet.duration){if(*packet.duration>std::numeric_limits<std::uint64_t>::max()/scale)return false;packet.duration_ns=*packet.duration*scale;}
  }
