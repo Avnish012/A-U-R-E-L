@@ -1,6 +1,7 @@
 #include "aurel/container/matroska_segment.hpp"
 #include <cstdint>
 #include <span>
+#include <utility>
 #include <vector>
 
 namespace aurel::container {
@@ -25,7 +26,7 @@ bool level_one(std::uint64_t id){
 }
 bool next_element(const aurel::io::FileReader& f,std::uint64_t& p,std::uint64_t end,
                   std::uint64_t& id,std::uint64_t& size,std::size_t& size_len){
- std::size_t id_len=0;
+ [[maybe_unused]] std::size_t id_len=0;
  return vint(f,p,end,id,id_len,true)&&vint(f,p,end,size,size_len,false);
 }
 }
