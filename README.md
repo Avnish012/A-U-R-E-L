@@ -1,3 +1,11 @@
+## Version 1.12.24 — refonte hybride du lecteur AUREL
+- Recomposition de `web/player.html` autour d'un lecteur cinéma plein écran : suppression de la grande carte d'information superposée à la vidéo et hiérarchie plus discrète pour le titre et l'état de lecture.
+- Nouveau traitement Liquid Glass pour les commandes, avec surfaces translucides, flou, bordures fines, états au survol et adaptation aux zones de sécurité mobiles.
+- La vidéo occupe toute la scène sans être étirée (`object-fit: contain`), tandis que les commandes restent masquées automatiquement pendant la lecture et réapparaissent à l'interaction.
+- Conservation des identifiants et des scripts existants : lecture/pause, avance/recul de 10 secondes, volume, recherche, aperçu d'image, plein écran, reprise et sauvegarde de progression, pistes audio, sous-titres, vitesse et transcodage restent reliés aux mêmes fonctions.
+- Aucun changement aux API serveur, aux comptes, aux bibliothèques, aux médias ou aux données persistantes.
+- Vérification statique des références HTML/JavaScript et du CSS ; test visuel et de lecture réel sur le PC Windows encore requis.
+
 ## Version 1.12.23 — correction du diagnostic d’arrêt
 - Correction d’une apostrophe non échappée dans la commande PowerShell exécutée lorsque le serveur ne répond pas après 30 secondes ; cette erreur empêchait l’affichage du diagnostic.
 - Le message de statut du processus utilise maintenant une chaîne PowerShell correctement délimitée.
