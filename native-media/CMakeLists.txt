@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.12.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.13.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -13,6 +13,7 @@ add_library(aurel_media
   src/matroska_segment.cpp
   src/matroska_demuxer.cpp
   src/mp4_demuxer.cpp
+  src/pcm_s16le_decoder.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
 target_link_libraries(aurel_media PUBLIC Threads::Threads)
@@ -48,4 +49,7 @@ if(BUILD_TESTING)
  add_executable(aurel-media-packet-queue-tests tests/media_packet_queue_test.cpp)
  target_link_libraries(aurel-media-packet-queue-tests PRIVATE aurel_media)
  add_test(NAME aurel-media-packet-queue-tests COMMAND aurel-media-packet-queue-tests)
+ add_executable(aurel-pcm-s16le-tests tests/pcm_s16le_decoder_test.cpp)
+ target_link_libraries(aurel-pcm-s16le-tests PRIVATE aurel_media)
+ add_test(NAME aurel-pcm-s16le-tests COMMAND aurel-pcm-s16le-tests)
 endif()
