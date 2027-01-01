@@ -1,7 +1,8 @@
-## Étape 0.9.0 — temps natifs Matroska
-- Le moteur lit désormais la TimecodeScale globale et le DefaultDuration par piste dans les métadonnées MKV.
-- Les timestamps de paquets et BlockDuration peuvent être convertis en nanosecondes, avec contrôles de débordement.
-- Cette conversion est une brique du futur démultiplexeur ; la connexion automatique des métadonnées aux files de lecture et le décodage restent à construire.
+## Étape 0.10.0 — démultiplexage Matroska et paquets communs
+- Ajout de la structure commune `MediaPacket` : identifiant/type de piste, codec, timestamp et durée en nanosecondes, indicateur de keyframe et plages de frames.
+- Ajout du visiteur `visit_matroska_packets`, qui convertit les Clusters un par un, associe les paquets aux métadonnées des pistes et applique automatiquement `TimecodeScale` et `DefaultDuration`.
+- Le test de parcours MKV vérifie maintenant la conversion d'un bloc en paquet commun et l'application de la durée par défaut.
+- Le démultiplexage MP4, les files de paquets bornées, les décodeurs et le pont vers le serveur ne sont pas encore réalisés.
 
 ## Nouveau moteur multimédia natif AUREL
 
