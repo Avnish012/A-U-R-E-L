@@ -12,6 +12,7 @@ add_library(aurel_media
   src/matroska_cluster.cpp
   src/matroska_segment.cpp
   src/matroska_demuxer.cpp
+  src/mp4_demuxer.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
 target_link_libraries(aurel_media PUBLIC Threads::Threads)
@@ -41,4 +42,7 @@ if(BUILD_TESTING)
  add_executable(aurel-matroska-segment-tests tests/matroska_segment_test.cpp)
  target_link_libraries(aurel-matroska-segment-tests PRIVATE aurel_media)
  add_test(NAME aurel-matroska-segment-tests COMMAND aurel-matroska-segment-tests)
+ add_executable(aurel-mp4-demuxer-tests tests/mp4_demuxer_test.cpp)
+ target_link_libraries(aurel-mp4-demuxer-tests PRIVATE aurel_media)
+ add_test(NAME aurel-mp4-demuxer-tests COMMAND aurel-mp4-demuxer-tests)
 endif()
