@@ -47,9 +47,9 @@ int main(){
   if(!write_file(mkv_path,mkv))++failed;
   else{
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
-   if(!m||m->tracks.size()!=1||m->tracks[0].kind!=aurel::container::TrackKind::audio||
-      m->tracks[0].codec!="A_AAC"||m->tracks[0].number!=1||m->tracks[0].channels!=2||
-      m->tracks[0].language!="eng"||m->tracks[0].sample_rate<14999.0||m->tracks[0].sample_rate>15001.0)++failed;
+   if(!m||m->tracks.size()!=1){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
+   else {const auto& x=m->tracks[0];std::cerr<<"MKV: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" lang="<<x.language<<" rate="<<x.sample_rate<<"\\n";
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0)++failed;}
   }
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
@@ -68,9 +68,9 @@ int main(){
   if(!write_file(mp4_path,mp4))++failed;
   else{
    aurel::io::FileReader f(mp4_path);const auto m=aurel::container::inspect_media(f);
-   if(!m||m->tracks.size()!=1||m->tracks[0].kind!=aurel::container::TrackKind::audio||
-      m->tracks[0].codec!="mp4a"||m->tracks[0].number!=7||m->tracks[0].channels!=2||
-      m->tracks[0].duration_ms!=500||m->tracks[0].sample_rate<47999.0||m->tracks[0].sample_rate>48001.0)++failed;
+   if(!m||m->tracks.size()!=1){std::cerr<<"MP4 track count/container mismatch\\n";++failed;}
+   else {const auto& x=m->tracks[0];std::cerr<<"MP4: kind="<<static_cast<int>(x.kind)<<" codec="<<x.codec<<" number="<<x.number<<" channels="<<x.channels<<" duration="<<x.duration_ms<<" rate="<<x.sample_rate<<"\\n";
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0)++failed;}
   }
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
  std::error_code ec;std::filesystem::remove(mkv_path,ec);std::filesystem::remove(mp4_path,ec);
