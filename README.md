@@ -2,7 +2,8 @@
 - Ajout de la structure commune `MediaPacket` : identifiant/type de piste, codec, timestamp et durée en nanosecondes, indicateur de keyframe et plages de frames.
 - Ajout du visiteur `visit_matroska_packets`, qui convertit les Clusters un par un, associe les paquets aux métadonnées des pistes et applique automatiquement `TimecodeScale` et `DefaultDuration`.
 - Le test de parcours MKV vérifie maintenant la conversion d'un bloc en paquet commun et l'application de la durée par défaut.
-- Le démultiplexage MP4, les files de paquets bornées, les décodeurs et le pont vers le serveur ne sont pas encore réalisés.
+- Ajout également de `visit_mp4_packets`, qui transforme les samples MP4 indexés en paquets communs avec offsets, tailles, PTS, durées et points de synchronisation.
+- Les MP4 fragmentés, les files de paquets bornées, les décodeurs et le pont vers le serveur ne sont pas encore réalisés.
 
 ## Nouveau moteur multimédia natif AUREL
 
