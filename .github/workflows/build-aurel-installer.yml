@@ -13,7 +13,7 @@ on:
       - ".github/workflows/build-aurel-installer.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -21,12 +21,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set release version
+        shell: bash
+        run: echo "AUREL_VERSION=1.14.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
       - name: Build AUREL Control
-        run: dotnet publish AUREL.Control/AUREL.Control.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o installer/staging
+        shell: pwsh
+        run: dotnet publish AUREL.Control/AUREL.Control.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=$env:AUREL_VERSION -o installer/staging
       - name: Bundle Node.js runtime
         shell: pwsh
         run: |
@@ -52,3 +56,13 @@ jobs:
           name: AUREL-Media-Windows-Installer
           path: installer\Output\AUREL-Media-Setup-1.14.1.exe
           if-no-files-found: error
+
+      - name: Publish GitHub release for automatic updates
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.AUREL_VERSION }}
+          name: AUREL Media ${{ env.AUREL_VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: installer/Output/AUREL-Media-Setup-${{ env.AUREL_VERSION }}.exe
+          make_latest: true
+          generate_release_notes: true
