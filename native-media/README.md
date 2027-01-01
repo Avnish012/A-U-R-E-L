@@ -8,6 +8,7 @@ Moteur multimédia indépendant C++20. Aucun moteur multimédia tiers n'est appe
 - Lectures seekable protégées pour les accès concurrents des futurs workers.
 - API normalisée : conteneur, durée, type de piste, codec, langue, dimensions, canaux, fréquence et piste par défaut lorsque disponible.
 - Première lecture des métadonnées de pistes MP4 et des éléments EBML Matroska.
+- Index MP4 initial : tailles d'échantillons, offsets de chunks, association sample-to-chunk, temps de décodage/composition et points de synchronisation ; localisation d'un paquet par index avec son offset, sa taille et ses timestamps.
 - Tests synthétiques de fichiers MP4/MKV et tests du lecteur de fichiers.
 - CI CMake/CTest sur Linux et Windows.
 
