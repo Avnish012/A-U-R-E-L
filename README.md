@@ -1,3 +1,9 @@
+## Correctif lecteur — barre de progression après changement de langue
+- Le mode compatibilité ne renvoie plus un MP4 fragmenté en flux continu sans durée finale. AUREL prépare un fichier MP4 complet pour la piste audio choisie, puis le sert avec les requêtes HTTP Range habituelles.
+- La durée totale du film reste ainsi connue du lecteur et la barre de progression peut être déplacée librement après un changement de langue.
+- Les conversions terminées sont mises en cache dans `data/transcodes` pour éviter de reconvertir le même film et la même piste à chaque lecture. Cela utilise de l'espace disque et la première conversion peut prendre un certain temps avant le démarrage de la lecture.
+- Vérification effectuée sur le code GitHub uniquement ; test réel avec un fichier MKV et lecture sur Windows encore nécessaire.
+
 ## Version 1.15.0 — détection audio et FFmpeg intégré
 - Correction de la détection des pistes : FFprobe renvoie maintenant la langue, le titre, le codec, les canaux, la disposition des canaux, la fréquence et le marqueur de piste par défaut.
 - Le menu Audio conserve son bouton existant et affiche les pistes trouvées avec des libellés plus complets ; les changements de piste valident qu'il s'agit bien d'une piste audio et conservent la position de lecture.
