@@ -14,6 +14,7 @@ int main(int argc,char**argv){
    if(t.channels)std::cout<<" channels="<<t.channels;
    if(t.sample_rate>0)std::cout<<" sample_rate="<<t.sample_rate;
    if(t.is_default)std::cout<<" default";
+   if(t.mp4_samples)std::cout<<" samples="<<t.mp4_samples->sample_count;
    std::cout<<"\n";
   }
   return 0;
