@@ -102,7 +102,7 @@ for /l %%I in (1,1,30) do (
 )
 echo.
 echo AUREL ne repond pas apres 30 secondes. Diagnostic :
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:AUREL_DATA_DIR; $f=Join-Path $d 'server-error.log'; $o=Join-Path $d 'server.log'; if(Test-Path -LiteralPath $f){Write-Host '--- ERREURS SERVEUR ---';Get-Content -LiteralPath $f -Tail 40}; if(Test-Path -LiteralPath $o){Write-Host '--- JOURNAL SERVEUR ---';Get-Content -LiteralPath $o -Tail 25}; $pf=Join-Path $d 'server.pid'; if(Test-Path -LiteralPath $pf){$id=[int](Get-Content -LiteralPath $pf -Raw); if(Get-Process -Id $id -ErrorAction SilentlyContinue){Write-Host ('Processus toujours actif : '+$id)}else{Write-Host ("Le processus "+$id+" s'est arrete.")}}"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:AUREL_DATA_DIR; $f=Join-Path $d 'server-error.log'; $o=Join-Path $d 'server.log'; if(Test-Path -LiteralPath $f){Write-Host '--- ERREURS SERVEUR ---';Get-Content -LiteralPath $f -Tail 40}; if(Test-Path -LiteralPath $o){Write-Host '--- JOURNAL SERVEUR ---';Get-Content -LiteralPath $o -Tail 25}; $pf=Join-Path $d 'server.pid'; if(Test-Path -LiteralPath $pf){$id=[int](Get-Content -LiteralPath $pf -Raw); if(Get-Process -Id $id -ErrorAction SilentlyContinue){Write-Host ('Processus encore actif : '+$id)}else{Write-Host ('Processus termine : '+$id)}}"
 echo.
 echo Journaux : %AUREL_DATA_DIR%
 pause
