@@ -1,3 +1,12 @@
+## Version 1.14.0 — installation Windows complète sans fichier BAT
+- Suppression de `start-aurel.bat` : AUREL Control devient le point d'entrée graphique unique. Le script PowerShell de sauvegarde historique est également retiré ; les sauvegardes ZIP sont désormais gérées directement par l'application Windows.
+- Ajout de `installer/AUREL.iss` et du workflow GitHub Actions `Build AUREL Windows Installer` pour produire un installateur Windows x64 `AUREL-Media-Setup-1.14.0.exe`.
+- L'installateur copie l'application AUREL Control, le serveur Node, l'interface web et un runtime Node.js 22.16.0 dans le dossier d'installation de l'utilisateur ; aucune installation séparée de Node.js ni de .NET n'est requise.
+- L'installation crée automatiquement `%LOCALAPPDATA%\\AUREL Media\\data` et `Documents\\AUREL Media Backups`, puis propose de lancer AUREL Control.
+- Les fichiers du programme sont installés dans `%LOCALAPPDATA%\\Programs\\AUREL Media`. Les données utilisateur restent dans `%LOCALAPPDATA%\\AUREL Media\\data`, séparées du programme ; la désinstallation ne supprime pas ce dossier de données ni les dossiers médias choisis dans les bibliothèques.
+- AUREL Control utilise d'abord le runtime Node livré dans `runtime`, réalise les sauvegardes ZIP sans PowerShell, conserve les 20 plus récentes et garde la vérification de syntaxe, le suivi du processus et les journaux.
+- L'installateur Windows x64 est en cours de construction via GitHub Actions. La compilation de l'EXE seule ne suffit pas : il faut confirmer la réussite du workflow installateur, puis effectuer un essai réel d'installation, de démarrage, d'arrêt, de mise à jour et de conservation des données sur Windows avant de déclarer le produit validé.
+
 ## Version 1.13.0 — nouvelle application Windows AUREL Control
 - Ajout du projet Windows Forms .NET 8 `AUREL.Control` pour fournir une interface graphique de gestion du serveur, à la place des commandes PowerShell imbriquées du lanceur historique.
 - L'interface permet de démarrer, arrêter, surveiller et ouvrir AUREL Media, créer le compte AUREL ID initial, lancer une sauvegarde manuelle et consulter les journaux.
