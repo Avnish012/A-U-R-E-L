@@ -1,4 +1,5 @@
 #include "aurel/container/matroska_demuxer.hpp"
+#include <algorithm>
 #include "aurel/container/matroska_segment.hpp"
 #include <limits>
 namespace aurel::container {
