@@ -1,3 +1,8 @@
+## Étape 0.13.0 — premier décodeur audio AUREL
+- Ajout d'un décodeur logiciel PCM S16LE indépendant : conversion des échantillons 16 bits signés little-endian vers des flottants normalisés, avec validation des canaux et de l'alignement des trames.
+- Tests dédiés pour les valeurs limites, l'endianess, les entrées vides et les données invalides.
+- Il s'agit de PCM non compressé : aucun codec compressé (AAC/MP3/Opus, etc.), aucune sortie audio et aucune lecture réelle ne sont encore fournis.
+
 ## Étape 0.12.0 — pipeline de paquets MP4/MKV
 - Ajout des adaptateurs `demux_matroska_to_queue` et `demux_mp4_to_queue` pour alimenter directement la file bornée avec les paquets extraits des conteneurs.
 - La contre-pression de la file est propagée au démultiplexeur ; le consommateur doit être exécuté en parallèle pour éviter de bloquer lorsque la file est pleine.
