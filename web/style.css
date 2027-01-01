@@ -1557,3 +1557,65 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  }
  .aurel-home #home-featured .hero-controls{right:12px;bottom:12px}
 }
+
+
+/* AUREL 1.12.24 — lecteur hybride cinéma + Liquid Glass */
+.aurel-player-hybrid{width:100%;height:100%;min-height:100vh;overflow:hidden;background:#030307;color:#f8f6ff}
+.aurel-player-hybrid .aurel-player-shell{width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0}
+.aurel-player-hybrid .aurel-cinema-stage{width:100%;height:100%;height:100dvh;min-height:360px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 45%,#171323 0%,#08070d 54%,#020204 100%);overflow:hidden}
+.aurel-player-hybrid .aurel-cinema-stage video{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;background:#020204}
+.aurel-player-hybrid .aurel-player-vignette{background:linear-gradient(180deg,#030207b8 0%,transparent 20%,transparent 66%,#030207d9 100%),linear-gradient(90deg,#03020745,transparent 24%,transparent 76%,#03020735);transition:opacity .35s}
+.aurel-player-hybrid .aurel-cinema-top{padding:clamp(14px,2.4vw,30px) clamp(16px,3.5vw,52px);gap:16px;background:linear-gradient(180deg,#05040bd9 0%,#05040b70 55%,transparent 100%);transition:opacity .28s,transform .28s}
+.aurel-player-hybrid .aurel-glass-icon,.aurel-player-hybrid .aurel-dock-icon,.aurel-player-hybrid .aurel-round-control,.aurel-player-hybrid .aurel-play-control,.aurel-player-hybrid .aurel-glass-pill{color:#fff;background:linear-gradient(145deg,#ffffff20,#ffffff09);border:1px solid #ffffff30;box-shadow:0 8px 28px #0005,inset 0 1px #ffffff16;backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);transition:transform .2s,border-color .2s,background .2s,opacity .25s}
+.aurel-player-hybrid .aurel-glass-icon:hover,.aurel-player-hybrid .aurel-dock-icon:hover,.aurel-player-hybrid .aurel-round-control:hover,.aurel-player-hybrid .aurel-glass-pill:hover{transform:translateY(-2px);border-color:#c6a4ff9c;background:linear-gradient(145deg,#ffffff30,#ffffff12)}
+.aurel-player-hybrid .aurel-cinema-brand{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:2px}
+.aurel-player-hybrid .aurel-cinema-brand img{width:25px;height:25px;object-fit:contain}
+.aurel-player-hybrid .aurel-cinema-brand b{color:#bd8cff}
+.aurel-player-hybrid .aurel-player-heading-copy{display:grid;gap:4px;min-width:0}
+.aurel-player-hybrid .aurel-player-heading-copy strong{font-size:clamp(12px,1.4vw,16px);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(52vw,650px)}
+.aurel-player-hybrid .aurel-player-heading-copy small{font-size:10px;color:#c6b9d8;font-weight:500}
+.aurel-player-hybrid .aurel-player-live-mark{display:flex;align-items:center;gap:8px;color:#c7bdd6;font-size:9px;letter-spacing:1.8px}
+.aurel-player-hybrid .aurel-player-live-mark i{width:6px;height:6px;border-radius:50%;background:#b58aff;box-shadow:0 0 12px #b58aff}
+.aurel-player-hybrid .aurel-center-controls{top:50%;gap:clamp(20px,5vw,76px)}
+.aurel-player-hybrid .aurel-round-control{width:clamp(48px,5vw,66px);height:clamp(48px,5vw,66px);font-size:27px}
+.aurel-player-hybrid .aurel-play-control{width:clamp(76px,8vw,104px);height:clamp(76px,8vw,104px);font-size:32px;border:1px solid #d0b0ff99;background:linear-gradient(145deg,#9e6be95c,#35204e88);box-shadow:0 12px 50px #0008,0 0 40px #9d5de933,inset 0 1px #ffffff65}
+.aurel-player-hybrid .aurel-player-overlay-controls{padding:52px clamp(16px,3.5vw,52px) max(18px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#030207f2 0%,#030207a8 54%,transparent 100%);transition:opacity .28s,transform .28s}
+.aurel-player-hybrid .aurel-player-progress-wrap{position:relative}
+.aurel-player-hybrid .aurel-seek-bar{height:4px;background:#ffffff45;accent-color:#c5a0ff}
+.aurel-player-hybrid .aurel-seek-bar::-webkit-slider-thumb{width:13px;height:13px;background:#fdfaff;box-shadow:0 0 0 4px #b98aff30,0 0 15px #b98aff}
+.aurel-player-hybrid .aurel-time-row{margin-top:10px;color:#d5cce2;font-size:11px}
+.aurel-player-hybrid .aurel-control-dock{margin-top:15px;gap:12px}
+.aurel-player-hybrid .aurel-control-left,.aurel-player-hybrid .aurel-control-right{gap:9px}
+.aurel-player-hybrid .aurel-dock-icon{width:42px;height:42px;font-size:17px}
+.aurel-player-hybrid .aurel-control-left input[type=range]{accent-color:#c09aff}
+.aurel-player-hybrid .aurel-glass-pill{min-height:42px;padding:0 16px;border-radius:24px;font-size:11px}
+.aurel-player-hybrid .aurel-glass-pill svg{width:17px;height:17px;vertical-align:middle;margin-right:7px}
+.aurel-player-hybrid .aurel-settings-panel{top:clamp(72px,10vh,105px);right:clamp(14px,3.5vw,52px);width:min(360px,calc(100vw - 28px));border-radius:20px;background:#100d1beF;border-color:#ffffff30;box-shadow:0 22px 80px #000b, inset 0 1px #ffffff18}
+.aurel-player-hybrid .aurel-settings-panel select{border-radius:10px;background:#191426;border-color:#ffffff25}
+.aurel-player-hybrid .aurel-player-error{bottom:clamp(120px,17vh,170px);max-width:min(680px,calc(100vw - 32px));text-align:center;background:#291421ed;backdrop-filter:blur(18px)}
+.aurel-player-hybrid .aurel-cinema-stage:not(.controls-visible) .aurel-cinema-top{transform:translateY(-12px)}
+.aurel-player-hybrid .aurel-cinema-stage:not(.controls-visible) .aurel-player-overlay-controls{transform:translateY(18px)}
+.aurel-player-hybrid .aurel-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:700px){
+ .aurel-player-hybrid .aurel-cinema-top{padding:calc(12px + env(safe-area-inset-top)) 13px 16px;gap:10px}
+ .aurel-player-hybrid .aurel-glass-icon{width:38px;height:38px;flex:0 0 38px}
+ .aurel-player-hybrid .aurel-cinema-brand{font-size:12px;letter-spacing:1px;gap:5px}
+ .aurel-player-hybrid .aurel-cinema-brand img{width:20px;height:20px}
+ .aurel-player-hybrid .aurel-cinema-separator{height:22px}
+ .aurel-player-hybrid .aurel-player-live-mark{font-size:7px;letter-spacing:1px}
+ .aurel-player-hybrid .aurel-control-dock{align-items:flex-end}
+ .aurel-player-hybrid .aurel-control-left,.aurel-player-hybrid .aurel-control-right{gap:6px}
+ .aurel-player-hybrid .aurel-dock-icon{width:36px;height:36px;font-size:14px}
+ .aurel-player-hybrid .aurel-control-left input[type=range]{width:65px}
+ .aurel-player-hybrid .aurel-glass-pill{min-height:36px;padding:0 10px;font-size:10px}
+ .aurel-player-hybrid #transcode-button span{display:none}
+ .aurel-player-hybrid .aurel-player-overlay-controls{padding:42px 12px max(12px,env(safe-area-inset-bottom))}
+ .aurel-player-hybrid .aurel-center-controls{gap:18px}
+}
+@media(max-width:390px){
+ .aurel-player-hybrid .aurel-control-left{gap:4px}
+ .aurel-player-hybrid .aurel-control-left input[type=range]{width:48px}
+ .aurel-player-hybrid #settings-dock span{display:none}
+ .aurel-player-hybrid #settings-dock{width:40px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){.aurel-player-hybrid *{transition:none!important}}
