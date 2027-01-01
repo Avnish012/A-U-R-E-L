@@ -68,7 +68,8 @@ bool inspect_mkv(const FileReader& f) {
   auto start=p;std::uint64_t id=0,n=0;std::size_t il=0,nl=0;
   if(!vint(f,p,id,il,true)||!vint(f,p,n,nl,false)){std::cerr<<"Invalid EBML header at "<<start<<"\n";return true;}
   auto unknown=(std::uint64_t{1}<<(7U*nl))-1U;
-  if(n==unknown){std::cout<<"Element 0x"<<std::hex<<id<<std::dec<<" (unknown size)\n";break;}
+  if(n==unknown && id==0x18538067ULL) n=f.size()-p;
+  else if(n==unknown){std::cout<<"Element 0x"<<std::hex<<id<<std::dec<<" (unknown size)\n";break;}
   if(n>f.size()-p){std::cerr<<"Invalid EBML element size\n";return true;}
   std::cout<<"Element 0x"<<std::hex<<id<<std::dec<<" ("<<n<<" bytes)\n";
   if(id==0x18538067ULL){
@@ -80,11 +81,11 @@ bool inspect_mkv(const FileReader& f) {
     if(cn>end-p){std::cerr<<"  Child exceeds Segment bounds\n";break;}
     std::cout<<"  Element 0x"<<std::hex<<cid<<std::dec<<" ("<<cn<<" bytes)\n";
     if(cid==0x1654AE6BULL){
-     auto te=p+cn;
-     while(p<te){
+     const auto tracks_end=p+cn;
+     while(p<tracks_end){
       std::uint64_t tid=0,tn=0;std::size_t til=0,tnl=0;
-      if(!vint(f,p,tid,til,true)||!vint(f,p,tn,tnl,false)||tn>te-p)break;
-      auto entry_end=p+tn;std::cout<<"    Element 0x"<<std::hex<<tid<<std::dec<<" ("<<tn<<" bytes)\n";
+      if(!vint(f,p,tid,til,true)||!vint(f,p,tn,tnl,false)||tn>tracks_end-p)break;
+      const auto entry_end=p+tn;std::cout<<"    Element 0x"<<std::hex<<tid<<std::dec<<" ("<<tn<<" bytes)\n";
       if(tid==0xAEULL){
        while(p<entry_end){
         std::uint64_t fid=0,fn=0;std::size_t fil=0,fnl=0;
@@ -101,8 +102,11 @@ bool inspect_mkv(const FileReader& f) {
       }
       p=entry_end;
      }
+     p=tracks_end;
+    } else {
+     p+=cn;
     }
-    p+=cn;if(p<=cs)break;
+    if(p<=cs)break;
    }
    return true;
   }
