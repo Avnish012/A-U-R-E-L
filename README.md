@@ -1,3 +1,8 @@
+## Étape 0.12.0 — pipeline de paquets MP4/MKV
+- Ajout des adaptateurs `demux_matroska_to_queue` et `demux_mp4_to_queue` pour alimenter directement la file bornée avec les paquets extraits des conteneurs.
+- La contre-pression de la file est propagée au démultiplexeur ; le consommateur doit être exécuté en parallèle pour éviter de bloquer lorsque la file est pleine.
+- Les tests MKV et MP4 vérifient maintenant le parcours démultiplexeur → file → consommateur. Aucun décodage ou rendu n’est encore fourni.
+
 ## Étape 0.11.0 — files de paquets bornées
 - Ajout d'une file thread-safe limitée par nombre de paquets et par volume d'octets ; elle applique une contre-pression au lieu de laisser la mémoire croître sans limite.
 - Arrêt propre des producteurs/consommateurs, retrait FIFO, vidage et rejet des paquets dépassant la limite configurée.
