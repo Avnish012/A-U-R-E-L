@@ -36,3 +36,5 @@ Sous Windows, l’exécutable se trouve généralement dans `build/Release/aurel
 5. Connecter le moteur au serveur AUREL via une interface locale stable.
 
 Le code doit être validé avec des corpus de fichiers réels avant d’être utilisé sur la bibliothèque personnelle.
+
+Prototype milestone: the initial container-inspection executable is now part of the repository and is built by the native-media CI workflow on Windows and Linux.
