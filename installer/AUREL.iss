@@ -1,19 +1,23 @@
+#define AppVersion GetEnv("AUREL_VERSION")
+
 [Setup]
 AppId={{A6D8B72A-11A4-4D8E-9E11-8A0E1A0E0A14}}
 AppName=AUREL Media
-AppVersion=1.14.1
+AppVersion={#AppVersion}
 AppPublisher=AUREL
 DefaultDirName={localappdata}\Programs\AUREL Media
 DefaultGroupName=AUREL Media
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=Output
-OutputBaseFilename=AUREL-Media-Setup-1.14.1
+OutputBaseFilename=AUREL-Media-Setup-{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayName=AUREL Media
 Uninstallable=yes
+CloseApplications=yes
+RestartApplications=no
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 
@@ -35,4 +39,4 @@ Name: "{group}\AUREL Control"; Filename: "{app}\AUREL Control.exe"; WorkingDir: 
 Name: "{autodesktop}\AUREL Control"; Filename: "{app}\AUREL Control.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\AUREL Control.exe"; Description: "Lancer AUREL Control"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\AUREL Control.exe"; Description: "Lancer AUREL Control"; Flags: nowait
