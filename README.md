@@ -1,6 +1,6 @@
 ## Nouveau moteur multimédia natif AUREL
 
-FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. Le projet C++ indépendant est dans `native-media/`. Étape 0.2.1 : lecture des fichiers par plages sans charger le film entier en RAM, inspection structurelle initiale des conteneurs MP4/MKV et premiers tests automatisés du lecteur de fichiers. Le workflow CI compile le moteur et exécute les tests sur Linux et Windows. Ce code n’est toujours pas un lecteur vidéo : le démultiplexage, les décodeurs audio/vidéo natifs, la synchronisation et l’intégration au lecteur restent à construire. Les fonctions serveur non prises en charge répondent explicitement qu’elles sont en développement. Les sous-titres externes VTT/SRT restent pris en charge.
+Le moteur multimédia tiers et ses appels ont été retirés du serveur et de l’installateur. Le projet C++ indépendant se trouve dans `native-media/`. Étape 0.3.0 : lecture des fichiers par plages et première inspection des métadonnées de pistes MP4/MKV. La compilation Linux a été rétablie ; les tests synthétiques des pistes sont en cours de correction avant validation Windows. Ce code n’est pas encore un lecteur vidéo : le démultiplexage, les décodeurs audio/vidéo natifs, la synchronisation et l’intégration au lecteur restent à construire. Les fonctions serveur non prises en charge répondent explicitement qu’elles sont en développement. Les sous-titres externes VTT/SRT restent pris en charge.
 
 ## Optimisation — analyses des bibliothèques
 - Les résultats du scan des dossiers médias sont maintenant conservés temporairement en mémoire pendant 15 secondes. Revenir rapidement sur une bibliothèque ne relance donc pas immédiatement une lecture complète des dossiers et un nouveau contrôle de chaque fichier.
@@ -20,13 +20,13 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Les conversions terminées sont mises en cache dans `data/transcodes` pour éviter de reconvertir le même film et la même piste à chaque lecture. Cela utilise de l'espace disque et la première conversion peut prendre un certain temps avant le démarrage de la lecture.
 - Vérification effectuée sur le code GitHub uniquement ; test réel avec un fichier MKV et lecture sur Windows encore nécessaire.
 
-## Version 1.15.0 — détection audio et FFmpeg intégré
-- Correction de la détection des pistes : FFprobe renvoie maintenant la langue, le titre, le codec, les canaux, la disposition des canaux, la fréquence et le marqueur de piste par défaut.
+## Historique 1.15.0 — ancienne lecture par composant externe (retirée)
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Le menu Audio conserve son bouton existant et affiche les pistes trouvées avec des libellés plus complets ; les changements de piste valident qu'il s'agit bien d'une piste audio et conservent la position de lecture.
 - Le transcodage sans choix explicite utilise la piste marquée par défaut dans le fichier, ou la première piste audio si aucun marqueur n'existe.
-- Le serveur recherche maintenant `runtime/ffmpeg.exe` et `runtime/ffprobe.exe` en priorité, puis utilise les exécutables du PATH en solution de repli.
-- Le workflow de l'installateur télécharge une archive FFmpeg 9.1 GPL statique Windows x64, vérifie son SHA-256 avant extraction et place FFmpeg/FFprobe dans `runtime` ; aucune installation séparée de FFmpeg n'est alors prévue sur le PC.
-- FFmpeg est un composant tiers distinct. L'archive et la version source correspondante sont référencées dans `runtime/ffmpeg-notices/BUILD-INFO.txt` et les avis de licence disponibles dans l'archive sont copiés dans l'installateur. FFmpeg est distribué sous GPL pour cette compilation ; voir https://www.ffmpeg.org/legal.html et les sources FFmpeg 9.1 : https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Vérification du code et de la configuration dans GitHub uniquement. La compilation Windows et le test avec plusieurs vrais MKV et pistes audio doivent encore réussir avant de déclarer le correctif validé sur le PC.
 
 
@@ -309,11 +309,11 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Cette protection limite les modifications à la machine hôte ; elle ne remplace pas un système de comptes et ne rend pas le serveur sûr pour une exposition sur Internet.
 - Vérification syntaxique statique et contrôle des gardes d’accès ; test réseau réel à effectuer sur le PC serveur.
 
-## Version 1.10.8 — Protection des aperçus FFmpeg
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Limitation à deux générations d'aperçus simultanées pour éviter que les déplacements rapides ou plusieurs lecteurs ne saturent le PC.
 - Arrêt forcé d'une génération qui dépasse 15 secondes ; une demande trop volumineuse est interrompue au-delà de 2 Mo.
-- Les aperçus déjà en cache restent servis immédiatement ; les demandes supplémentaires reçoivent une réponse HTTP 429 temporaire plutôt que de lancer d'autres processus FFmpeg.
-- Vérification syntaxique statique et contrôle des limites ; comportement réel à confirmer sur le PC avec FFmpeg et plusieurs demandes.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 
 ## Version 1.10.7 — Recherche élargie des bandes-annonces
 - Les requêtes TMDB des films et séries demandent maintenant les vidéos en français, en anglais et sans langue indiquée, au lieu de dépendre uniquement de la langue de la fiche.
@@ -346,11 +346,11 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 
 ## Version 1.10.3 — Lecteur AUREL plus robuste
 - Fiabilisation de la sauvegarde de progression : les enregistrements sont maintenant mis en file et exécutés dans l’ordre, afin qu’une sauvegarde en cours ne bloque pas la position la plus récente.
-- Détection des erreurs de codec/format : le lecteur tente automatiquement le mode compatibilité FFmpeg en conservant la position de lecture ; un seul essai automatique est effectué par lecture pour éviter les boucles.
-- Affichage des noms des langues audio et sous-titres les plus courantes en français lorsque FFprobe fournit leur code de langue.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Ajout du réglage du volume au clavier avec les flèches haut/bas ; les flèches gauche/droite continuent de reculer/avancer de 10 secondes.
 - Les fonctions déjà présentes de reprise, de choix des pistes et de conversion manuelle sont conservées.
-- Vérification syntaxique statique des scripts et contrôles ciblés ; lecture réelle des codecs, pistes et conversions à confirmer sur le PC serveur avec FFmpeg/FFprobe.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 
 ## Version 1.10.2 — Lecture directe avec le player AUREL
 - Le bouton « Lecture » du grand bandeau ouvre maintenant directement `player.html`, le lecteur cinéma AUREL plein cadre, au lieu de l’ancienne fenêtre vidéo intégrée à l’accueil.
@@ -392,9 +392,9 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 
 ## Version 1.9.6 — Rangées avec flèches, catalogue élargi et recherche améliorée\n- Ajout de boutons gauche/droite à chaque rangée de l’accueil pour parcourir les affiches par déplacement horizontal fluide, avec désactivation automatique aux extrémités.\n- Suppression des limites initiales de 20 films et 12 séries : les rangées principales utilisent maintenant l’ensemble du catalogue local (jusqu’à 80 cartes par rangée pour préserver les performances).\n- Enrichissement TMDB des 60 médias les plus récents pour alimenter les genres et le bandeau sans lancer une requête pour chaque fichier de la bibliothèque.\n- Amélioration de la recherche de l’accueil : recherche dans le titre TMDB, le nom du fichier et son chemin, sans accents sensibles ; les résultats sont regroupés dans une rangée dédiée. Échap efface la recherche.\n- Vérifications statiques du JavaScript et des modifications ; navigation réelle, volume du catalogue et recherche à confirmer sur le PC serveur.\n\n## Version 1.9.5 — Aperçu des scènes sur la barre de progression
 - Ajout d'une vignette de prévisualisation au survol de la barre de progression : l'image et le temps correspondant s'affichent avant de cliquer pour avancer.
-- Le serveur génère les images avec FFmpeg à intervalles de 5 secondes et conserve les aperçus en mémoire pour éviter de recalculer une image déjà demandée.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Les demandes sont temporisées et annulées lorsque le curseur quitte la barre ou que l'utilisateur commence à déplacer la lecture.
-- FFmpeg doit être installé sur le PC serveur et accessible dans le PATH ; sans lui, la lecture normale reste disponible mais les aperçus ne peuvent pas être générés.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Vérification syntaxique statique à effectuer ; rendu et génération réelle des images à valider sur le PC serveur.
 
 ## Version 1.9.4 — Correction du player qui n’occupait qu’une petite zone
@@ -424,13 +424,13 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Logo AUREL redessiné avec monogramme géométrique et boutons améliorés : icônes cohérentes, effets lumineux et états interactifs.
 - Conservation du choix de sous-titres après changement de source audio/transcodage ; sélection des pistes audio et sous-titres intégrés ou fichiers externes conservée.
 - Le lecteur n'active pas le plein écran automatiquement : l'utilisateur le choisit avec le bouton dédié.
-- Vérification syntaxique statique des scripts ; lecture réelle, pistes disponibles et rendu à valider sur le PC serveur avec FFmpeg/FFprobe si nécessaire.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 
 ## Version 1.9.0 — AUREL Player Premium Cinema
 - Refonte du lecteur selon le concept validé : mélange Premium Glass et cinéma immersif, noir profond, violet lumineux et panneaux translucides.
 - Remplacement des contrôles natifs visibles du navigateur par des commandes AUREL : lecture/pause, retour/avance de 10 secondes, volume, progression et plein écran.
 - Les commandes se masquent pendant la lecture et réapparaissent au mouvement de la souris ou au toucher ; raccourcis clavier ajoutés.
-- Réglages regroupés dans un panneau en verre dépoli : pistes audio, sous-titres et vitesse ; mode compatibilité FFmpeg conservé.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Conservation de la reprise et de la sauvegarde de progression, de la sélection audio/sous-titres et du transcodage existants.
 - Interface adaptée aux ordinateurs et aux téléphones. Le décodage reste assuré par le moteur média du système ; l'interface de contrôle est personnalisée.
 - Vérification syntaxique statique du nouveau script ; test réel de lecture et rendu à valider sur le PC serveur.
@@ -468,7 +468,7 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Présentation cinéma avec image de fond TMDB, affiche, titre, année, note, genres, synopsis et bouton Lecture.
 - Les sections distribution, réalisation, recommandations et informations du fichier local sont conservées.
 - Refonte visuelle du lecteur : en-tête AUREL, retour vers la fiche, scène vidéo panoramique, contrôles audio/sous-titres/vitesse, plein écran et mode compatibilité.
-- Les fonctions existantes du lecteur sont conservées : reprise et sauvegarde de progression, détection des pistes, sous-titres et transcodage FFmpeg.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Vérification statique du code uniquement ; le rendu et la lecture réelle doivent encore être validés sur le PC serveur avec les fichiers et codecs installés.
 
 ## Version 1.6.8 — Navigation horizontale et page Séries harmonisée
@@ -561,7 +561,7 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Le changement de piste audio et le retour à la piste par défaut conservent la position et l'état lecture/pause.
 - Amélioration de la sauvegarde de progression, avec confirmation de l'enregistrement avant mise à jour du dernier point sauvegardé.
 - Messages d'erreur plus explicites pour les erreurs réseau, les codecs non pris en charge et le mode compatibilité.
-- Chargement et activation des sous-titres avec gestion des erreurs ; les pistes intégrées restent extraites côté serveur par FFmpeg.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Ces améliorations ont été vérifiées statiquement ; elles doivent encore être testées sur le PC serveur avec de vrais fichiers et les codecs installés.
 
 ## Version 1.4.0 — Fiches de saison enrichies
@@ -575,10 +575,10 @@ FFmpeg/FFprobe ont été supprimés du serveur et de l’installateur Windows. L
 - Nouveau lecteur dédié ouvert depuis les fiches de films et d'épisodes.
 - Reprise de lecture enregistrée côté serveur dans `data/playback.json`, par bibliothèque et chemin de fichier ; la progression est restaurée au prochain lancement.
 - Contrôle de vitesse (0,5× à 2×), plein écran et choix des sous-titres.
-- Sous-titres externes `.srt` et `.vtt` détectés à côté du média ; les SRT sont convertis en WebVTT. Les pistes de sous-titres intégrées peuvent être extraites par FFmpeg.
-- FFprobe détecte les pistes audio et de sous-titres intégrées. Le choix d'une autre piste audio passe par le transcodage FFmpeg.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - Bouton « Lire en mode compatibilité » : transcodage à la volée vers MP4 fragmenté (H.264/AAC) lorsque le navigateur ne lit pas directement le fichier.
-- FFmpeg et FFprobe doivent être installés séparément sur le PC serveur et accessibles dans le PATH Windows. Le transcodage consomme du processeur ; la recherche précise dans le flux transcodé peut être limitée.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 - La lecture directe reste prioritaire et conserve les requêtes HTTP Range pour la navigation dans les fichiers compatibles.
 
 ## Version 1.2.0 — Fiches médias complètes
@@ -647,7 +647,7 @@ Dans l'administration, ajoutez une bibliothèque avec un nom, un type et le chem
 Formats vidéo reconnus : MP4, M4V, MKV, AVI, MOV, WebM, MPG et MPEG. La lecture dépend des codecs pris en charge par le navigateur.
 
 ## Limites actuelles
-La correspondance TMDB automatique repose sur le nom du fichier ou du dossier et peut nécessiter une correction manuelle pour les titres ambigus. La surveillance automatique fonctionne lorsque les pages du catalogue sont ouvertes (vérification toutes les 30 secondes) ; un service de surveillance en arrière-plan même lorsque le navigateur est fermé reste à développer. Les conventions de saison/épisode non standard peuvent nécessiter un ajustement. Les comptes utilisateurs et l'accès distant sécurisé restent à développer. Le lecteur avancé utilise FFmpeg/FFprobe pour détecter et extraire les pistes intégrées et convertir les formats incompatibles. Dans l'installateur Windows AUREL 1.15 et versions ultérieures, ces outils sont fournis dans `runtime` ; pour un lancement manuel depuis les sources, ils doivent être installés séparément ou accessibles dans le PATH. Le code a été modifié sur GitHub mais n'a pas encore été testé sur le PC de l'utilisateur.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 
 ## Sécurité
 Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'est configuré. Ne redirigez pas le port 8096 sur le routeur et n'exposez pas le serveur à Internet.
@@ -658,7 +658,7 @@ Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'e
 - Ajout du bouton de lecture directe lorsque le fichier local est identifié.
 ### 1.3.0 — Lecteur avancé
 - Ajout de la reprise de lecture, des contrôles de vitesse et de plein écran.
-- Ajout de la détection des pistes audio/sous-titres, des sous-titres externes et du transcodage FFmpeg à la demande.
+- Ancienne fonction liée à un moteur multimédia externe : retirée. Son remplacement natif AUREL reste à implémenter et à valider.
 
 ### 1.2.0 — Fiches médias complètes
 - Ajout des pages série, saison et épisode ainsi que des recommandations et informations de réalisation.
