@@ -1,3 +1,8 @@
+## Version 1.12.23 — correction du diagnostic d’arrêt
+- Correction d’une apostrophe non échappée dans la commande PowerShell exécutée lorsque le serveur ne répond pas après 30 secondes ; cette erreur empêchait l’affichage du diagnostic.
+- Le message de statut du processus utilise maintenant une chaîne PowerShell correctement délimitée.
+- Correction ciblée du lanceur uniquement ; aucun fichier de données, compte, bibliothèque ou média n’est modifié. Vérification syntaxique Windows encore nécessaire sur le PC.
+
 ## Version 1.12.22 — suppression de l’ancienne interface
 - Suppression de l’ancien écran multimédia historique `web/index.html` et de son script de redirection devenu inutile `web/app.js`.
 - La racine du serveur (`http://localhost:8096/`) ouvre désormais directement la nouvelle interface `home.html` ; la vérification AUREL ID du serveur continue de rediriger les visiteurs non connectés vers `account.html`.
