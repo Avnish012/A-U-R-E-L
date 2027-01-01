@@ -1,5 +1,14 @@
 ## Nouveau moteur multimédia natif AUREL
 
+Le moteur multimédia tiers et ses appels ont été retirés du serveur et de l'installateur : aucune installation de FFmpeg/FFprobe n'est demandée ni utilisée. Étape 0.8.0 : analyse des métadonnées MP4/MKV, indexation des échantillons MP4, analyse des blocs Matroska et visiteur de Clusters en flux pour limiter la mémoire retenue. Cinq suites CTest couvrent les lectures concurrentes, les pistes MP4/MKV, le lacing, les timestamps et le parcours du Segment. Le serveur et le player ne disposent pas encore du pont natif ni de décodeurs audio/vidéo ; la lecture MKV/MP4 native n'est donc pas encore opérationnelle. Les sous-titres externes VTT/SRT restent pris en charge.
+
+## Optimisation du moteur natif — Matroska en flux
+- Le scanner MKV expose maintenant un visiteur qui transmet un Cluster à la fois, permettant au futur démultiplexeur d'alimenter des files bornées sans conserver l'ensemble des paquets du film.
+- Le callback peut interrompre le parcours ; le scanner de collecte existant reste disponible pour les tests.
+- Cette étape améliore la stratégie mémoire mais ne fournit pas encore de décodage ni de lecture vidéo. Les timecodes doivent encore être normalisés et le pont serveur/C++ reste à construire.
+
+## Nouveau moteur multimédia natif AUREL
+
 Le moteur multimédia tiers et ses appels ont été retirés du serveur et de l’installateur : aucune installation de FFmpeg/FFprobe n’est demandée ni utilisée. Le projet C++ indépendant se trouve dans `native-media/`. Étape 0.7.0 : analyse des métadonnées MP4/MKV, indexation des échantillons MP4, analyse des blocs Matroska et lecture des Clusters bornés. Cinq suites CTest couvrent les lectures concurrentes, les pistes MP4/MKV, le lacing, les timestamps et l’analyse du Segment Matroska. La page du player interroge maintenant l’API AUREL pour l’état des pistes audio ; elle n’affiche plus d’instruction d’installation FFmpeg. Le pont entre le serveur Node.js et la bibliothèque C++, le démultiplexage continu, les décodeurs audio/vidéo natifs, la sélection effective des pistes, la synchronisation et le rendu restent à construire. Ce code n’est donc pas encore un lecteur vidéo autonome. Les sous-titres externes VTT/SRT restent pris en charge.
 
 ## Optimisation — analyses des bibliothèques
