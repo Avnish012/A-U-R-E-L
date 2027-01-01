@@ -1,5 +1,6 @@
 #include "aurel/io/file_reader.hpp"
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -14,7 +15,7 @@ int main() {
   const std::array<std::uint8_t,6> bytes{10,20,30,40,50,60};
   out.write(reinterpret_cast<const char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()));
  }
- int failures=0;
+ std::atomic<int> failures{0};
  try {
   aurel::io::FileReader reader(path);
   if(reader.size()!=6) ++failures;
