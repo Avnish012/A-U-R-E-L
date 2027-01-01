@@ -22,3 +22,5 @@ jobs:
         run: cmake -S native-media -B native-media/build
       - name: Build
         run: cmake --build native-media/build --config Release
+      - name: Test
+        run: ctest --test-dir native-media/build -C Release --output-on-failure
