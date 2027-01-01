@@ -7,6 +7,7 @@ find_package(Threads REQUIRED)
 add_library(aurel_media
   src/file_reader.cpp
   src/container_inspector.cpp
+  src/mp4_sample_table.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
 target_link_libraries(aurel_media PUBLIC Threads::Threads)
