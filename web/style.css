@@ -1619,3 +1619,47 @@ body.stream-body,body.aurel-home,body.aurel-detail-page{background:#070810;color
  .aurel-player-hybrid #settings-dock{width:40px;padding:0}
 }
 @media(prefers-reduced-motion:reduce){.aurel-player-hybrid *{transition:none!important}}
+
+
+/* AUREL Cinema Blue — main media interface refresh */
+.aurel-home,.aurel-library-page,.aurel-detail-page,.aurel-series-detail-page{--aurel-blue:#168cff;--aurel-blue-bright:#35a5ff;--aurel-blue-soft:#173a60}
+.aurel-home{background:#05080d;color:#f4f8ff}
+.aurel-home .home-topbar,.aurel-library-page .home-topbar,.aurel-detail-page .home-topbar,.aurel-series-detail-page .home-topbar{background:linear-gradient(180deg,#05080df7,#070c14ed);border-bottom:1px solid #168cff24;box-shadow:0 8px 32px #0008;backdrop-filter:blur(22px)}
+.aurel-home .home-topbar nav a.active,.aurel-library-page .home-topbar nav a.active,.aurel-detail-page .home-topbar nav a.active,.aurel-series-detail-page .home-topbar nav a.active{color:#52b5ff}
+.aurel-home .home-topbar nav a.active:after,.aurel-library-page .home-topbar nav a.active:after,.aurel-detail-page .home-topbar nav a.active:after,.aurel-series-detail-page .home-topbar nav a.active:after{background:linear-gradient(90deg,#0879e8,#45b6ff);box-shadow:0 0 14px #168cff88}
+.aurel-home .home-topbar nav a:hover,.aurel-library-page .home-topbar nav a:hover,.aurel-detail-page .home-topbar nav a:hover,.aurel-series-detail-page .home-topbar nav a:hover{color:#70c2ff}
+.aurel-home .home-topbar .stream-search,.aurel-library-page .home-topbar .stream-search,.aurel-detail-page .home-topbar .stream-search,.aurel-series-detail-page .home-topbar .stream-search{background:#101a28;border:1px solid #268de344;box-shadow:inset 0 1px #ffffff0a}
+.aurel-home .home-topbar .stream-search:focus-within,.aurel-library-page .home-topbar .stream-search:focus-within{border-color:#269fff;box-shadow:0 0 0 3px #168cff20}
+.aurel-home .featured-banner{background:radial-gradient(ellipse at 78% 35%,#123c68 0%,#0b2039 36%,#071321 72%,#05080d 100%)}
+.aurel-home .featured-backdrop{filter:saturate(.9);background-color:#06101d}
+.aurel-home .hero-shade{background:linear-gradient(90deg,#05080d 0%,#05080df2 26%,#05080d9c 56%,#05080d30 100%),linear-gradient(0deg,#05080d 0%,transparent 48%)}
+.aurel-home .featured-tag{border-left-color:#168cff;background:#168cff18;color:#a9d9ff}
+.aurel-home .featured-content h1 em{color:#55b6ff}
+.aurel-home .featured-play{background:linear-gradient(135deg,#42b2ff,#0877e8);color:#03101d;box-shadow:0 8px 28px #0877e844}
+.aurel-home .featured-info{border:1px solid #ffffff35;background:#081321bb;color:#f4f8ff;backdrop-filter:blur(12px)}
+.aurel-home .featured-play:hover,.aurel-home .featured-info:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.aurel-home .hero-controls>button{border:1px solid #58baff66;background:#061323d9;color:#dff3ff}
+.aurel-home .hero-dot.active{background:#36aaff;box-shadow:0 0 12px #168cffaa}
+.aurel-home .stream-eyebrow,.aurel-home .stream-row-head .stream-eyebrow{color:#56b6ff}
+.aurel-home .stream-row-head h2{border-color:#168cff}
+.aurel-home .home-rail .stream-card-art,.aurel-home .continue-art{background:#0b1420;border:1px solid #ffffff14;border-radius:9px}
+.aurel-home .home-rail .stream-card:hover .stream-card-art{border-color:#168cff77;box-shadow:0 15px 36px #000b,0 0 0 1px #168cff25}
+.aurel-home .home-rail .stream-card-art{aspect-ratio:16/9}
+.aurel-home .home-rail .stream-card-art img:not(.aurel-media-watermark){object-fit:cover}
+.aurel-home .home-total-count,.aurel-home .stream-muted{color:#8295aa}
+.aurel-home .top10-rank{-webkit-text-stroke-color:#7dbfff}
+.aurel-home .top10-rating{color:#80c9ff}
+.aurel-library-page .stream-eyebrow,.aurel-detail-page .stream-eyebrow,.aurel-series-detail-page .stream-eyebrow{color:#56b6ff}
+.aurel-library-page .movie-tab.active{background:#087fe8;border-color:#35a5ff;color:#fff;box-shadow:0 5px 18px #087fe833}
+.aurel-library-page .movie-library-art{background:#0b1420;border-color:#ffffff16}
+.aurel-library-page .movie-library-card:hover .movie-library-art{border-color:#168cff77;box-shadow:0 14px 34px #0008}
+.aurel-library-page .series-group,.aurel-library-page .series-group{border-color:#1c3650;background:linear-gradient(145deg,#0d1723,#090f18)}
+.aurel-library-page .episode-play{background:#168cff;color:#03101d}
+.aurel-library-page .episode-item:hover{background:#10243a;border-color:#168cff55}
+.aurel-detail-page .aurel-detail-back,.aurel-series-detail-page .aurel-detail-back{color:#72c3ff}
+.aurel-detail-page .aurel-primary,.aurel-series-detail-page .aurel-primary{background:linear-gradient(135deg,#42b2ff,#0877e8);color:#03101d}
+@media(max-width:800px){
+ .aurel-home .featured-banner{background-color:#06101d}
+ .aurel-home .featured-content h1 em{color:#55b6ff}
+ .aurel-home .home-topbar nav a.active:after{background:#168cff}
+}
