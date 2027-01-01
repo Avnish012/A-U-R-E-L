@@ -10,6 +10,7 @@ add_library(aurel_media
   src/mp4_sample_table.cpp
   src/matroska_block.cpp
   src/matroska_cluster.cpp
+  src/matroska_segment.cpp
 )
 target_include_directories(aurel_media PUBLIC include)
 target_link_libraries(aurel_media PUBLIC Threads::Threads)
@@ -36,4 +37,7 @@ if(BUILD_TESTING)
  add_executable(aurel-matroska-cluster-tests tests/matroska_cluster_test.cpp)
  target_link_libraries(aurel-matroska-cluster-tests PRIVATE aurel_media)
  add_test(NAME aurel-matroska-cluster-tests COMMAND aurel-matroska-cluster-tests)
+ add_executable(aurel-matroska-segment-tests tests/matroska_segment_test.cpp)
+ target_link_libraries(aurel-matroska-segment-tests PRIVATE aurel_media)
+ add_test(NAME aurel-matroska-segment-tests COMMAND aurel-matroska-segment-tests)
 endif()
