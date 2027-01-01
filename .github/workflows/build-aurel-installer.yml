@@ -1,0 +1,54 @@
+name: Build AUREL Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "AUREL.Control/**"
+      - "server/**"
+      - "web/**"
+      - "installer/**"
+      - "package.json"
+      - ".github/workflows/build-aurel-control.yml"
+      - ".github/workflows/build-aurel-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build AUREL Control
+        run: dotnet publish AUREL.Control/AUREL.Control.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o staging
+      - name: Bundle Node.js runtime
+        shell: pwsh
+        run: |
+          $version = "v22.16.0"
+          $archive = "$env:RUNNER_TEMP\node.zip"
+          Invoke-WebRequest "https://nodejs.org/dist/$version/node-$version-win-x64.zip" -OutFile $archive
+          Expand-Archive $archive "$env:RUNNER_TEMP\node-unpacked" -Force
+          New-Item -ItemType Directory -Force staging\runtime | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\node-unpacked\node-$version-win-x64\*" staging\runtime -Recurse -Force
+      - name: Include server and web application
+        shell: pwsh
+        run: |
+          Copy-Item server staging\server -Recurse
+          Copy-Item web staging\web -Recurse
+          Copy-Item package.json staging\package.json
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\AUREL.iss'
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AUREL-Media-Windows-Installer
+          path: installer\Output\AUREL-Media-Setup-1.14.0.exe
+          if-no-files-found: error
