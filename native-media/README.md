@@ -1,3 +1,11 @@
+## Version 0.27.0 — raccordement des paramètres AAC aux conteneurs
+
+- MP4 : lecture bornée des descripteurs ESDS et extraction du seul DecoderSpecificInfo (AudioSpecificConfig), sans scanner arbitrairement les octets.
+- Matroska : interprétation directe du CodecPrivate AAC.
+- Les pistes AAC reconnues exposent maintenant le profil (Main/LC/SSR/LTP), la fréquence réelle et le nombre de canaux issus de la configuration AAC.
+- Tests d'intégration sur des pistes MP4 et MKV synthétiques, avec vérification de l'extraction et des paramètres AAC.
+- **Limite :** le moteur sait maintenant identifier et configurer les pistes AAC, mais ne décode toujours pas les trames AAC. Aucun son AAC n'est encore lu.
+
 ## Version 0.26.0 — analyseur de configuration AAC
 
 - Ajout d'un analyseur C++ natif et borné du bitstream AudioSpecificConfig : profil AAC General Audio (Main, LC, SSR et LTP), fréquence d'échantillonnage, configuration/nombre de canaux et indicateurs de trame.
