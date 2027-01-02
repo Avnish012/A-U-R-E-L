@@ -1,4 +1,5 @@
 #include "aurel/container/inspector.hpp"
+#include "aurel/codec/aac_audio_specific_config.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -48,6 +49,87 @@ void finalize_mp4_track(TrackInfo& track){
   table.sample_prefix_offsets.push_back(previous+size);
  }
 }
+
+bool read_descriptor_length(std::span<const std::uint8_t> data, std::size_t& pos,
+                            std::size_t& length) {
+ length = 0;
+ for (unsigned i = 0; i < 4U; ++i) {
+  if (pos >= data.size()) return false;
+  const auto byte = data[pos++];
+  if (length > (std::numeric_limits<std::size_t>::max() >> 7U)) return false;
+  length = (length << 7U) | static_cast<std::size_t>(byte & 0x7FU);
+  if ((byte & 0x80U) == 0U) return length <= data.size() - pos;
+ }
+ return false;
+}
+bool find_aac_decoder_specific_info(std::span<const std::uint8_t> data,
+                                    std::vector<std::uint8_t>& config) {
+ if (data.size() < 4U) return false; // ESDS FullBox header
+ data = data.subspan(4U);
+ std::size_t pos = 0;
+ while (pos < data.size()) {
+  const auto tag = data[pos++];
+  std::size_t length{};
+  if (!read_descriptor_length(data, pos, length)) return false;
+  const auto end = pos + length;
+  if (tag == 0x03U) {
+   if (length < 3U) return false;
+   pos += 2U; // ES_ID
+   const auto flags = data[pos++];
+   if ((flags & 0x80U) != 0U) { if (end - pos < 2U) return false; pos += 2U; }
+   if ((flags & 0x40U) != 0U) {
+    if (pos >= end) return false;
+    const auto url_length = data[pos++];
+    if (url_length > end - pos) return false;
+    pos += url_length;
+   }
+   if ((flags & 0x20U) != 0U) { if (end - pos < 2U) return false; pos += 2U; }
+   while (pos < end) {
+    const auto nested_tag = data[pos++];
+    std::size_t nested_length{};
+    if (!read_descriptor_length(data.first(end), pos, nested_length)) return false;
+    const auto nested_end = pos + nested_length;
+    if (nested_tag == 0x04U) {
+     if (nested_length < 13U) return false;
+     pos += 13U; // DecoderConfigDescriptor fixed fields
+     while (pos < nested_end) {
+      const auto decoder_tag = data[pos++];
+      std::size_t decoder_length{};
+      if (!read_descriptor_length(data.first(nested_end), pos, decoder_length)) return false;
+      if (decoder_length > nested_end - pos) return false;
+      if (decoder_tag == 0x05U) {
+       config.assign(data.begin() + static_cast<std::ptrdiff_t>(pos),
+                     data.begin() + static_cast<std::ptrdiff_t>(pos + decoder_length));
+       return !config.empty();
+      }
+      pos += decoder_length;
+     }
+    }
+    pos = nested_end;
+   }
+   return false;
+  }
+  pos = end;
+ }
+ return false;
+}
+void apply_aac_track_config(TrackInfo& track) {
+ if (track.kind != TrackKind::audio ||
+     (track.codec != "mp4a" && track.codec != "A_AAC" &&
+      track.codec != "A_AAC/MPEG2/LC" && track.codec != "A_AAC/MPEG4/LC")) return;
+ const auto parsed = codec::parse_aac_audio_specific_config(track.codec_private_data);
+ if (!parsed) return;
+ track.sample_rate = static_cast<double>(parsed->sampling_frequency);
+ track.channels = parsed->channel_count;
+ switch (parsed->audio_object_type) {
+  case 1U: track.codec_profile = "AAC Main"; break;
+  case 2U: track.codec_profile = "AAC-LC"; break;
+  case 3U: track.codec_profile = "AAC SSR"; break;
+  case 4U: track.codec_profile = "AAC LTP"; break;
+  default: track.codec_profile = "AAC"; break;
+ }
+}
+
 void parse_mp4_sample_entry_config(const FileReader& f, std::uint64_t entry_payload,
                                       std::uint64_t entry_end, TrackInfo& track) {
  // ISO-BMFF AudioSampleEntry has a 28-byte fixed section before child boxes.
@@ -65,8 +147,16 @@ void parse_mp4_sample_entry_config(const FileReader& f, std::uint64_t entry_payl
       child.type == "av1C" || child.type == "vpcC";
   if (codec_config && payload_size <= 1024U * 1024U &&
       payload_size <= std::numeric_limits<std::size_t>::max()) {
-   if (read_bytes(f, child.payload, static_cast<std::size_t>(payload_size),
-                  track.codec_private_data)) return;
+   std::vector<std::uint8_t> raw;
+   if (!read_bytes(f, child.payload, static_cast<std::size_t>(payload_size), raw)) {
+    p = child.end; continue;
+   }
+   if (child.type == "esds") {
+    std::vector<std::uint8_t> asc;
+    if (find_aac_decoder_specific_info(raw, asc)) track.codec_private_data = std::move(asc);
+   } else {
+    track.codec_private_data = std::move(raw);
+   }
   }
   p = child.end;
  }
@@ -240,11 +330,11 @@ std::optional<MediaInfo> inspect_media(const FileReader& f){
  if(f.size()>=8){std::vector<std::uint8_t> h;if(read_bytes(f,0,8,h)&&std::string(reinterpret_cast<const char*>(h.data()+4),4)=="ftyp"){
   MediaInfo m;m.container="MP4 / ISO-BMFF";m.file_size=f.size();parse_mp4_children(f,0,f.size(),m,nullptr,0);
   m.tracks.erase(std::remove_if(m.tracks.begin(),m.tracks.end(),[](const auto&t){return t.number==0&&t.codec.empty()&&t.kind==TrackKind::other;}),m.tracks.end());
-  for(const auto&t:m.tracks)m.duration_ms=std::max(m.duration_ms,t.duration_ms);
+  for(auto& t:m.tracks){apply_aac_track_config(t);m.duration_ms=std::max(m.duration_ms,t.duration_ms);}
   return m;
  }}
  if(f.size()>=4){std::array<std::uint8_t,4>s{};if(f.read_at(0,s)&&s==std::array<std::uint8_t,4>{0x1A,0x45,0xDF,0xA3}){
-  MediaInfo m;m.container="Matroska / EBML";m.file_size=f.size();parse_mkv_level(f,0,f.size(),m,nullptr,0,1000000ULL);return m;
+  MediaInfo m;m.container="Matroska / EBML";m.file_size=f.size();parse_mkv_level(f,0,f.size(),m,nullptr,0,1000000ULL);for(auto& t:m.tracks)apply_aac_track_config(t);return m;
  }}
  return std::nullopt;
 }
