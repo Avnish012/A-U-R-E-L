@@ -20,8 +20,8 @@ struct DecodedAudioChunk {
     std::vector<float> samples;
 };
 
-// Reads and decodes only PCM S16LE audio packets. Supported identifiers:
-// Matroska A_PCM/INT/LIT and MP4 sowt. Other codecs are rejected explicitly.
+// Reads PCM S16LE and FLAC audio packets. Supported identifiers:
+// Matroska A_PCM/INT/LIT and A_FLAC; MP4 sowt and fLaC.
 [[nodiscard]] std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
     const aurel::io::FileReader& file,
     const aurel::container::TrackInfo& track,
