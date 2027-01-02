@@ -26,6 +26,7 @@ add_library(aurel_media
   src/aac_scalefactor_data.cpp
   src/aac_spectral_huffman.cpp
   src/aac_spectral_data.cpp
+  src/aac_scalefactor_band_offsets.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
