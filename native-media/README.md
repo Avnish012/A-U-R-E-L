@@ -1,3 +1,11 @@
+## Version 0.36.0 — deuxième codebook spectral AAC-LC
+
+- Ajout de la table Huffman spectrale AAC-LC numéro 2 (quadruplets signés), en complément du codebook 1.
+- Décodage partagé des deux tables avec lecture MSB-first, curseur transactionnel et refus explicite des codebooks non encore implémentés.
+- Vérification à la compilation de l'ordre des 81 symboles et de l'absence de préfixes ambigus dans chacune des tables.
+- Test du symbole nul du codebook 2 et vérification de sa longueur de 3 bits ; les tests précédents du codebook 1 restent actifs.
+- **Limite :** les codebooks 3–11, les paires, les signes des codebooks non signés, les échappements du codebook 11 et l'assemblage des coefficients spectraux restent à implémenter. Ce n'est pas encore un décodeur AAC complet et aucun son AAC n'est encore décodé.
+
 ## Version 0.32.0 — préfixe CPE et masque stéréo AAC-LC
 
 - Ajout de l'analyse du début d'un Channel Pair Element (CPE) : identifiant, indicateur `common_window`, informations ICS partagées et `ms_mask_present`.
