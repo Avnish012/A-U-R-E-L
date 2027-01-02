@@ -68,5 +68,27 @@ int main() {
     AacBitReader overrun_reader(overrun.bytes());
     if (parse_aac_lc_section_data(overrun_reader, long_ics).status !=
         AacSectionDataStatus::invalid_section_length) return 5;
+    AacIcsInfo escaped_ics{};
+    escaped_ics.window_sequence = 0U;
+    escaped_ics.window_group_count = 1U;
+    escaped_ics.max_sfb = 32U;
+    Bits escaped;
+    escaped.put(2U, 4U); escaped.put(31U, 5U); escaped.put(1U, 5U);
+    AacBitReader escaped_reader(escaped.bytes());
+    const auto escaped_result = parse_aac_lc_section_data(escaped_reader, escaped_ics);
+    if (escaped_result.status != AacSectionDataStatus::success ||
+        escaped_result.data.codebooks[0][31] != 2U) return 6;
+
+    AacIcsInfo invalid_sequence = long_ics;
+    invalid_sequence.window_sequence = 4U;
+    AacBitReader empty_reader(std::span<const std::uint8_t>{});
+    if (parse_aac_lc_section_data(empty_reader, invalid_sequence).status !=
+        AacSectionDataStatus::invalid_ics) return 7;
+
+    AacIcsInfo invalid_long_groups = long_ics;
+    invalid_long_groups.window_group_count = 2U;
+    AacBitReader empty_group_reader(std::span<const std::uint8_t>{});
+    if (parse_aac_lc_section_data(empty_group_reader, invalid_long_groups).status !=
+        AacSectionDataStatus::invalid_ics) return 8;
     return 0;
 }
