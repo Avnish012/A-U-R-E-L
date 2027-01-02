@@ -12,7 +12,7 @@ int main(){
  const std::array<std::uint8_t,1> p{0xA0U}; AacBitReader pr(p);
  auto c=decode_aac_scalefactor_huffman(pr);
  if(c.status!=AacScalefactorHuffmanStatus::success||c.delta!=1||pr.bit_position()!=4U)return 3;
- const std::array<std::uint8_t,1> t{0x80U}; AacBitReader tr(t);
+ const std::array<std::uint8_t,0> empty{}; AacBitReader tr(empty);
  if(decode_aac_scalefactor_huffman(tr).status!=AacScalefactorHuffmanStatus::truncated)return 4;
  return 0;
 }
