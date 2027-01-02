@@ -537,7 +537,8 @@ static_assert(valid_table(kCodebook3), "AAC spectral codebook 3 must be prefix-f
 static_assert(valid_table(kCodebook4), "AAC spectral codebook 4 must be prefix-free");
 static_assert(valid_table(kCodebook5), "AAC spectral codebook 5 must be prefix-free");
 static_assert(valid_table(kCodebook6), "AAC spectral codebook 6 must be prefix-free");
-static_assert(valid_table(kCodebook7), "AAC spectral codebook 7 must be prefix-free");\nstatic_assert(valid_table(kCodebook8), "AAC spectral codebook 8 must be prefix-free");
+static_assert(valid_table(kCodebook7), "AAC spectral codebook 7 must be prefix-free");
+static_assert(valid_table(kCodebook8), "AAC spectral codebook 8 must be prefix-free");
 
 template <std::size_t N>
 AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table, bool unsigned_values=false) noexcept {
@@ -634,7 +635,8 @@ AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::ui
     if (codebook==4U) return decode_quad(bits,kCodebook4,true);
     if (codebook==5U) return decode_pair_signed(bits,kCodebook5);
     if (codebook==6U) return decode_pair_signed(bits,kCodebook6);
-    if (codebook==7U) return decode_pair_unsigned(bits,kCodebook7,7U);\n    if (codebook==8U) return decode_pair_unsigned(bits,kCodebook8,7U);
+    if (codebook==7U) return decode_pair_unsigned(bits,kCodebook7,7U);
+    if (codebook==8U) return decode_pair_unsigned(bits,kCodebook8,7U);
     return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
 }
 }
