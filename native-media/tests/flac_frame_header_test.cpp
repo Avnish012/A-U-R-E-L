@@ -6,7 +6,7 @@
 int main() {
     // Fixed-block frame, block-size code 6 (16 samples), 44.1 kHz,
     // stereo, 16-bit. CRC-8 byte is calculated by the fixture builder below.
-    std::vector<std::uint8_t> h{0xFF,0xF8,0x69,0x08,0x00,0x0F,0x00};
+    std::vector<std::uint8_t> h{0xFF,0xF8,0x69,0x18,0x00,0x0F,0x00};
     std::uint8_t crc = 0;
     for (std::size_t i = 0; i + 1U < h.size(); ++i) {
         crc ^= h[i];
