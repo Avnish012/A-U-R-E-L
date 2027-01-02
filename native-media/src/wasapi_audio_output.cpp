@@ -103,13 +103,8 @@ public:
             stop();
             return false;
         }
-        UINT64 qpc_position = 0;
-        hr = clock_->GetPosition(&clock_origin_, &qpc_position);
-        if (FAILED(hr)) {
-            error = "Unable to read the initial Windows audio clock position.";
-            stop();
-            return false;
-        }
+        clock_origin_ = 0;
+        clock_origin_set_ = false;
         sample_rate_ = format.sample_rate;
         channels_ = format.channels;
         running_ = true;
@@ -144,6 +139,15 @@ public:
             }
             const auto remaining = total_frames - cursor;
             const UINT32 frames = static_cast<UINT32>(std::min<std::size_t>(remaining, available));
+            if (!clock_origin_set_) {
+                UINT64 qpc_position = 0;
+                hr = clock_->GetPosition(&clock_origin_, &qpc_position);
+                if (FAILED(hr)) {
+                    error = "Unable to establish the Windows audio clock origin.";
+                    return false;
+                }
+                clock_origin_set_ = true;
+            }
             BYTE* destination = nullptr;
             hr = render_->GetBuffer(frames, &destination);
             if (FAILED(hr)) {
@@ -167,7 +171,7 @@ public:
 
     bool get_played_frames(std::uint64_t& frames, std::string& error) override {
         frames = 0;
-        if (!running_ || !clock_ || clock_frequency_ == 0 || sample_rate_ == 0) {
+        if (!running_ || !clock_ || !clock_origin_set_ || clock_frequency_ == 0 || sample_rate_ == 0) {
             error = "Windows audio clock is not running.";
             return false;
         }
@@ -209,6 +213,7 @@ public:
         sample_rate_ = 0;
         clock_frequency_ = 0;
         clock_origin_ = 0;
+        clock_origin_set_ = false;
         if (com_initialized_) {
             CoUninitialize();
             com_initialized_ = false;
@@ -227,6 +232,7 @@ private:
     std::uint32_t sample_rate_{};
     UINT64 clock_frequency_{};
     UINT64 clock_origin_{};
+    bool clock_origin_set_{};
     bool com_initialized_{};
     bool running_{};
 };
