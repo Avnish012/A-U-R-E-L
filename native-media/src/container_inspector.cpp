@@ -212,7 +212,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       case 0xD7:track->number=num;break;
       case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
       case 0x86:track->codec=text(v);break;
-      case 0x63A2:if(n<=1024U*1024U&&n<=std::numeric_limits<std::size_t>::max())track->codec_private_data=std::move(v);break;
+      case 0x63A2:if(n<=1024U*1024U&&n<=std::numeric_limits<std::size_t>::max())read_bytes(f,data,static_cast<std::size_t>(n),track->codec_private_data);break;
       case 0x22B59C:case 0x22B59D:track->language=text(v);break;
       case 0x23E383:track->default_duration_ns=num;break;
       case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
