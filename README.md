@@ -1,3 +1,10 @@
+## Version 0.33.2 — correction des codebooks AAC-LC
+
+- Le parseur de sections accepte maintenant les codebooks 13 (énergie de bruit) et 14/15 (intensité), qui sont des valeurs syntaxiquement valides en AAC-LC.
+- Le codebook 12 reste rejeté car il est réservé ; les valeurs supérieures à 15 restent invalides.
+- Tests ajoutés pour les trois codebooks spéciaux et conservation du test de rejet du codebook 12.
+- Cette correction porte sur l'analyse des sections : le décodage Huffman des scalefactors et des coefficients spectraux reste à construire.
+
 ## Version 0.33.1 — durcissement du parseur AAC
 
 - Correction de l'inclusion standard dans l'en-tête des éléments de canal AAC.
