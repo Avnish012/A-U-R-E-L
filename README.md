@@ -1,11 +1,9 @@
-## Version 0.15.0 — liaison des paquets PCM à la sortie audio
+## Version 0.17.0 — position audio matérielle Windows
 
-- Ajout de `decode_pcm_audio_packet` : lit les plages de frames Matroska ou l'échantillon MP4 depuis le fichier, puis décode PCM S16LE.
-- Formats reconnus à ce stade : Matroska `A_PCM/INT/LIT` et MP4 `sowt`. Les autres codecs sont explicitement refusés.
-- Limite de sécurité de 64 Mio par paquet avant allocation ; contrôle des canaux, de la fréquence, de l'identité de piste et de l'alignement des trames.
-- Ajout de `PcmAudioRenderer` : démarre la sortie native au premier paquet, transmet les échantillons décodés et vérifie que le format reste identique.
-- Tests avec une fausse sortie audio : lecture des octets du paquet, conversion PCM, démarrage unique, envoi des échantillons, arrêt et rejet d'un codec compressé.
-- Limites : ce pipeline ne décode pas AAC/MP3/Opus/AC-3/DTS ; la sortie WASAPI réelle n'a pas encore été testée sur un PC avec haut-parleurs. Pas encore d'horloge audio, de synchronisation vidéo, de recherche ou de raccordement au lecteur web. Les fichiers compressés courants ne sont donc pas encore lisibles par ce chemin natif.
+- Ajout de la lecture de l'horloge matérielle WASAPI (`IAudioClock`) pour convertir les ticks du périphérique en frames réellement jouées.
+- Le contrat audio portable expose la position jouée ; les plateformes sans compteur matériel l'indiquent explicitement.
+- Tests du contrat de position indisponible lorsque la sortie n'est pas démarrée.
+- Limite : le compteur n'est pas encore raccordé à la timeline audio ni à la synchronisation vidéo. Pas encore de lecture de films compressés ni de pont vers le player.
 
 ## Étape 0.14.0 — sortie audio native AUREL (Windows)
 - Ajout d'une interface C++ portable `AudioOutput` pour envoyer des échantillons float32 entrelacés à la sortie audio du système.
