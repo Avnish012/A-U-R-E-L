@@ -24,7 +24,7 @@ int main() {
         positive.tuple.values != std::array<std::int16_t,4>{1,1,1,1} ||
         positive_reader.bit_position()!=11U) return 3;
 
-    const std::array<std::uint8_t,1> partial_bits{0x80U};
+    const std::array<std::uint8_t,1> partial_bits{0xFFU};
     AacBitReader truncated_reader(partial_bits);
     if (decode_aac_spectral_huffman(truncated_reader,1U).status!=
         AacSpectralHuffmanStatus::truncated ||
