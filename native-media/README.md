@@ -15,7 +15,7 @@
 ## Version 0.17.0 — horloge matérielle WASAPI
 
 - L'interface `AudioOutput` expose maintenant `get_played_frames`, qui doit renvoyer les frames effectivement jouées et non celles simplement envoyées.
-- Sous Windows, WASAPI récupère `IAudioClock`, mémorise sa position de départ et convertit les ticks matériels écoulés en frames audio à la fréquence du flux.
+- Sous Windows, WASAPI récupère `IAudioClock`, établit son origine au premier envoi audio (et non au démarrage du périphérique, qui peut précéder les données) puis convertit les ticks matériels écoulés en frames audio.
 - Les erreurs et dépassements sont signalés ; les plateformes sans horloge matérielle renvoient explicitement « indisponible » au lieu d'inventer une position.
 - Test du contrat portable : une sortie arrêtée ne peut pas fournir une position de lecture fictive.
 - Limites : la position matérielle n'est pas encore reliée à `AudioSampleClock`, au démultiplexeur ou au rendu vidéo. Pause, recherche, synchronisation A/V et décodage des codecs compressés restent à construire. Le backend WASAPI doit encore être essayé sur un PC Windows réel.
