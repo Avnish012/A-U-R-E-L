@@ -110,6 +110,12 @@ bool PcmAudioRenderer::submit(
 
     if (!format_) {
         if (!output_->start(chunk->format, error)) return false;
+        if (!sample_clock_.start(chunk->timestamp_ns, chunk->format.sample_rate)) {
+            output_->stop();
+            error = "Unable to initialize the audio media timeline.";
+            return false;
+        }
+        last_played_frames_ = 0;
         format_ = chunk->format;
     } else if (format_->sample_rate != chunk->format.sample_rate ||
                format_->channels != chunk->format.channels) {
@@ -128,9 +134,38 @@ bool PcmAudioRenderer::submit(
 void PcmAudioRenderer::stop() noexcept {
     if (output_) output_->stop();
     format_.reset();
+    sample_clock_.reset();
+    last_played_frames_ = 0;
 }
 
 bool PcmAudioRenderer::is_running() const noexcept {
     return output_ && output_->is_running();
+}
+
+bool PcmAudioRenderer::get_playback_position_ns(std::int64_t& position_ns,
+                                                std::string& error) {
+    if (!output_ || !format_ || !sample_clock_.is_started() || !output_->is_running()) {
+        error = "PCM audio renderer is not running.";
+        return false;
+    }
+    std::uint64_t played_frames = 0;
+    if (!output_->get_played_frames(played_frames, error)) return false;
+    if (played_frames < last_played_frames_) {
+        error = "Audio device playback position moved backwards.";
+        return false;
+    }
+    if (!sample_clock_.advance(played_frames - last_played_frames_)) {
+        error = "Audio media timeline overflow.";
+        return false;
+    }
+    last_played_frames_ = played_frames;
+    const auto position = sample_clock_.position_ns();
+    if (!position) {
+        error = "Audio media timeline position is unavailable.";
+        return false;
+    }
+    position_ns = *position;
+    error.clear();
+    return true;
 }
 }
