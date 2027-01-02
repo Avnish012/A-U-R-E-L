@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.15.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.16.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -15,6 +15,7 @@ add_library(aurel_media
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
   src/pcm_audio_pipeline.cpp
+  src/audio_sample_clock.cpp
 )
 if(WIN32)
   target_sources(aurel_media PRIVATE src/wasapi_audio_output.cpp)
@@ -48,6 +49,8 @@ if(BUILD_TESTING)
  target_link_libraries(aurel-matroska-cluster-tests PRIVATE aurel_media)
  add_test(NAME aurel-matroska-cluster-tests COMMAND aurel-matroska-cluster-tests)
  add_executable(aurel-matroska-segment-tests tests/matroska_segment_test.cpp)
+ target_link_libraries(aurel_media PRIVATE Threads::Threads)
+ add_executable(aurel-matroska-segment-tests tests/matroska_segment_test.cpp)
  target_link_libraries(aurel-matroska-segment-tests PRIVATE aurel_media)
  add_test(NAME aurel-matroska-segment-tests COMMAND aurel-matroska-segment-tests)
  add_executable(aurel-mp4-demuxer-tests tests/mp4_demuxer_test.cpp)
@@ -65,4 +68,7 @@ if(BUILD_TESTING)
  add_executable(aurel-pcm-audio-pipeline-tests tests/pcm_audio_pipeline_test.cpp)
  target_link_libraries(aurel-pcm-audio-pipeline-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-audio-pipeline-tests COMMAND aurel-pcm-audio-pipeline-tests)
+ add_executable(aurel-audio-sample-clock-tests tests/audio_sample_clock_test.cpp)
+ target_link_libraries(aurel-audio-sample-clock-tests PRIVATE aurel_media)
+ add_test(NAME aurel-audio-sample-clock-tests COMMAND aurel-audio-sample-clock-tests)
 endif()
