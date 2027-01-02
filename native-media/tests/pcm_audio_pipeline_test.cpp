@@ -80,6 +80,18 @@ int main() {
             std::cerr << "PCM renderer did not reuse the started output.\n";
             result = 1;
         }
+        observed->played_frames = 4;
+        std::int64_t playback_position = 0;
+        if (!renderer.get_playback_position_ns(playback_position, error) ||
+            playback_position != 206789) {
+            std::cerr << "PCM renderer hardware clock integration failed: " << error << "\n";
+            result = 1;
+        }
+        observed->played_frames = 2;
+        if (renderer.get_playback_position_ns(playback_position, error)) {
+            std::cerr << "PCM renderer accepted a backwards hardware clock.\n";
+            result = 1;
+        }
         renderer.stop();
         if (renderer.is_running()) {
             std::cerr << "PCM renderer did not stop.\n";
