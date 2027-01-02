@@ -1,3 +1,10 @@
+## Version 0.35.1 — atomicité du décodage spectral AAC
+- Le décodeur Huffman spectral travaille désormais sur une copie du lecteur de bits et ne valide la position qu'après un symbole complet.
+- Un mot tronqué ou invalide ne consomme donc plus partiellement le flux d'entrée.
+- Test ajouté avec un préfixe incomplet qui vérifie que la position du lecteur reste inchangée.
+- Correction de la version du projet CMake, désormais alignée sur 0.35.1.
+- Limite : seul le codebook spectral 1 est implémenté ; les codebooks 2 à 11 et le décodage audio AAC complet restent à réaliser.
+
 ## Version 0.35.0 — premier codebook spectral AAC-LC
 - Ajout du décodeur Huffman du codebook spectral AAC-LC 1 (quadruplets signés, valeurs -1 à +1), à partir de la table normative A.2.
 - Décodage borné bit par bit, vérification compile-time que les 81 entrées sont valides et sans préfixe ambigu.
