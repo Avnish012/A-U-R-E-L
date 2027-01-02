@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.19.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.19.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -15,6 +15,7 @@ add_library(aurel_media
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
   src/pcm_audio_pipeline.cpp
+  src/pcm_audio_playback_session.cpp
   src/audio_sample_clock.cpp
 )
 if(WIN32)
