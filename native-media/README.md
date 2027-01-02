@@ -1,10 +1,10 @@
-## Version 0.16.0 — horloge de lecture audio basée sur les échantillons
+## Version 0.17.0 — horloge matérielle WASAPI
 
-- Ajout de `AudioSampleClock`, une chronologie déterministe calculée à partir du nombre de frames audio réellement consommées et de la fréquence d'échantillonnage.
-- Conversion en nanosecondes sans accumulation d'erreur flottante ; accepte un timestamp de départ négatif et protège les additions/compteurs contre les débordements.
-- Le backend audio devra fournir les frames consommées : cette classe ne simule pas la consommation matérielle et ne remplace pas encore l'horloge WASAPI.
-- Tests couvrant le démarrage, la progression, plusieurs fréquences, les timestamps négatifs, la remise à zéro et les débordements.
-- Limite : la position n'est pas encore reliée au compteur matériel WASAPI ni au rendu vidéo ; pause, recherche et synchronisation A/V restent à construire.
+- L'interface `AudioOutput` expose maintenant `get_played_frames`, qui doit renvoyer les frames effectivement jouées et non celles simplement envoyées.
+- Sous Windows, WASAPI récupère `IAudioClock`, mémorise sa position de départ et convertit les ticks matériels écoulés en frames audio à la fréquence du flux.
+- Les erreurs et dépassements sont signalés ; les plateformes sans horloge matérielle renvoient explicitement « indisponible » au lieu d'inventer une position.
+- Test du contrat portable : une sortie arrêtée ne peut pas fournir une position de lecture fictive.
+- Limites : la position matérielle n'est pas encore reliée à `AudioSampleClock`, au démultiplexeur ou au rendu vidéo. Pause, recherche, synchronisation A/V et décodage des codecs compressés restent à construire. Le backend WASAPI doit encore être essayé sur un PC Windows réel.
 
 ## Version 0.15.0 — liaison des paquets PCM à la sortie audio
 
