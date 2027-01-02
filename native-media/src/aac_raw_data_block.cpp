@@ -6,7 +6,6 @@ bool read(AacBitReader& bits, unsigned count, std::uint32_t& value) noexcept {
     return bits.read_bits(count, value);
 }
 bool skip_bytes(AacBitReader& bits, std::uint32_t count) noexcept {
-    if (!bits.byte_aligned()) return false;
     if (count > bits.bits_remaining() / 8U) return false;
     return bits.skip_bits(static_cast<std::size_t>(count) * 8U);
 }
@@ -71,7 +70,7 @@ AacRawDataBlockSummary parse_aac_raw_data_block(std::span<const std::uint8_t> by
                     result.bits_consumed = bits.bit_position();
                     return result;
                 }
-                count += escaped - (escaped != 0U ? 1U : 0U);
+                count = 14U + escaped;
             }
             if (!skip_bytes(bits, count)) {
                 result.status = AacRawDataBlockStatus::truncated;
