@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.20.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.21.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -14,6 +14,7 @@ add_library(aurel_media
   src/matroska_demuxer.cpp
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
+  src/flac_stream_info.cpp
   src/pcm_audio_pipeline.cpp
   src/pcm_audio_playback_session.cpp
   src/audio_sample_clock.cpp
@@ -61,6 +62,9 @@ if(BUILD_TESTING)
  add_executable(aurel-pcm-s16le-tests tests/pcm_s16le_decoder_test.cpp)
  target_link_libraries(aurel-pcm-s16le-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-s16le-tests COMMAND aurel-pcm-s16le-tests)
+ add_executable(aurel-flac-streaminfo-tests tests/flac_stream_info_test.cpp)
+ target_link_libraries(aurel-flac-streaminfo-tests PRIVATE aurel_media)
+ add_test(NAME aurel-flac-streaminfo-tests COMMAND aurel-flac-streaminfo-tests)
  add_executable(aurel-audio-output-contract-tests tests/audio_output_contract_test.cpp)
  target_link_libraries(aurel-audio-output-contract-tests PRIVATE aurel_media)
  add_test(NAME aurel-audio-output-contract-tests COMMAND aurel-audio-output-contract-tests)
