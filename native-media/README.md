@@ -1,3 +1,10 @@
+## Version 0.26.0 — analyseur de configuration AAC
+
+- Ajout d'un analyseur C++ natif et borné du bitstream AudioSpecificConfig : profil AAC General Audio (Main, LC, SSR et LTP), fréquence d'échantillonnage, configuration/nombre de canaux et indicateurs de trame.
+- Prise en charge des fréquences standard et des fréquences explicites ; les configurations tronquées, réservées, les canaux PCE non interprétés et les profils non encore pris en charge sont refusés.
+- Tests dédiés pour AAC-LC 44,1 kHz stéréo, AAC-LC 48 kHz mono et les entrées invalides.
+- **Limite :** ceci analyse les paramètres AAC seulement. Il n'y a pas encore de décodeur de trames AAC, et aucun son AAC n'est encore décodé. L'extraction automatique de l'AudioSpecificConfig depuis les descripteurs MP4 ESDS et son raccordement au lecteur restent à faire.
+
 ## Version 0.25.0 — décodeur PCM flottant IEEE-754
 
 - Ajout d'un décodeur natif C++ pour PCM flottant IEEE-754 32 et 64 bits, little-endian ou big-endian, converti vers float32 entrelacé.
