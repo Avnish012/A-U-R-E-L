@@ -53,7 +53,7 @@ int main() {
         book3_signed.tuple.values != std::array<std::int16_t,4>{0,0,0,1} ||
         book3_signed_reader.bit_position()!=5U) return fail(7);
 
-    const std::array<std::uint8_t,1> book4_zero_bits{0x00U};
+    const std::array<std::uint8_t,1> book4_zero_bits{0x70U};
     AacBitReader book4_zero_reader(book4_zero_bits);
     const auto book4_zero=decode_aac_spectral_huffman(book4_zero_reader,4U);
     if (book4_zero.status!=AacSpectralHuffmanStatus::success ||
@@ -70,6 +70,6 @@ int main() {
     AacBitReader unsupported_reader(zero_bits);
     if (decode_aac_spectral_huffman(unsupported_reader,5U).status!=
         AacSpectralHuffmanStatus::unsupported_codebook ||
-        unsupported_reader.bit_position()!=0U) return fail(6);
+        unsupported_reader.bit_position()!=0U) return fail(10);
     return 0;
 }
