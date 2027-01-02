@@ -1,3 +1,9 @@
+## Version 0.35.0 — premier codebook spectral AAC-LC
+- Ajout du décodeur Huffman du codebook spectral AAC-LC 1 (quadruplets signés, valeurs -1 à +1), à partir de la table normative A.2.
+- Décodage borné bit par bit, vérification compile-time que les 81 entrées sont valides et sans préfixe ambigu.
+- Tests pour le quadruplet nul, le quadruplet négatif, le quadruplet positif, la troncature et le rejet explicite des autres codebooks non encore implémentés.
+- Limite : les codebooks spectraux 2 à 11, les signes des codebooks non signés et les séquences d'échappement du codebook 11 restent à construire. Aucun son AAC complet n'est encore produit.
+
 ## Version 0.34.0 — décodage des scalefactors AAC-LC
 - Ajout du parcours `scale_factor_data()` non résilient pour les bandes spectrales, le bruit PNS et les positions d'intensité stéréo.
 - Le premier niveau PNS lit son champ PCM de 9 bits ; les niveaux suivants et les positions d'intensité utilisent le Huffman scalefactor.
