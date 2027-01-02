@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.32.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.33.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -21,6 +21,7 @@ add_library(aurel_media
   src/aac_raw_data_block.cpp
   src/aac_ics_info.cpp
   src/aac_channel_element.cpp
+  src/aac_section_data.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
@@ -85,6 +86,9 @@ if(BUILD_TESTING)
  add_executable(aurel-aac-ics-info-tests tests/aac_ics_info_test.cpp)
  target_link_libraries(aurel-aac-ics-info-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-ics-info-tests COMMAND aurel-aac-ics-info-tests)
+ add_executable(aurel-aac-section-data-tests tests/aac_section_data_test.cpp)
+ target_link_libraries(aurel-aac-section-data-tests PRIVATE aurel_media)
+ add_test(NAME aurel-aac-section-data-tests COMMAND aurel-aac-section-data-tests)
  add_executable(aurel-aac-raw-data-block-tests tests/aac_raw_data_block_test.cpp)
  target_link_libraries(aurel-aac-raw-data-block-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-raw-data-block-tests COMMAND aurel-aac-raw-data-block-tests)
