@@ -85,5 +85,25 @@ int main() {
     if (book6_zero.status!=AacSpectralHuffmanStatus::success ||
         book6_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
         book6_zero_reader.bit_position()!=4U) return fail(12);
+    const std::array<std::uint8_t,1> book7_zero_bits{0x00U};
+    AacBitReader book7_zero_reader(book7_zero_bits);
+    const auto book7_zero=decode_aac_spectral_huffman(book7_zero_reader,7U);
+    if (book7_zero.status!=AacSpectralHuffmanStatus::success ||
+        book7_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book7_zero_reader.bit_position()!=1U) return fail(13);
+
+    const std::array<std::uint8_t,1> book7_negative_bits{0x90U};
+    AacBitReader book7_negative_reader(book7_negative_bits);
+    const auto book7_negative=decode_aac_spectral_huffman(book7_negative_reader,7U);
+    if (book7_negative.status!=AacSpectralHuffmanStatus::success ||
+        book7_negative.tuple.values != std::array<std::int16_t,4>{-1,0,0,0} ||
+        book7_negative_reader.bit_position()!=4U) return fail(14);
+
+    const std::array<std::uint8_t,1> book7_truncated_bits{0x80U};
+    AacBitReader book7_truncated_reader(book7_truncated_bits);
+    if (decode_aac_spectral_huffman(book7_truncated_reader,7U).status!=
+        AacSpectralHuffmanStatus::truncated ||
+        book7_truncated_reader.bit_position()!=0U) return fail(15);
+
     return 0;
 }
