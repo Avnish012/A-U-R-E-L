@@ -759,3 +759,11 @@ Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'e
 - Scan des fichiers, grille et lecture navigateur.
 ### 0.1.0 — Fondation
 - Serveur local et gestion des bibliothèques.
+
+
+## Moteur multimédia natif — FLAC 0.23.6
+- Ajout du décodeur de trames FLAC complètes : lecture de l'en-tête, décodage de chaque sous-trame, alignement octet et vérification CRC-16.
+- Reconstruction stéréo pour les affectations indépendantes, left/side, side/right et mid/side.
+- Les échantillons sont produits en PCM entier entrelacé, avec le nombre d'octets consommés pour enchaîner les trames.
+- Un test de trame complète vérifie le décodage mono, le CRC-16 et le rejet des trames tronquées/corrompues.
+- Cette étape ne signifie pas encore que les pistes FLAC de films MKV/MP4 sont branchées au lecteur AUREL : l'intégration au pipeline audio et les tests sur fichiers réels restent à faire.
