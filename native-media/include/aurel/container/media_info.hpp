@@ -35,6 +35,8 @@ struct TrackInfo {
  std::uint64_t number{};
  TrackKind kind{TrackKind::other};
  std::string codec;
+ // Raw codec initialization data from Matroska CodecPrivate or MP4 sample-entry boxes.
+ std::vector<std::uint8_t> codec_private_data;
  std::string language{"und"};
  std::string name;
  std::uint64_t duration_ms{};
