@@ -30,9 +30,16 @@ int main() {
         AacSpectralHuffmanStatus::truncated ||
         truncated_reader.bit_position()!=0U) return 4;
 
+    const std::array<std::uint8_t,1> book2_zero_bits{0x00U};
+    AacBitReader book2_zero_reader(book2_zero_bits);
+    const auto book2_zero=decode_aac_spectral_huffman(book2_zero_reader,2U);
+    if (book2_zero.status!=AacSpectralHuffmanStatus::success ||
+        book2_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book2_zero_reader.bit_position()!=3U) return 5;
+
     AacBitReader unsupported_reader(zero_bits);
     if (decode_aac_spectral_huffman(unsupported_reader,2U).status!=
         AacSpectralHuffmanStatus::unsupported_codebook ||
-        unsupported_reader.bit_position()!=0U) return 5;
+        unsupported_reader.bit_position()!=0U) return 6;
     return 0;
 }
