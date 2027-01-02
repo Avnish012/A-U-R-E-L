@@ -1,10 +1,10 @@
-## Version 0.23.1 — validation corrigée des sous-trames FLAC
+## Version 0.23.2 — validation des sous-trames FLAC
 
 - Ajout du décodage des sous-trames constantes et verbatim.
 - Ajout de la reconstruction des prédicteurs fixes d'ordre 0 à 4 et des prédicteurs LPC.
 - Prise en charge des échantillons warm-up, des résidus Rice/échappement, des bits inutilisés (*wasted bits*) et des sous-trames commençant à un décalage arbitraire en bits.
 - Vérifications des champs réservés, tailles, entrées tronquées et débordements arithmétiques.
-- Tests dédiés pour les sous-trames constante, verbatim, prédicteur fixe d'ordre 1, LPC et décalage en bits ; correction du fixture qui déclarait un ordre fixe 0 au lieu de 1.
+- Tests dédiés pour les sous-trames constante, verbatim, prédicteur fixe d'ordre 1, LPC et décalage en bits ; correction des bits de partition résiduelle dans les fixtures de prédicteur fixe et LPC.
 
 **Limite :** le décodeur traite maintenant une sous-trame isolée. Il reste à assembler toutes les sous-trames d'une trame FLAC, gérer la stéréo décorrelée, contrôler le CRC-16 de trame et convertir les échantillons vers la sortie audio.
 
