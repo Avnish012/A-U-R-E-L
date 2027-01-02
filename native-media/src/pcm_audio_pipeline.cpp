@@ -49,8 +49,9 @@ std::optional<DecodedAudioChunk> decode_flac_audio_packet(
         error = "FLAC channel count does not match the container track.";
         return std::nullopt;
     }
-    if (track.sample_rate > 0.0 &&
-        std::floor(track.sample_rate) != track.sample_rate) {
+    if (!std::isfinite(track.sample_rate) || track.sample_rate < 0.0 ||
+        track.sample_rate > 384000.0 ||
+        (track.sample_rate > 0.0 && std::floor(track.sample_rate) != track.sample_rate)) {
         error = "FLAC track sample rate is not an integer.";
         return std::nullopt;
     }
@@ -138,7 +139,7 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
         return decode_flac_audio_packet(file, track, packet, error);
     }
     if (!supported_pcm_codec(track.codec) || packet.codec != track.codec) {
-        error = "Unsupported audio codec: this pipeline currently decodes PCM S16LE only.";
+        error = "Unsupported audio codec: this pipeline currently decodes PCM S16LE and FLAC.";
         return std::nullopt;
     }
     if (track.channels == 0U || track.channels > 8U ||
