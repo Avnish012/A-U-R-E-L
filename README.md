@@ -767,3 +767,11 @@ Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'e
 - Les échantillons sont produits en PCM entier entrelacé, avec le nombre d'octets consommés pour enchaîner les trames.
 - Un test de trame complète vérifie le décodage mono, le CRC-16 et le rejet des trames tronquées/corrompues.
 - Cette étape ne signifie pas encore que les pistes FLAC de films MKV/MP4 sont branchées au lecteur AUREL : l'intégration au pipeline audio et les tests sur fichiers réels restent à faire.
+
+
+## Moteur multimédia natif — version 0.23.6
+- Connexion du décodeur FLAC natif au pipeline audio : Matroska `A_FLAC` et MP4 `fLaC`.
+- Lecture des paramètres STREAMINFO depuis CodecPrivate / `dfLa`, décodage des trames complètes et conversion des échantillons entiers en PCM flottant pour la sortie audio native.
+- Limites de sécurité sur la taille des paquets et le nombre d'échantillons décodés.
+- Tests du pipeline avec une trame FLAC mono valide et rejet d'une trame dont le CRC est incorrect.
+- Cela couvre maintenant une voie de décodage audio FLAC réelle dans le moteur. Les tests avec des fichiers FLAC réels, les flux stéréo variés, et l'intégration du moteur au lecteur AUREL restent nécessaires.
