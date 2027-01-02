@@ -1,3 +1,13 @@
+## Version 0.21.1 — analyseur d'en-têtes de trames FLAC
+
+- Ajout d'un analyseur natif des en-têtes de trames FLAC : numéro de trame/échantillon, mode de blocage, taille du bloc, fréquence, affectation des canaux et profondeur sonore.
+- Prise en charge des codes de taille de bloc et de fréquence, y compris les valeurs étendues intégrées dans l'en-tête.
+- Validation du CRC-8 de l'en-tête et rejet des en-têtes tronqués, réservés ou incohérents.
+- Les valeurs absentes peuvent être reprises depuis STREAMINFO.
+- Tests dédiés pour un en-tête valide, un CRC incorrect et une entrée tronquée.
+
+**Limite :** cet analyseur ne décode pas encore les sous-trames FLAC ni les échantillons PCM. La lecture complète FLAC et vidéo n'est pas encore disponible.
+
 ## Version 0.21.0 — analyseur FLAC STREAMINFO
 
 - Ajout d'un parseur C++ natif du bloc FLAC STREAMINFO : taille des blocs/trames, fréquence, canaux, profondeur en bits, nombre total d'échantillons et empreinte MD5.
