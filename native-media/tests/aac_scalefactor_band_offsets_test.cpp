@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <iostream>
+#include <cstddef>
+#include <initializer_list>
 #include <span>
 
 int main() {
