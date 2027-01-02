@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           cmake -S native-media -B native-media/build -A x64 -DBUILD_TESTING=ON
-          cmake --build native-media/build --config Release --target aurel-media-inspect
+          cmake --build native-media/build --config Release
           ctest --test-dir native-media/build -C Release --output-on-failure
           New-Item -ItemType Directory -Force installer\staging\native-media\build\Release | Out-Null
           Copy-Item native-media\build\Release\aurel-media-inspect.exe installer\staging\native-media\build\Release\aurel-media-inspect.exe
