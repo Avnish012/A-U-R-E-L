@@ -57,6 +57,21 @@ int main() {
     if (parse_aac_lc_section_data(invalid_reader, long_ics).status !=
         AacSectionDataStatus::invalid_codebook) return 3;
 
+    // AAC-LC reserves codebook 12; 13 is noise and 14/15 are intensity.
+    for (std::uint32_t special_codebook : {13U, 14U, 15U}) {
+        AacIcsInfo one_band{};
+        one_band.window_sequence = 0U;
+        one_band.window_group_count = 1U;
+        one_band.max_sfb = 1U;
+        Bits special;
+        special.put(special_codebook, 4U);
+        special.put(1U, 5U);
+        AacBitReader special_reader(special.bytes());
+        const auto special_result = parse_aac_lc_section_data(special_reader, one_band);
+        if (special_result.status != AacSectionDataStatus::success ||
+            special_result.data.codebooks[0][0] != special_codebook) return 9;
+    }
+
     Bits truncated;
     truncated.put(1U, 4U);
     AacBitReader truncated_reader(truncated.bytes());
