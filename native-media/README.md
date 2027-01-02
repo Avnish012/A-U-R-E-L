@@ -1,3 +1,11 @@
+## Version 0.28.0 — lecteur de bits AAC borné
+
+- Ajout de AacBitReader, un lecteur MSB-first sans allocation dynamique pour lire les champs des trames AAC.
+- Lecture, prélecture, saut de bits, lecture signée et alignement octet avec contrôle strict des limites.
+- Les opérations échouées ne déplacent pas le curseur, pour éviter de désynchroniser le parseur sur une trame malformée.
+- Tests : champs traversant les frontières d'octets, valeurs signées, alignement, données tronquées et limite 32 bits.
+- **Limite :** fondation du parseur de trames AAC-LC, pas encore un décodeur audio complet. Les éléments AAC, Huffman, IMDCT et le traitement stéréo restent à implémenter.
+
 ## Version 0.27.0 — raccordement des paramètres AAC aux conteneurs
 
 - MP4 : lecture bornée des descripteurs ESDS et extraction du seul DecoderSpecificInfo (AudioSpecificConfig), sans scanner arbitrairement les octets.
