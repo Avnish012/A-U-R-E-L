@@ -29,6 +29,7 @@ int main() {
     put(unaligned,0x5AU,8U); put(unaligned,7U,3U);
     if(parse_aac_raw_data_block(unaligned).status!=AacRawDataBlockStatus::success)return 6;
 
+    const std::vector<std::uint8_t> unsupported{0x00U}; // ID_SCE
     if(parse_aac_raw_data_block(unsupported).status!=AacRawDataBlockStatus::unsupported_element)return 2;
     const std::vector<std::uint8_t> truncated_dse{0x80U}; // ID_DSE, incomplete header
     if(parse_aac_raw_data_block(truncated_dse).status!=AacRawDataBlockStatus::truncated)return 3;
