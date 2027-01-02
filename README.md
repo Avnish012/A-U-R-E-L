@@ -1,3 +1,11 @@
+## AAC-LC — tables de bandes spectrales
+
+- Ajout des frontières de bandes spectrales longues (1024 coefficients) et courtes (128 coefficients) pour les indices de fréquence AAC 0 à 12, y compris 7,35 kHz.
+- Les fréquences qui partagent la même table réutilisent les mêmes données normatives ; les indices réservés/invalides renvoient une table vide.
+- Le décodeur spectral possède maintenant une surcharge qui choisit la bonne table directement à partir de l'indice de fréquence et du type de fenêtre ICS.
+- Tests pour les 13 indices, les deux tailles de fenêtre, les bornes, l'ordre strict des offsets et les indices réservés.
+- Limite : les coefficients sont toujours entiers Huffman bruts à cette étape ; l'inverse quantification, les traitements PNS/intensité, TNS, IMDCT et la production PCM AAC restent à réaliser.
+
 ## Version 0.37.0 — codebook spectral AAC-LC 3
 - Ajout de la table normative A.4 du codebook spectral 3 (quadruplets non signés).
 - Lecture d'un bit de signe pour chaque coefficient non nul ; les signes sont lus dans un lecteur temporaire afin qu'une troncature ne consomme aucun bit du flux d'origine.
