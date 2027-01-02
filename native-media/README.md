@@ -1,3 +1,11 @@
+## Version 0.21.0 — analyseur FLAC STREAMINFO
+
+- Ajout d'un parseur C++ natif du bloc FLAC STREAMINFO : taille des blocs/trames, fréquence, canaux, profondeur en bits, nombre total d'échantillons et empreinte MD5.
+- Accepte un bloc STREAMINFO brut, un flux de métadonnées natif commençant par `fLaC`, et les données FullBox `dfLa` de MP4.
+- Vérifie les tailles et les valeurs techniques avant de retourner les paramètres.
+- Tests dédiés pour les trois formes d'entrée et pour une fréquence invalide.
+- Ce composant analyse les paramètres du flux : il ne décode pas encore les trames audio FLAC.
+
 ## Version 0.20.0 — extraction des données d'initialisation des codecs
 
 - `TrackInfo::codec_private_data` conserve maintenant les données binaires d'initialisation des codecs.
