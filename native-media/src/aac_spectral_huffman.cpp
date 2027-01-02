@@ -173,6 +173,90 @@ constexpr std::array<Entry, 81> kCodebook2{{
     {0x6d,7,79},
     {0x1f6,9,80}
 }};
+constexpr std::array<Entry, 81> kCodebook3{{
+    {0x0,1,0},
+    {0x9,4,1},
+    {0xef,8,2},
+    {0xb,4,3},
+    {0x19,5,4},
+    {0xf0,8,5},
+    {0x1eb,9,6},
+    {0x1e6,9,7},
+    {0x3f2,10,8},
+    {0xa,4,9},
+    {0x35,6,10},
+    {0x1ef,9,11},
+    {0x34,6,12},
+    {0x37,6,13},
+    {0x1e9,9,14},
+    {0x1ed,9,15},
+    {0x1e7,9,16},
+    {0x3f3,10,17},
+    {0x1ee,9,18},
+    {0x3ed,10,19},
+    {0x1ffa,13,20},
+    {0x1ec,9,21},
+    {0x1f2,9,22},
+    {0x7f9,11,23},
+    {0x7f8,11,24},
+    {0x3f8,10,25},
+    {0xff8,12,26},
+    {0x8,4,27},
+    {0x38,6,28},
+    {0x3f6,10,29},
+    {0x36,6,30},
+    {0x75,7,31},
+    {0x3f1,10,32},
+    {0x3eb,10,33},
+    {0x3ec,10,34},
+    {0xff4,12,35},
+    {0x18,5,36},
+    {0x76,7,37},
+    {0x7f4,11,38},
+    {0x39,6,39},
+    {0x74,7,40},
+    {0x3ef,10,41},
+    {0x1f3,9,42},
+    {0x1f4,9,43},
+    {0x7f6,11,44},
+    {0x1e8,9,45},
+    {0x3ea,10,46},
+    {0x1ffc,13,47},
+    {0xf2,8,48},
+    {0x1f1,9,49},
+    {0xffb,12,50},
+    {0x3f5,10,51},
+    {0x7f3,11,52},
+    {0xffc,12,53},
+    {0xee,8,54},
+    {0x3f7,10,55},
+    {0x7ffe,15,56},
+    {0x1f0,9,57},
+    {0x7f5,11,58},
+    {0x7ffd,15,59},
+    {0x1ffb,13,60},
+    {0x3ffa,14,61},
+    {0xffff,16,62},
+    {0xf1,8,63},
+    {0x3f0,10,64},
+    {0x3ffc,14,65},
+    {0x1ea,9,66},
+    {0x3ee,10,67},
+    {0x3ffb,14,68},
+    {0xff6,12,69},
+    {0xffa,12,70},
+    {0x7ffc,15,71},
+    {0x7f2,11,72},
+    {0xff5,12,73},
+    {0xfffe,16,74},
+    {0x3f4,10,75},
+    {0x7f7,11,76},
+    {0x7ffb,15,77},
+    {0xff7,12,78},
+    {0xff9,12,79},
+    {0x7ffa,15,80}
+}};
+
 template <std::size_t N>
 constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
     for (std::size_t i=0;i<table.size();++i) {
@@ -189,9 +273,10 @@ constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
 }
 static_assert(valid_table(kCodebook1), "AAC spectral codebook 1 must be prefix-free");
 static_assert(valid_table(kCodebook2), "AAC spectral codebook 2 must be prefix-free");
+static_assert(valid_table(kCodebook3), "AAC spectral codebook 3 must be prefix-free");
 
 template <std::size_t N>
-AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table) noexcept {
+AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table, bool unsigned_values=false) noexcept {
     AacBitReader candidate = bits;
     std::uint32_t code=0U;
     std::uint8_t max_length=0U;
@@ -209,6 +294,14 @@ AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,
                 tuple.values[static_cast<std::size_t>(component)] = static_cast<std::int16_t>(static_cast<int>(digit)-1);
                 index/=3U;
             }
+            if (unsigned_values) {
+                for (auto& value : tuple.values) {
+                    if (value == 0) continue;
+                    std::uint32_t sign{};
+                    if (!candidate.read_bits(1U, sign)) return {AacSpectralHuffmanStatus::truncated, {}};
+                    if (sign != 0U) value = static_cast<std::int16_t>(-value);
+                }
+            }
             bits = candidate;
             return {AacSpectralHuffmanStatus::success, tuple};
         }
@@ -219,6 +312,7 @@ AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,
 AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::uint8_t codebook) noexcept {
     if (codebook==1U) return decode_quad(bits,kCodebook1);
     if (codebook==2U) return decode_quad(bits,kCodebook2);
+    if (codebook==3U) return decode_quad(bits,kCodebook3,true);
     return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
 }
 }
