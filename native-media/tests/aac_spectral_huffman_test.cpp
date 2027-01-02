@@ -38,7 +38,7 @@ int main() {
         book2_zero_reader.bit_position()!=3U) return 5;
 
     AacBitReader unsupported_reader(zero_bits);
-    if (decode_aac_spectral_huffman(unsupported_reader,2U).status!=
+    if (decode_aac_spectral_huffman(unsupported_reader,3U).status!=
         AacSpectralHuffmanStatus::unsupported_codebook ||
         unsupported_reader.bit_position()!=0U) return 6;
     return 0;
