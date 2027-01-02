@@ -43,7 +43,7 @@ void print_json(const aurel::container::MediaInfo& info) {
            <<",\"kind\":"<<json_string(kind_name(t.kind))
            <<",\"codec\":"<<json_string(t.codec)
            <<",\"codecProfile\":"<<json_string(t.codec_profile)
-           <<",\"language\":<<json_string(t.language)
+           <<",\"language\":"<<json_string(t.language)
            <<",\"title\":"<<json_string(t.name)
            <<",\"durationMs\":"<<t.duration_ms
            <<",\"width\":"<<t.width<<",\"height\":"<<t.height
