@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <limits>
 #include <thread>
 
 #pragma comment(lib, "ole32.lib")
@@ -43,9 +44,7 @@ public:
         IMMDeviceEnumerator* enumerator = nullptr;
         HRESULT hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr,
                                       CLSCTX_ALL, IID_PPV_ARGS(&enumerator));
-        if (SUCCEEDED(hr)) {
-            hr = enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device_);
-        }
+        if (SUCCEEDED(hr)) hr = enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device_);
         release_com(enumerator);
         if (FAILED(hr)) {
             error = "Unable to find the default Windows audio output device.";
@@ -87,11 +86,11 @@ public:
             return false;
         }
         hr = client_->GetBufferSize(&buffer_frames_);
-        if (SUCCEEDED(hr)) {
-            hr = client_->GetService(IID_PPV_ARGS(&render_));
-        }
-        if (FAILED(hr)) {
-            error = "Unable to acquire the Windows audio render buffer.";
+        if (SUCCEEDED(hr)) hr = client_->GetService(IID_PPV_ARGS(&render_));
+        if (SUCCEEDED(hr)) hr = client_->GetService(IID_PPV_ARGS(&clock_));
+        if (SUCCEEDED(hr)) hr = clock_->GetFrequency(&clock_frequency_);
+        if (FAILED(hr) || clock_frequency_ == 0) {
+            error = "Unable to acquire the Windows audio render buffer or hardware clock.";
             stop();
             return false;
         }
@@ -101,6 +100,14 @@ public:
             stop();
             return false;
         }
+        UINT64 qpc_position = 0;
+        hr = clock_->GetPosition(&clock_origin_, &qpc_position);
+        if (FAILED(hr)) {
+            error = "Unable to read the initial Windows audio clock position.";
+            stop();
+            return false;
+        }
+        sample_rate_ = format.sample_rate;
         channels_ = format.channels;
         running_ = true;
         error.clear();
@@ -127,15 +134,13 @@ public:
                 stop();
                 return false;
             }
-            const UINT32 available = buffer_frames_ > padding
-                ? buffer_frames_ - padding : 0U;
+            const UINT32 available = buffer_frames_ > padding ? buffer_frames_ - padding : 0U;
             if (available == 0U) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(2));
                 continue;
             }
             const auto remaining = total_frames - cursor;
-            const UINT32 frames = static_cast<UINT32>(
-                std::min<std::size_t>(remaining, available));
+            const UINT32 frames = static_cast<UINT32>(std::min<std::size_t>(remaining, available));
             BYTE* destination = nullptr;
             hr = render_->GetBuffer(frames, &destination);
             if (FAILED(hr)) {
@@ -143,10 +148,8 @@ public:
                 stop();
                 return false;
             }
-            const std::size_t sample_count =
-                static_cast<std::size_t>(frames) * channels_;
-            std::memcpy(destination, samples.data() + cursor * channels_,
-                        sample_count * sizeof(float));
+            const std::size_t sample_count = static_cast<std::size_t>(frames) * channels_;
+            std::memcpy(destination, samples.data() + cursor * channels_, sample_count * sizeof(float));
             hr = render_->ReleaseBuffer(frames, 0);
             if (FAILED(hr)) {
                 error = "Unable to submit audio samples to Windows.";
@@ -159,14 +162,50 @@ public:
         return true;
     }
 
+    bool get_played_frames(std::uint64_t& frames, std::string& error) override {
+        frames = 0;
+        if (!running_ || !clock_ || clock_frequency_ == 0 || sample_rate_ == 0) {
+            error = "Windows audio clock is not running.";
+            return false;
+        }
+        UINT64 position = 0;
+        UINT64 qpc_position = 0;
+        const HRESULT hr = clock_->GetPosition(&position, &qpc_position);
+        if (FAILED(hr) || position < clock_origin_) {
+            error = "Unable to query the Windows hardware playback clock.";
+            return false;
+        }
+        const UINT64 ticks = position - clock_origin_;
+        const UINT64 whole_seconds = ticks / clock_frequency_;
+        const UINT64 remainder = ticks % clock_frequency_;
+        if (whole_seconds > std::numeric_limits<UINT64>::max() / sample_rate_ ||
+            remainder > std::numeric_limits<UINT64>::max() / sample_rate_) {
+            error = "Windows audio clock position overflow.";
+            return false;
+        }
+        const UINT64 whole_frames = whole_seconds * sample_rate_;
+        const UINT64 partial_frames = (remainder * sample_rate_) / clock_frequency_;
+        if (whole_frames > std::numeric_limits<UINT64>::max() - partial_frames) {
+            error = "Windows audio clock position overflow.";
+            return false;
+        }
+        frames = whole_frames + partial_frames;
+        error.clear();
+        return true;
+    }
+
     void stop() noexcept override {
         running_ = false;
         if (client_) client_->Stop();
+        release_com(clock_);
         release_com(render_);
         release_com(client_);
         release_com(device_);
         buffer_frames_ = 0;
         channels_ = 0;
+        sample_rate_ = 0;
+        clock_frequency_ = 0;
+        clock_origin_ = 0;
         if (com_initialized_) {
             CoUninitialize();
             com_initialized_ = false;
@@ -179,8 +218,12 @@ private:
     IMMDevice* device_{};
     IAudioClient* client_{};
     IAudioRenderClient* render_{};
+    IAudioClock* clock_{};
     UINT32 buffer_frames_{};
     std::uint32_t channels_{};
+    std::uint32_t sample_rate_{};
+    UINT64 clock_frequency_{};
+    UINT64 clock_origin_{};
     bool com_initialized_{};
     bool running_{};
 };
