@@ -18,6 +18,7 @@ add_library(aurel_media
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
   src/flac_subframe_decoder.cpp
+  src/flac_frame_decoder.cpp
   src/pcm_audio_pipeline.cpp
   src/pcm_audio_playback_session.cpp
   src/audio_sample_clock.cpp
