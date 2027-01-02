@@ -1,4 +1,5 @@
 #include "aurel/audio/pcm_audio_pipeline.hpp"
+#include "aurel/codec/flac_stream_info.hpp"
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -123,6 +124,73 @@ int main() {
         }
         renderer.stop();
         track.sample_rate = 48000.0;
+
+
+        // Matroska FLAC: STREAMINFO followed by a tiny constant-subframe frame.
+        track.codec = "A_FLAC";
+        track.codec_private_data.assign(34U, 0U);
+        track.codec_private_data[0] = 0U;
+        track.codec_private_data[1] = 16U;
+        track.codec_private_data[2] = 0U;
+        track.codec_private_data[3] = 16U;
+        const std::uint64_t packed =
+            (std::uint64_t{44100U} << 44U) |
+            (std::uint64_t{7U} << 36U) | 2U;
+        for (unsigned i = 0; i < 8U; ++i)
+            track.codec_private_data[10U + i] =
+                static_cast<std::uint8_t>(packed >> (56U - i * 8U));
+        std::vector<std::uint8_t> flac_frame{
+            0xFFU, 0xF8U, 0x60U, 0x00U, 0x00U, 0x01U, 0x00U,
+            0x00U, 0x05U
+        };
+        std::uint8_t header_crc = 0U;
+        for (std::size_t i = 0; i < 6U; ++i) {
+            header_crc ^= flac_frame[i];
+            for (unsigned bit = 0; bit < 8U; ++bit)
+                header_crc = (header_crc & 0x80U) != 0U
+                    ? static_cast<std::uint8_t>((header_crc << 1U) ^ 0x07U)
+                    : static_cast<std::uint8_t>(header_crc << 1U);
+        }
+        flac_frame[6] = header_crc;
+        std::uint16_t frame_crc = 0U;
+        for (const auto byte : flac_frame) {
+            frame_crc ^= static_cast<std::uint16_t>(std::uint16_t(byte) << 8U);
+            for (unsigned bit = 0; bit < 8U; ++bit)
+                frame_crc = (frame_crc & 0x8000U) != 0U
+                    ? static_cast<std::uint16_t>((frame_crc << 1U) ^ 0x8005U)
+                    : static_cast<std::uint16_t>(frame_crc << 1U);
+        }
+        flac_frame.push_back(static_cast<std::uint8_t>(frame_crc >> 8U));
+        flac_frame.push_back(static_cast<std::uint8_t>(frame_crc));
+        {
+            std::ofstream append(path, std::ios::binary | std::ios::app);
+            append.write(reinterpret_cast<const char*>(flac_frame.data()),
+                         static_cast<std::streamsize>(flac_frame.size()));
+        }
+        packet.codec = track.codec;
+        packet.frames.clear();
+        packet.frames.push_back({8U, static_cast<std::uint64_t>(flac_frame.size())});
+        auto flac_chunk = aurel::audio::decode_pcm_audio_packet(file, track, packet, error);
+        if (!flac_chunk || flac_chunk->format.sample_rate != 44100U ||
+            flac_chunk->format.channels != 1U || flac_chunk->samples.size() != 2U ||
+            std::abs(flac_chunk->samples[0] - (5.0F / 128.0F)) > 0.00001F ||
+            std::abs(flac_chunk->samples[1] - (5.0F / 128.0F)) > 0.00001F) {
+            std::cerr << "Matroska FLAC packet decode failed: " << error << "\\n";
+            result = 1;
+        }
+        flac_frame.back() ^= 1U;
+        {
+            std::ofstream corrupt(path, std::ios::binary | std::ios::app);
+            corrupt.write(reinterpret_cast<const char*>(flac_frame.data()),
+                          static_cast<std::streamsize>(flac_frame.size()));
+        }
+        packet.frames.clear();
+        packet.frames.push_back({static_cast<std::uint64_t>(8U + flac_frame.size()),
+                                 static_cast<std::uint64_t>(flac_frame.size())});
+        if (aurel::audio::decode_pcm_audio_packet(file, track, packet, error)) {
+            std::cerr << "FLAC pipeline accepted a corrupt frame CRC.\\n";
+            result = 1;
+        }
 
         track.codec = "A_AAC";
         packet.codec = track.codec;
