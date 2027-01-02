@@ -13,7 +13,7 @@ struct AacSpectralHuffmanResult {
     AacSpectralTuple tuple{};
 };
 // AAC spectral codebooks 1–2: signed 4-tuples; 3–4: unsigned 4-tuples;
-// 5–6: signed pairs; 7: unsigned pairs. Codebooks 8–11 are not yet implemented.
+// 5–6: signed pairs; 7–8: unsigned pairs. Codebooks 9–11 are not yet implemented.
 [[nodiscard]] AacSpectralHuffmanResult
 decode_aac_spectral_huffman(AacBitReader& bits, std::uint8_t codebook) noexcept;
 }
