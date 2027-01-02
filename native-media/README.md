@@ -1,3 +1,9 @@
+## Version 0.17.1 — compatibilité des macros Windows
+
+- Définition protégée de `NOMINMAX` avant `windows.h` dans le backend WASAPI : empêche les macros Windows `min`/`max` de casser les appels `std::numeric_limits<...>::max()` sous MSVC.
+- Aucun changement au calcul de l'horloge matérielle ni au comportement audio ; correction limitée à la compilation Windows.
+- Vérification CI à relancer sur Windows et Linux.
+
 ## Version 0.17.0 — horloge matérielle WASAPI
 
 - L'interface `AudioOutput` expose maintenant `get_played_frames`, qui doit renvoyer les frames effectivement jouées et non celles simplement envoyées.
