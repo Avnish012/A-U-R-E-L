@@ -42,7 +42,8 @@ void print_json(const aurel::container::MediaInfo& info) {
   std::cout<<"{\"index\":"<<i<<",\"id\":"<<t.number
            <<",\"kind\":"<<json_string(kind_name(t.kind))
            <<",\"codec\":"<<json_string(t.codec)
-           <<",\"language\":"<<json_string(t.language)
+           <<",\"codecProfile\":"<<json_string(t.codec_profile)
+           <<",\"language\":<<json_string(t.language)
            <<",\"title\":"<<json_string(t.name)
            <<",\"durationMs\":"<<t.duration_ms
            <<",\"width\":"<<t.width<<",\"height\":"<<t.height
@@ -68,6 +69,7 @@ int main(int argc,char** argv) {
   for(std::size_t i=0;i<info->tracks.size();++i){const auto& t=info->tracks[i];
    std::cout<<"  ["<<i<<"] #"<<t.number<<" "<<kind_name(t.kind)<<" codec="<<(t.codec.empty()?"unknown":t.codec)<<" language="<<t.language;
    if(t.width&&t.height)std::cout<<" "<<t.width<<"x"<<t.height;
+   if(!t.codec_profile.empty())std::cout<<" profile="<<t.codec_profile;
    if(t.channels)std::cout<<" channels="<<t.channels;
    if(t.sample_rate>0)std::cout<<" sample_rate="<<t.sample_rate;
    if(t.is_default)std::cout<<" default";
