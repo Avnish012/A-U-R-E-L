@@ -1,3 +1,11 @@
+## Version 0.25.0 — décodeur PCM flottant IEEE-754
+
+- Ajout d'un décodeur natif C++ pour PCM flottant IEEE-754 32 et 64 bits, little-endian ou big-endian, converti vers float32 entrelacé.
+- Intégration dans le pipeline audio pour Matroska `A_PCM/FLOAT/IEEE` et les échantillons QuickTime/MP4 `fl32` et `fl64`.
+- Rejet explicite des valeurs NaN/Inf, des valeurs hors plage audio [-1, 1], des profondeurs non prises en charge et des trames incomplètes.
+- Tests dédiés pour float32/float64, les deux ordres d'octets et les entrées invalides.
+- Le moteur décode maintenant FLAC, PCM entier et PCM flottant ; AAC, AC-3/E-AC-3, DTS, Opus et les codecs vidéo restent à développer. Cela ne constitue pas encore une lecture complète de films.
+
 ## Version 0.24.0 — décodeur PCM entier multi-profondeur
 
 - Ajout d'un décodeur C++ natif générique pour les échantillons PCM entiers signés 8, 16, 24 et 32 bits, avec ordre des octets little-endian ou big-endian.
