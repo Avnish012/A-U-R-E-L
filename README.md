@@ -1,3 +1,10 @@
+## Version 0.34.0 — décodage des scalefactors AAC-LC
+- Ajout du parcours `scale_factor_data()` non résilient pour les bandes spectrales, le bruit PNS et les positions d'intensité stéréo.
+- Le premier niveau PNS lit son champ PCM de 9 bits ; les niveaux suivants et les positions d'intensité utilisent le Huffman scalefactor.
+- Validation de la plage normative 0–255 pour les scalefactors spectraux, des codebooks réservés et des flux tronqués.
+- Vérification à la compilation du codebook Huffman : 121 symboles uniques, valeurs -60 à +60, code préfixe complet (somme de Kraft).
+- Cette étape ne reconstruit toujours pas les coefficients spectraux et ne produit pas encore de son AAC.
+
 ## Version 0.33.4 — correction du test Huffman AAC
 - Correction du test de troncature : un octet `0x80` contient assez de bits pour décoder le symbole `-1` ; le test utilise désormais un flux réellement vide.
 - La compilation du décodeur était correcte ; l'échec venait uniquement de cette entrée de test incorrecte.
