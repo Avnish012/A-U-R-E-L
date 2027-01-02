@@ -2,7 +2,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 
 namespace aurel::codec {
 std::optional<std::vector<float>> decode_pcm_integer(
