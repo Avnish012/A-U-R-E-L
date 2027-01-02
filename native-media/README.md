@@ -1,3 +1,12 @@
+## Version 0.24.0 — décodeur PCM entier multi-profondeur
+
+- Ajout d'un décodeur C++ natif générique pour les échantillons PCM entiers signés 8, 16, 24 et 32 bits, avec ordre des octets little-endian ou big-endian.
+- Normalisation vers float32 entrelacé, avec validation du nombre de canaux, de la profondeur et de l'alignement des trames.
+- Le démultiplexage expose maintenant la profondeur PCM des pistes Matroska (`BitDepth`) et MP4 (`AudioSampleEntry`).
+- Le pipeline audio utilise ce décodeur pour Matroska `A_PCM/INT/LIT` et `A_PCM/INT/BIG`, MP4 `sowt`, `twos`, `in24` et `in32`, tout en conservant le décodeur FLAC existant.
+- Tests dédiés couvrant les valeurs extrêmes, les deux ordres d'octets, les profondeurs 8/16/24/32 bits et les entrées invalides.
+- Cette étape élargit le PCM non compressé ; elle ne décode toujours pas AAC, AC-3, E-AC-3, DTS, Opus, H.264 ou HEVC. Le décodage complet d'un film n'est pas encore disponible.
+
 ## Version 0.23.2 — validation des sous-trames FLAC
 
 - Ajout du décodage des sous-trames constantes et verbatim.
