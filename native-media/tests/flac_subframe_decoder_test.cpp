@@ -46,7 +46,7 @@ int main() {
  }
  // LPC order 1: coefficient 1, shift 0, warm-up 2, residual +1.
  Writer lpc; lpc.put(0U,1U); lpc.put(32U,6U); lpc.put(0U,1U); lpc.put(2U,8U);
- lpc.put(0U,4U); lpc.put(0U,5U); lpc.put(1U,1U);
+ lpc.put(1U,4U); lpc.put(0U,5U); lpc.put(1U,2U);
  lpc.put(0U,2U); lpc.put(0U,4U); lpc.put(0U,4U); lpc.rice(2U);
  auto p=aurel::codec::decode_flac_subframe(lpc.bytes(),0U,2U,8U);
  if(!p||p->samples!=std::vector<std::int64_t>{2,3}) {
