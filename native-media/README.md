@@ -1,3 +1,11 @@
+## Version 0.32.0 — préfixe CPE et masque stéréo AAC-LC
+
+- Ajout de l'analyse du début d'un Channel Pair Element (CPE) : identifiant, indicateur `common_window`, informations ICS partagées et `ms_mask_present`.
+- Lecture bornée du masque explicite `ms_used` pour chaque groupe de fenêtres et chaque bande scalefactor ; prise en charge des modes sans masque et toutes-bandes.
+- Rejet du code réservé du masque et des données tronquées.
+- Tests pour une paire stéréo à fenêtre commune, masque explicite, absence de fenêtre commune et masque réservé.
+- **Limite :** les deux flux de canal CPE (sections, facteurs d'échelle, TNS et coefficients spectraux) ne sont pas encore analysés ni décodés. Le parseur reste un analyseur de préfixe, pas un décodeur AAC complet.
+
 ## Version 0.31.0 — préfixe des éléments audio AAC-LC SCE
 
 - Ajout d'un parseur borné du début d'un élément Single Channel Element (SCE) : identifiant d'instance, `global_gain` et en-tête ICS.
