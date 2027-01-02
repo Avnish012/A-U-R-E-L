@@ -1,3 +1,10 @@
+## Version 0.39.0 — codebooks spectraux AAC-LC 5 et 6
+
+- Ajout des tables Huffman normatives A.6 et A.7 pour les codebooks 5 et 6 (paires signées, 81 symboles chacune).
+- Décodage des paires signées dans les deux premières positions du tuple public ; les deux positions restantes sont mises à zéro.
+- Validation à la compilation de l'ordre des symboles et de l'absence de préfixes ambigus ; tests des symboles nuls et conservation du refus du codebook réservé 12.
+- **Limite :** les codebooks 7–11, dont le codebook 11 à échappement, restent à intégrer. Le décodage AAC complet n'est pas encore disponible.
+
 ## Version 0.38.0 — quatrième codebook spectral AAC-LC
 
 - Ajout du codebook spectral AAC-LC numéro 4, avec quadruplets non signés et lecture d'un bit de signe pour chaque coefficient non nul.
