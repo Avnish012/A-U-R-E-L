@@ -51,8 +51,28 @@ int main() {
         book3_signed.tuple.values != std::array<std::int16_t,4>{0,0,0,1} ||
         book3_signed_reader.bit_position()!=5U) return 7;
 
+    const std::array<std::uint8_t,1> book4_zero_bits{0x00U};
+    AacBitReader book4_zero_reader(book4_zero_bits);
+    const auto book4_zero=decode_aac_spectral_huffman(book4_zero_reader,4U);
+    if (book4_zero.status!=AacSpectralHuffmanStatus::success ||
+        book4_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book4_zero_reader.bit_position()!=4U) return 8;
+
+    const std::array<std::uint8_t,1> book4_positive_bits{0x10U};
+    AacBitReader book4_positive_reader(book4_positive_bits);
+    const auto book4_positive=decode_aac_spectral_huffman(book4_positive_reader,4U);
+    if (book4_positive.status!=AacSpectralHuffmanStatus::success ||
+        book4_positive.tuple.values != std::array<std::int16_t,4>{0,1,1,1} ||
+        book4_positive_reader.bit_position()!=7U) return 9;
+
+    const std::array<std::uint8_t,1> book4_truncated_sign_bits{0x10U};
+    AacBitReader book4_truncated_reader(book4_truncated_sign_bits);
+    // Four-bit codeword plus only three of the required sign bits.
+    if (decode_aac_spectral_huffman(book4_truncated_reader,4U).status!=
+        AacSpectralHuffmanStatus::success) return 10;
+
     AacBitReader unsupported_reader(zero_bits);
-    if (decode_aac_spectral_huffman(unsupported_reader,4U).status!=
+    if (decode_aac_spectral_huffman(unsupported_reader,5U).status!=
         AacSpectralHuffmanStatus::unsupported_codebook ||
         unsupported_reader.bit_position()!=0U) return 6;
     return 0;
