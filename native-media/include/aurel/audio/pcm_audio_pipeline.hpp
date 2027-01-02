@@ -1,5 +1,6 @@
 #pragma once
 #include "aurel/audio/audio_output.hpp"
+#include "aurel/audio/audio_sample_clock.hpp"
 #include "aurel/container/media_info.hpp"
 #include "aurel/container/media_packet.hpp"
 #include "aurel/io/file_reader.hpp"
@@ -43,9 +44,14 @@ public:
         std::string& error);
     void stop() noexcept;
     [[nodiscard]] bool is_running() const noexcept;
+    // Returns the media timestamp corresponding to frames confirmed played by the device.
+    [[nodiscard]] bool get_playback_position_ns(std::int64_t& position_ns,
+                                                std::string& error);
 
 private:
     std::unique_ptr<AudioOutput> output_;
     std::optional<AudioFormat> format_;
+    AudioSampleClock sample_clock_;
+    std::uint64_t last_played_frames_{};
 };
 }
