@@ -775,3 +775,11 @@ Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'e
 - Limites de sécurité sur la taille des paquets et le nombre d'échantillons décodés.
 - Tests du pipeline avec une trame FLAC mono valide et rejet d'une trame dont le CRC est incorrect.
 - Cela couvre maintenant une voie de décodage audio FLAC réelle dans le moteur. Les tests avec des fichiers FLAC réels, les flux stéréo variés, et l'intégration du moteur au lecteur AUREL restent nécessaires.
+
+
+## Mise à jour automatique Windows — renforcement
+- AUREL Control vérifie les mises à jour au lancement puis toutes les six heures tant que l'application reste ouverte.
+- L'état de la vérification est écrit dans `%LOCALAPPDATA%\\AUREL Media\\data\\update-status.json` et affiché dans la fenêtre AUREL Control ; il reste donc visible après fermeture et redémarrage.
+- L'installateur téléchargé doit correspondre à l'empreinte SHA-256 publiée par GitHub Releases. En cas d'empreinte absente ou différente, l'installation est refusée.
+- Une sauvegarde ZIP des données AUREL est créée immédiatement avant l'installation. Le programme utilise ensuite l'installateur silencieux et demande à Inno Setup de redémarrer AUREL Control.
+- Limite de validation : le code est poussé, mais le workflow Windows doit encore compiler l'application et l'installateur. Le téléchargement, la mise à jour silencieuse, le redémarrage et la conservation des données doivent ensuite être testés sur un vrai PC Windows.
