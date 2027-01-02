@@ -1,3 +1,7 @@
+## Version 0.33.4 — correction du test Huffman AAC
+- Correction du test de troncature : un octet `0x80` contient assez de bits pour décoder le symbole `-1` ; le test utilise désormais un flux réellement vide.
+- La compilation du décodeur était correcte ; l'échec venait uniquement de cette entrée de test incorrecte.
+
 ## Version 0.33.3 — premier décodeur Huffman des scalefactors AAC
 
 - Ajout du décodeur autonome du codebook Huffman des scalefactors AAC (Table B.14), avec lecture MSB-first, longueurs jusqu'à 19 bits et delta signé.
