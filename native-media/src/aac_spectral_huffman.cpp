@@ -473,8 +473,9 @@ template <std::size_t N>
 constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
     for (std::size_t i=0;i<table.size();++i) {
         const auto& a=table[i];
-        if (a.index != i || a.length == 0U || a.length > 16U ||
+        if (a.length == 0U || a.length > 16U ||
             a.code >= (1U << a.length)) return false;
+        for (std::size_t k=0;k<i;++k) if (table[k].index==a.index) return false;
         for (std::size_t j=i+1;j<table.size();++j) {
             const auto& b=table[j];
             if (a.length <= b.length && (b.code >> (b.length-a.length)) == a.code) return false;
