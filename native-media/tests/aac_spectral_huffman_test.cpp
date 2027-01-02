@@ -24,10 +24,11 @@ int main() {
         positive.tuple.values != std::array<std::int16_t,4>{1,1,1,1} ||
         positive_reader.bit_position()!=11U) return 3;
 
-    const std::array<std::uint8_t,0> empty{};
-    AacBitReader truncated_reader(empty);
+    const std::array<std::uint8_t,1> partial_bits{0x80U};
+    AacBitReader truncated_reader(partial_bits);
     if (decode_aac_spectral_huffman(truncated_reader,1U).status!=
-        AacSpectralHuffmanStatus::truncated) return 4;
+        AacSpectralHuffmanStatus::truncated ||
+        truncated_reader.bit_position()!=0U) return 4;
 
     AacBitReader unsupported_reader(zero_bits);
     if (decode_aac_spectral_huffman(unsupported_reader,2U).status!=
