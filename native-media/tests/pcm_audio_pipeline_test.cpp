@@ -129,6 +129,7 @@ int main() {
         track.sample_rate = 48000.0;
 
         // Matroska FLAC: STREAMINFO is codec private data; packets contain frames.
+        track.channels = 1;
         track.codec = "A_FLAC";
         track.codec_private_data.assign(34U, 0U);
         track.codec_private_data[0] = 0U;
