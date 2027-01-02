@@ -38,7 +38,7 @@ int main() {
   std::cerr<<"Verbatim subframe failed\n"; return 1;
  }
  // Fixed predictor order 1: warm-up 2, then two Rice-coded +1 residuals.
- Writer fixed; fixed.put(0U,1U); fixed.put(8U,6U); fixed.put(0U,1U); fixed.put(2U,8U);
+ Writer fixed; fixed.put(0U,1U); fixed.put(9U,6U); fixed.put(0U,1U); fixed.put(2U,8U);
  fixed.put(0U,2U); fixed.put(0U,4U); fixed.put(0U,4U); fixed.rice(2U); fixed.rice(2U);
  auto f=aurel::codec::decode_flac_subframe(fixed.bytes(),0U,3U,8U);
  if(!f||f->samples!=std::vector<std::int64_t>{2,3,4}) {
