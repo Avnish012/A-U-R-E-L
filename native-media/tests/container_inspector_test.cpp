@@ -64,7 +64,7 @@ int main(){
    if(!m||m->tracks.size()!=2){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
    else {const auto& x=m->tracks[0];const auto& y=m->tracks[1];
     if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<44099.0||x.sample_rate>44101.0||x.codec_profile!="AAC-LC"||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||
-       y.kind!=aurel::container::TrackKind::video||y.codec!="V_MPEG4/ISO/AVC"||y.number!=2||y.width!=1920||y.height!=1080||m->duration_ms!=120000)++failed;}
+       y.kind!=aurel::container::TrackKind::video||y.codec!="V_MPEG4/ISO/AVC"||y.number!=2||y.width!=1920||y.height!=1080||m->duration_ms!=120000){std::cerr<<"MKV AAC config: codec="<<x.codec<<" profile="<<x.codec_profile<<" rate="<<x.sample_rate<<" channels="<<x.channels<<" private="<<x.codec_private_data.size()<<" bytes\\n";++failed;}}
   }
 
   // Minimal ISO-BMFF hierarchy with one AAC audio track.
@@ -104,7 +104,7 @@ int main(){
     if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
        !x.mp4_samples||x.mp4_samples->sample_count!=2||!first||!second||
        first->offset!=mdat_payload_offset||first->size!=4||first->dts!=0||first->duration!=1000||!first->is_sync||
-       second->offset!=mdat_payload_offset+4U||second->size!=3||second->dts!=1000||second->duration!=1000||second->is_sync)++failed;}
+       second->offset!=mdat_payload_offset+4U||second->size!=3||second->dts!=1000||second->duration!=1000||second->is_sync){std::cerr<<"MP4 AAC config: codec="<<x.codec<<" profile="<<x.codec_profile<<" rate="<<x.sample_rate<<" channels="<<x.channels<<" private="<<x.codec_private_data.size()<<" bytes\\n";++failed;}}
   }
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";++failed;}
  std::error_code ec;std::filesystem::remove(mkv_path,ec);std::filesystem::remove(mp4_path,ec);
