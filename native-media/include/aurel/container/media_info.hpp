@@ -44,6 +44,7 @@ struct TrackInfo {
  std::uint32_t width{};
  std::uint32_t height{};
  std::uint32_t channels{};
+ std::uint32_t bits_per_sample{};
  double sample_rate{};
  std::uint64_t default_duration_ns{};
  bool is_default{};
