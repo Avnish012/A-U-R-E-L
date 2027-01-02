@@ -854,3 +854,11 @@ Usage prévu sur un réseau local de confiance. Aucun compte ni mot de passe n'e
 - L'installateur téléchargé doit correspondre à l'empreinte SHA-256 publiée par GitHub Releases. En cas d'empreinte absente ou différente, l'installation est refusée.
 - Une sauvegarde ZIP des données AUREL est créée immédiatement avant l'installation. Le programme utilise ensuite l'installateur silencieux et demande à Inno Setup de redémarrer AUREL Control.
 - Limite de validation : le code est poussé, mais le workflow Windows doit encore compiler l'application et l'installateur. Le téléchargement, la mise à jour silencieuse, le redémarrage et la conservation des données doivent ensuite être testés sur un vrai PC Windows.
+
+
+## Moteur multimédia natif — intégration des données spectrales AAC
+- Ajout du parcours `spectral_data()` : les sections et leurs codebooks pilotent maintenant la lecture des tuples Huffman dans l'ordre des bandes et des groupes de fenêtres.
+- Le décodeur accepte les offsets de bandes (longue fenêtre 1024 coefficients, courte fenêtre 128 coefficients) fournis par la table de bandes correspondant à la fréquence d'échantillonnage.
+- Les coefficients des huit fenêtres courtes sont replacés dans le bloc de 1024 positions ; les codebooks 0 et 13–15 ne consomment pas de données Huffman (PNS/intensité restent des traitements distincts).
+- Ajout de tests pour une fenêtre longue, les huit fenêtres courtes, les données tronquées, les largeurs incompatibles et le codebook réservé.
+- Limite : cette brique ne calcule pas encore les offsets normalisés par fréquence, l'inverse quantification, PNS/intensité, TNS, IMDCT ni le PCM final. Le décodeur AAC complet n'est pas encore terminé.
