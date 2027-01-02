@@ -15,6 +15,7 @@ add_library(aurel_media
   src/mp4_demuxer.cpp
   src/pcm_s16le_decoder.cpp
   src/pcm_integer_decoder.cpp
+  src/pcm_float_decoder.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
@@ -67,6 +68,9 @@ if(BUILD_TESTING)
  add_executable(aurel-pcm-integer-tests tests/pcm_integer_decoder_test.cpp)
  target_link_libraries(aurel-pcm-integer-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-integer-tests COMMAND aurel-pcm-integer-tests)
+ add_executable(aurel-pcm-float-tests tests/pcm_float_decoder_test.cpp)
+ target_link_libraries(aurel-pcm-float-tests PRIVATE aurel_media)
+ add_test(NAME aurel-pcm-float-tests COMMAND aurel-pcm-float-tests)
  add_executable(aurel-pcm-s16le-tests tests/pcm_s16le_decoder_test.cpp)
  target_link_libraries(aurel-pcm-s16le-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-s16le-tests COMMAND aurel-pcm-s16le-tests)
