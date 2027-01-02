@@ -1,3 +1,11 @@
+## Version 0.16.0 — horloge de lecture audio basée sur les échantillons
+
+- Ajout de `AudioSampleClock`, une chronologie déterministe calculée à partir du nombre de frames audio réellement consommées et de la fréquence d'échantillonnage.
+- Conversion en nanosecondes sans accumulation d'erreur flottante ; accepte un timestamp de départ négatif et protège les additions/compteurs contre les débordements.
+- Le backend audio devra fournir les frames consommées : cette classe ne simule pas la consommation matérielle et ne remplace pas encore l'horloge WASAPI.
+- Tests couvrant le démarrage, la progression, plusieurs fréquences, les timestamps négatifs, la remise à zéro et les débordements.
+- Limite : la position n'est pas encore reliée au compteur matériel WASAPI ni au rendu vidéo ; pause, recherche et synchronisation A/V restent à construire.
+
 ## Version 0.15.0 — liaison des paquets PCM à la sortie audio
 
 - Ajout de `decode_pcm_audio_packet` : lit les plages de frames Matroska ou l'échantillon MP4 depuis le fichier, puis décode PCM S16LE.
