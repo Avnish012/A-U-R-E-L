@@ -99,7 +99,7 @@ int main() {
         book7_negative.tuple.values != std::array<std::int16_t,4>{-1,0,0,0} ||
         book7_negative_reader.bit_position()!=4U) return fail(14);
 
-    const std::array<std::uint8_t,1> book7_truncated_bits{0x80U};
+    const std::array<std::uint8_t,1> book7_truncated_bits{0xFFU};
     AacBitReader book7_truncated_reader(book7_truncated_bits);
     if (decode_aac_spectral_huffman(book7_truncated_reader,7U).status!=
         AacSpectralHuffmanStatus::truncated ||
