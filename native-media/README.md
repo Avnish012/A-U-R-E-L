@@ -1,3 +1,12 @@
+## Version 0.29.0 — analyseur des éléments de trame AAC
+
+- Ajout d'un parseur C++ natif borné des éléments de premier niveau de `raw_data_block`.
+- Reconnaissance de `ID_END`, lecture des éléments `ID_DSE` (données auxiliaires) et `ID_FIL` (remplissage), y compris leurs longueurs étendues.
+- Gestion correcte des octets de données même lorsque leur début n'est pas aligné sur une frontière d'octet.
+- Les éléments audio `SCE`, `CPE`, `CCE`, `LFE` et `PCE` sont explicitement signalés comme non pris en charge pour le moment : le parseur ne prétend pas les décoder ni les ignorer.
+- Tests : trame contenant DSE/FIL, octets non alignés, élément audio encore non pris en charge et données tronquées.
+- **Limite :** cette étape analyse la structure extérieure de la trame seulement. Le décodage AAC-LC des canaux, sections, facteurs d'échelle, Huffman, IMDCT et sortie audio reste à construire.
+
 ## Version 0.28.0 — lecteur de bits AAC borné
 
 - Ajout de AacBitReader, un lecteur MSB-first sans allocation dynamique pour lire les champs des trames AAC.
