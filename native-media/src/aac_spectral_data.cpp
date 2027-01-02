@@ -1,5 +1,6 @@
 #include "aurel/codec/aac_spectral_data.hpp"
 #include "aurel/codec/aac_spectral_huffman.hpp"
+#include "aurel/codec/aac_scalefactor_band_offsets.hpp"
 #include <cstddef>
 #include <cstdint>
 
@@ -95,5 +96,19 @@ AacSpectralDataResult decode_aac_lc_spectral_data(
     bits = candidate;
     result.status = AacSpectralDataStatus::success;
     return result;
+}
+
+AacSpectralDataResult decode_aac_lc_spectral_data(
+    AacBitReader& bits, const AacIcsInfo& ics, const AacSectionData& sections,
+    std::uint8_t sampling_frequency_index) noexcept {
+    const auto offsets = aac_lc_scalefactor_band_offsets(
+        sampling_frequency_index, ics.window_sequence == 2U);
+    if (offsets.empty() || offsets.size() <= ics.max_sfb) {
+        AacSpectralDataResult result{};
+        result.status = AacSpectralDataStatus::invalid_layout;
+        return result;
+    }
+    return decode_aac_lc_spectral_data(bits, ics, sections,
+        offsets.first(static_cast<std::size_t>(ics.max_sfb) + 1U));
 }
 }
