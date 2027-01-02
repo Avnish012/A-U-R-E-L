@@ -12,7 +12,7 @@ struct AacSpectralHuffmanResult {
     AacSpectralHuffmanStatus status{AacSpectralHuffmanStatus::truncated};
     AacSpectralTuple tuple{};
 };
-// First AAC spectral codebook: signed 4-tuples with coefficient values -1..1.
+// AAC spectral codebooks 1 and 2: signed 4-tuples with coefficient values -1..1.
 // Other spectral codebooks are deliberately reported as unsupported until
 // their normative tables and escape/sign handling are implemented.
 [[nodiscard]] AacSpectralHuffmanResult
