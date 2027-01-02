@@ -63,7 +63,7 @@ int main(){
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=2){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
    else {const auto& x=m->tracks[0];const auto& y=m->tracks[1];
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<44099.0||x.sample_rate>44101.0||x.codec_profile!="AAC-LC"||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<44099.0||x.sample_rate>44101.0||x.codec_profile!="AAC-LC"||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||
        y.kind!=aurel::container::TrackKind::video||y.codec!="V_MPEG4/ISO/AVC"||y.number!=2||y.width!=1920||y.height!=1080||m->duration_ms!=120000)++failed;}
   }
 
