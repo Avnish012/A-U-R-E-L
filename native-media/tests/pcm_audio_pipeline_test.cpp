@@ -126,7 +126,7 @@ int main() {
         track.sample_rate = 48000.0;
 
 
-        // Matroska FLAC: STREAMINFO followed by a tiny constant-subframe frame.
+        // Matroska FLAC: STREAMINFO followed by a tiny constant-subframe frame.\n        const std::string flac_path = "aurel_flac_pipeline_test.bin";
         track.codec = "A_FLAC";
         track.codec_private_data.assign(34U, 0U);
         track.codec_private_data[0] = 0U;
@@ -180,7 +180,7 @@ int main() {
         }
         flac_frame.back() ^= 1U;
         {
-            std::ofstream corrupt(path, std::ios::binary | std::ios::app);
+            std::ofstream corrupt(flac_path, std::ios::binary | std::ios::trunc);
             corrupt.write(reinterpret_cast<const char*>(flac_frame.data()),
                           static_cast<std::streamsize>(flac_frame.size()));
         }
@@ -202,7 +202,7 @@ int main() {
         std::cerr << e.what() << "\n";
         result = 1;
     }
-    std::remove(path.c_str());
+    std::remove(path.c_str());\n    std::remove("aurel_flac_pipeline_test.bin");
     if (result == 0) std::cout << "PCM audio pipeline tests passed\n";
     return result;
 }
