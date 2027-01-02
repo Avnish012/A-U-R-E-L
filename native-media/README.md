@@ -1,3 +1,13 @@
+## Version 0.23.0 — décodage des sous-trames FLAC
+
+- Ajout du décodage des sous-trames constantes et verbatim.
+- Ajout de la reconstruction des prédicteurs fixes d'ordre 0 à 4 et des prédicteurs LPC.
+- Prise en charge des échantillons warm-up, des résidus Rice/échappement, des bits inutilisés (*wasted bits*) et des sous-trames commençant à un décalage arbitraire en bits.
+- Vérifications des champs réservés, tailles, entrées tronquées et débordements arithmétiques.
+- Tests dédiés pour les sous-trames constante, verbatim, prédicteur fixe, LPC et décalage en bits.
+
+**Limite :** le décodeur traite maintenant une sous-trame isolée. Il reste à assembler toutes les sous-trames d'une trame FLAC, gérer la stéréo décorrelée, contrôler le CRC-16 de trame et convertir les échantillons vers la sortie audio.
+
 ## Version 0.22.0 — décodage des résidus FLAC
 
 - Ajout du décodage des résidus FLAC avec les méthodes Rice-4 et Rice-5.
