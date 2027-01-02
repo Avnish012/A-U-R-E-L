@@ -26,4 +26,10 @@ struct AacSpectralDataResult {
 [[nodiscard]] AacSpectralDataResult decode_aac_lc_spectral_data(
     AacBitReader& bits, const AacIcsInfo& ics, const AacSectionData& sections,
     std::span<const std::uint16_t> swb_offsets) noexcept;
+
+// Selects the standard AAC-LC SWB table from sampling_frequency_index and
+// the ICS window sequence, then decodes spectral data using those boundaries.
+[[nodiscard]] AacSpectralDataResult decode_aac_lc_spectral_data(
+    AacBitReader& bits, const AacIcsInfo& ics, const AacSectionData& sections,
+    std::uint8_t sampling_frequency_index) noexcept;
 }
