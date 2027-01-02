@@ -160,7 +160,7 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
     }
     const auto pcm_format = pcm_codec_format(track.codec, track.bits_per_sample);
     if (!pcm_format || packet.codec != track.codec) {
-        error = "Unsupported audio codec: this pipeline currently decodes integer PCM and FLAC.";
+        error = "Unsupported audio codec: this pipeline currently decodes FLAC and integer/floating-point PCM.";
         return std::nullopt;
     }
     if (track.channels == 0U || track.channels > 8U ||
