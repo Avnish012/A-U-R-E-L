@@ -1,3 +1,10 @@
+## Version 0.33.3 — premier décodeur Huffman des scalefactors AAC
+
+- Ajout du décodeur autonome du codebook Huffman des scalefactors AAC (Table B.14), avec lecture MSB-first, longueurs jusqu'à 19 bits et delta signé.
+- Les mots tronqués et les mots de code invalides sont signalés explicitement.
+- Tests pour delta nul, -1, +1 et entrée tronquée.
+- Cette brique décode un symbole à la fois ; elle n'est pas encore raccordée à `scale_factor_data()`, aux coefficients spectraux ou au rendu audio AAC.
+
 ## Version 0.33.2 — correction des codebooks AAC-LC
 
 - Le parseur de sections accepte maintenant les codebooks 13 (énergie de bruit) et 14/15 (intensité), qui sont des valeurs syntaxiquement valides en AAC-LC.
