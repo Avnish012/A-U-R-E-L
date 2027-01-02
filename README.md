@@ -1,3 +1,10 @@
+## Version 0.33.1 — durcissement du parseur AAC
+
+- Correction de l'inclusion standard dans l'en-tête des éléments de canal AAC.
+- Validation des séquences de fenêtres, du nombre de groupes pour les fenêtres longues et des limites AAC-LC de `max_sfb`.
+- Tests supplémentaires des longueurs de section avec échappement et des configurations ICS invalides.
+- Cette version reste une étape d'analyse syntaxique : elle ne décode pas encore les scalefactors ni les coefficients spectraux AAC.
+
 ## Version 0.33.0 — parseur AAC-LC des sections spectrales
 
 - Ajout d'un parseur borné de `section_data()` pour les fenêtres longues et courtes : largeur des longueurs de section adaptée à la séquence de fenêtres, extensions de longueur, groupes de fenêtres et affectation des codebooks par bande.
