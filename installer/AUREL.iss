@@ -17,7 +17,7 @@ WizardStyle=modern
 UninstallDisplayName=AUREL Media
 Uninstallable=yes
 CloseApplications=yes
-RestartApplications=no
+RestartApplications=yes
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 
