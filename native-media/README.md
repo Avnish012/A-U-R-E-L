@@ -3,7 +3,7 @@
 - `PcmAudioRenderer` interroge maintenant `AudioOutput::get_played_frames` et convertit les frames réellement jouées en timestamp média via `AudioSampleClock`.
 - Le timestamp initial du premier paquet sert d'origine ; les lectures successives n'ajoutent que les nouvelles frames confirmées, sans double comptage.
 - Les positions matérielles qui reculent, les horloges indisponibles et les dépassements sont signalés explicitement.
-- Tests : progression de 4 800 frames à 48 kHz (100 ms), intégration avec le timestamp de paquet et rejet d'une horloge qui recule.
+- Tests : progression de 4 frames à 48 kHz (83 333 ns), intégration avec le timestamp du paquet et rejet d'une horloge qui recule.
 - Limites : ce raccordement concerne le pipeline PCM natif uniquement. Aucun décodeur AAC/MP3/Opus/AC-3/DTS, moteur vidéo, synchronisation A/V complète, pause ou recherche n'est encore fourni.
 
 ## Version 0.17.1 — compatibilité des macros Windows
