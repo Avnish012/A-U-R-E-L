@@ -12,9 +12,8 @@ struct AacSpectralHuffmanResult {
     AacSpectralHuffmanStatus status{AacSpectralHuffmanStatus::truncated};
     AacSpectralTuple tuple{};
 };
-// AAC spectral codebooks 1 and 2: signed 4-tuples with coefficient values -1..1.
-// Other spectral codebooks are deliberately reported as unsupported until
-// their normative tables and escape/sign handling are implemented.
+// AAC spectral codebooks 1–2: signed 4-tuples; codebook 3: unsigned 4-tuples
+// with per-nonzero-coefficient sign bits. Other books remain unsupported.
 [[nodiscard]] AacSpectralHuffmanResult
 decode_aac_spectral_huffman(AacBitReader& bits, std::uint8_t codebook) noexcept;
 }
