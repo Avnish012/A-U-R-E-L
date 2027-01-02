@@ -1,3 +1,9 @@
+## Version 0.37.0 — codebook spectral AAC-LC 3
+- Ajout de la table normative A.4 du codebook spectral 3 (quadruplets non signés).
+- Lecture d'un bit de signe pour chaque coefficient non nul ; les signes sont lus dans un lecteur temporaire afin qu'une troncature ne consomme aucun bit du flux d'origine.
+- Tests du quadruplet nul et d'un quadruplet avec signe, plus rejet du codebook 4 encore non implémenté.
+- Les codebooks 1 à 3 sont maintenant présents ; le décodage AAC complet n'est pas encore réalisé.
+
 ## Version 0.35.1 — atomicité du décodage spectral AAC
 - Le décodeur Huffman spectral travaille désormais sur une copie du lecteur de bits et ne valide la position qu'après un symbole complet.
 - Un mot tronqué ou invalide ne consomme donc plus partiellement le flux d'entrée.
