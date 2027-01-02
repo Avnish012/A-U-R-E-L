@@ -1,4 +1,4 @@
-import http from "node:http";import fs from "node:fs/promises";import path from "node:path";import {createReadStream,constants as fsConstants} from "node:fs";import {fileURLToPath} from "node:url";import os from "node:os";import crypto from "node:crypto";import {createAurelId} from "./aurel-id.mjs";
+import http from "node:http";import fs from "node:fs/promises";import path from "node:path";import {createReadStream,constants as fsConstants} from "node:fs";import {fileURLToPath} from "node:url";import os from "node:os";import crypto from "node:crypto";import {createAurelId} from "./aurel-id.mjs";import {execFile} from "node:child_process";import {promisify} from "node:util";
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."),WEB=path.join(ROOT,"web"),DEFAULT_DATA_ROOT=process.platform==="win32"?path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),"AppData","Local"),"AUREL Media"):path.join(process.env.XDG_DATA_HOME||path.join(os.homedir(),".local","share"),"aurel-media"),DATA=path.resolve(process.env.AUREL_DATA_DIR||path.join(DEFAULT_DATA_ROOT,"data")),LEGACY_DATA=path.join(ROOT,"data"),DB=path.join(DATA,"libraries.json"),TMDB_DB=path.join(DATA,"tmdb.json"),HOST=process.env.AUREL_HOST||"0.0.0.0",PORT=Number(process.env.PORT||process.env.AUREL_PORT||8096);
 const TYPES={movies:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mpg",".mpeg"],shows:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mpg",".mpeg"],music:[".mp3",".m4a",".aac",".flac",".ogg",".opus",".wav"],photos:[".jpg",".jpeg",".png",".webp",".gif",".avif",".bmp"],other:[".mp4",".m4v",".mkv",".avi",".mov",".webm",".mp3",".m4a",".flac",".ogg",".jpg",".jpeg",".png",".webp"]};
 const MIME={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".mp4":"video/mp4",".m4v":"video/mp4",".mkv":"video/x-matroska",".avi":"video/x-msvideo",".mov":"video/quicktime",".webm":"video/webm",".mp3":"audio/mpeg",".m4a":"audio/mp4",".aac":"audio/aac",".flac":"audio/flac",".ogg":"audio/ogg",".opus":"audio/ogg",".wav":"audio/wav",".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp",".gif":"image/gif",".avif":"image/avif",".bmp":"image/bmp",".svg":"image/svg+xml"};
@@ -89,7 +89,28 @@ async function tmdbPerson(id){
  cache[key]=result;await fs.writeFile(cacheFile,JSON.stringify(cache,null,2)+"\n",{mode:0o600});return result
 }
 
-const PROGRESS_DB=path.join(DATA,"playback.json");
+
+const execFileAsync=promisify(execFile);
+function nativeInspectorPath(){
+ const candidates=[process.env.AUREL_MEDIA_INSPECTOR,
+  path.join(ROOT,"native-media","build","Release","aurel-media-inspect.exe"),
+  path.join(ROOT,"native-media","build","aurel-media-inspect.exe"),
+  path.join(ROOT,"native-media","build","Release","aurel-media-inspect"),
+  path.join(ROOT,"native-media","build","aurel-media-inspect"),
+  path.join(ROOT,"native-media","aurel-media-inspect.exe"),
+  path.join(ROOT,"native-media","aurel-media-inspect")].filter(Boolean);
+ return candidates.find(p=>{try{return requireAccessSync(p)}catch{return false}})||"";
+}
+import {accessSync as requireAccessSync} from "node:fs";
+async function inspectWithNativeEngine(file){
+ const executable=nativeInspectorPath();
+ if(!executable)throw Object.assign(new Error("Le binaire AUREL Native Media Engine est introuvable. La compilation native doit être incluse dans cette installation."),{code:"ENGINE_MISSING"});
+ const {stdout}=await execFileAsync(executable,["--json",file],{timeout:30000,maxBuffer:2*1024*1024,windowsHide:true});
+ const result=JSON.parse(stdout);
+ if(!result||typeof result!=="object"||!Array.isArray(result.tracks))throw Error("Réponse JSON invalide du moteur natif AUREL.");
+ return result;
+}
+\nconst PROGRESS_DB=path.join(DATA,"playback.json");
 const PREVIEW_CACHE=new Map();
 const PREVIEW_MAX_ACTIVE=2,PREVIEW_TIMEOUT_MS=15000,PREVIEW_MAX_BYTES=2*1024*1024;
 let previewActive=0;
@@ -114,7 +135,7 @@ if(req.method==="GET"&&u.pathname==="/api/metadata"){
 if(req.method==="GET"&&u.pathname==="/api/playback/list"){try{const all=await readProgress();return json(res,200,{progress:Object.values(all).filter(x=>x&&typeof x.library==="string"&&typeof x.file==="string"&&!x.completed)})}catch(e){return json(res,500,{error:"Historique de lecture indisponible."})}}
 if(req.method==="GET"&&u.pathname==="/api/playback"){try{const {library,relative}=await mediaPath(u),key=crypto.createHash("sha256").update(library.id+"|"+relative).digest("hex"),all=await readProgress();return json(res,200,{progress:all[key]||null})}catch(e){return json(res,404,{error:e.message})}}
 if(req.method==="POST"&&u.pathname==="/api/playback"){try{const b=await body(req),id=String(b.library||""),relative=String(b.file||""),position=Number(b.position),duration=Number(b.duration);const l=(await libs()).find(x=>x.id===id);if(!l||!relative||!Number.isFinite(position)||!Number.isFinite(duration)||position<0||duration<0)return json(res,400,{error:"Progression invalide."});const root=path.resolve(l.path),file=path.resolve(root,relative);if(file!==root&&!file.startsWith(root+path.sep))return json(res,403,{error:"Chemin interdit."});const st=await fs.stat(file);if(!st.isFile())return json(res,404,{error:"Fichier introuvable."});const key=crypto.createHash("sha256").update(id+"|"+relative).digest("hex"),all=await readProgress();all[key]={library:id,file:relative,position,duration,updatedAt:new Date().toISOString(),completed:duration>0&&position/duration>.95};await fs.writeFile(PROGRESS_DB,JSON.stringify(all,null,2)+"\n",{mode:0o600});return json(res,200,{ok:true})}catch(e){return json(res,400,{error:e.message})}}
-if(req.method==="GET"&&u.pathname==="/api/preview-frame"){return json(res,503,{error:"Les aperçus vidéo seront disponibles lorsque AUREL Native Media Engine intégrera le décodage vidéo."})}if(req.method==="GET"&&u.pathname==="/api/media-info"){try{await mediaPath(u);return json(res,200,{available:false,engine:"AUREL Native Media Engine",tracks:[],audioTracks:0,audioDefault:null,message:"L’analyse des pistes audio/vidéo sera disponible après le développement du décodeur natif."})}catch(e){return json(res,404,{error:e.message})}}
+if(req.method==="GET"&&u.pathname==="/api/preview-frame"){return json(res,503,{error:"Les aperçus vidéo seront disponibles lorsque AUREL Native Media Engine intégrera le décodage vidéo."})}if(req.method==="GET"&&u.pathname==="/api/media-info"){try{const media=await mediaPath(u);const info=await inspectWithNativeEngine(media.file);const tracks=info.tracks.map(t=>({...t,channelLayout:t.channels===6?"5.1":t.channels===8?"7.1":t.channels===2?"Stereo":t.channels===1?"Mono":""}));return json(res,200,{...info,available:true,tracks,audioTracks:tracks.filter(t=>t.kind==="audio").length,audioDefault:tracks.find(t=>t.kind==="audio"&&t.default)?.index??tracks.find(t=>t.kind==="audio")?.index??null})}catch(e){const missing=e.code==="ENGINE_MISSING";return json(res,missing?503:422,{available:false,engine:"AUREL Native Media Engine",tracks:[],audioTracks:0,audioDefault:null,error:e.message||"Analyse native impossible.",message:missing?"Le moteur natif doit être compilé et inclus dans cette installation.":"Le moteur AUREL n’a pas pu analyser ce fichier."})}}
 if(req.method==="GET"&&u.pathname==="/api/subtitles"){try{const {file}=await mediaPath(u),base=file.slice(0,file.lastIndexOf(".")),sidecar=u.searchParams.get("sidecar"),track=u.searchParams.get("track");if(sidecar){if(!["vtt","srt"].includes(sidecar))return json(res,400,{error:"Format de sous-titres invalide."});const raw=await fs.readFile(base+"."+sidecar,"utf8");res.writeHead(200,{"Content-Type":"text/vtt; charset=utf-8","Cache-Control":"no-store"});return res.end(subtitleVtt(raw))}if(track!==null)return json(res,503,{error:"Les sous-titres intégrés seront disponibles après le développement du démultiplexeur natif AUREL."});const found=[];for(const ext of [".vtt",".srt"]){try{const p=base+ext,st=await fs.stat(p);if(st.isFile())found.push({label:path.basename(p),url:"/api/subtitles?library="+encodeURIComponent(u.searchParams.get("library"))+"&file="+encodeURIComponent(u.searchParams.get("file"))+"&sidecar="+ext.slice(1)})}catch{}}return json(res,200,{sidecars:found,embedded:[],engineAvailable:false,message:"Seuls les sous-titres externes sont disponibles pour le moment."})}catch(e){return json(res,404,{error:e.message})}}
 if(req.method==="GET"&&u.pathname==="/api/transcode-check")return json(res,200,{available:false,engine:"AUREL Native Media Engine",message:"Le moteur natif est en cours de développement. Aucun moteur multimédia externe n’est utilisé."});
 if(req.method==="GET"&&u.pathname==="/api/transcode"){return json(res,503,{error:"Le transcodage sera disponible lorsque les décodeurs et encodeurs natifs AUREL seront développés."})}
