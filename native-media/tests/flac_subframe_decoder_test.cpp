@@ -16,7 +16,7 @@ public:
  }
  void rice(std::uint32_t folded) {
   for(std::uint32_t i=0;i<(folded>>1U);++i) put(0U,1U);
-  put(1U,1U); put(folded&1U,1U);
+  put(1U,1U);
  }
  std::vector<std::uint8_t> bytes() const { return data_; }
 private:
