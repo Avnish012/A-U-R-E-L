@@ -23,7 +23,12 @@ int main() {
     if(parsed.status!=AacRawDataBlockStatus::success||parsed.element_count!=2U||
        parsed.data_stream_elements!=1U||parsed.fill_elements!=1U)return 1;
 
-    std::vector<std::uint8_t> unaligned;\n    put(unaligned,6U,3U); put(unaligned,1U,4U); put(unaligned,0xA5U,8U);\n    put(unaligned,4U,3U); put(unaligned,1U,4U); put(unaligned,0U,1U); put(unaligned,1U,8U);\n    put(unaligned,0x5AU,8U); put(unaligned,7U,3U);\n    if(parse_aac_raw_data_block(unaligned).status!=AacRawDataBlockStatus::success)return 6;\n\n    const std::vector<std::uint8_t> unsupported{0x00U}; // ID_SCE
+    std::vector<std::uint8_t> unaligned;
+    put(unaligned,6U,3U); put(unaligned,1U,4U); put(unaligned,0xA5U,8U);
+    put(unaligned,4U,3U); put(unaligned,1U,4U); put(unaligned,0U,1U); put(unaligned,1U,8U);
+    put(unaligned,0x5AU,8U); put(unaligned,7U,3U);
+    if(parse_aac_raw_data_block(unaligned).status!=AacRawDataBlockStatus::success)return 6;
+
     if(parse_aac_raw_data_block(unsupported).status!=AacRawDataBlockStatus::unsupported_element)return 2;
     const std::vector<std::uint8_t> truncated_dse{0x80U}; // ID_DSE, incomplete header
     if(parse_aac_raw_data_block(truncated_dse).status!=AacRawDataBlockStatus::truncated)return 3;
