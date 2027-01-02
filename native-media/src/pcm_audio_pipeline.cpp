@@ -1,5 +1,6 @@
 #include "aurel/audio/pcm_audio_pipeline.hpp"
 #include "aurel/codec/pcm_s16le_decoder.hpp"
+#include "aurel/codec/pcm_integer_decoder.hpp"
 #include "aurel/codec/flac_stream_info.hpp"
 #include "aurel/codec/flac_frame_decoder.hpp"
 #include <cmath>
@@ -9,8 +10,21 @@ namespace aurel::audio {
 namespace {
 constexpr std::uint64_t kMaxPcmPacketBytes = 64ULL * 1024ULL * 1024ULL;
 
-bool supported_pcm_codec(const std::string& codec) {
-    return codec == "A_PCM/INT/LIT" || codec == "sowt";
+struct PcmCodecFormat {
+    std::uint32_t bits_per_sample{};
+    bool big_endian{};
+};
+std::optional<PcmCodecFormat> pcm_codec_format(const std::string& codec,
+                                                std::uint32_t declared_bits) {
+    if (codec == "A_PCM/INT/LIT")
+        return PcmCodecFormat{declared_bits == 0U ? 16U : declared_bits, false};
+    if (codec == "A_PCM/INT/BIG")
+        return PcmCodecFormat{declared_bits == 0U ? 16U : declared_bits, true};
+    if (codec == "sowt") return PcmCodecFormat{16U, false};
+    if (codec == "twos") return PcmCodecFormat{16U, true};
+    if (codec == "in24") return PcmCodecFormat{24U, true};
+    if (codec == "in32") return PcmCodecFormat{32U, true};
+    return std::nullopt;
 }
 bool supported_flac_codec(const std::string& codec) {
     return codec == "A_FLAC" || codec == "fLaC";
@@ -138,8 +152,9 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
     if (supported_flac_codec(track.codec) && packet.codec == track.codec) {
         return decode_flac_audio_packet(file, track, packet, error);
     }
-    if (!supported_pcm_codec(track.codec) || packet.codec != track.codec) {
-        error = "Unsupported audio codec: this pipeline currently decodes PCM S16LE and FLAC.";
+    const auto pcm_format = pcm_codec_format(track.codec, track.bits_per_sample);
+    if (!pcm_format || packet.codec != track.codec) {
+        error = "Unsupported audio codec: this pipeline currently decodes integer PCM and FLAC.";
         return std::nullopt;
     }
     if (track.channels == 0U || track.channels > 8U ||
@@ -171,9 +186,10 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
         }
     }
 
-    auto decoded = aurel::codec::decode_pcm_s16le(bytes, track.channels);
+    auto decoded = aurel::codec::decode_pcm_integer(
+        bytes, track.channels, pcm_format->bits_per_sample, pcm_format->big_endian);
     if (!decoded) {
-        error = "PCM S16LE packet is not aligned to complete audio frames.";
+        error = "Integer PCM packet has an unsupported bit depth or is not aligned to complete audio frames.";
         return std::nullopt;
     }
 
