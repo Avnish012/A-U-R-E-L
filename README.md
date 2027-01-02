@@ -1,3 +1,9 @@
+## Version 0.23.5 — correction du générateur de codes Rice FLAC
+
+- Correction du générateur de bits des fixtures : le quotient unaire doit être calculé avec le paramètre Rice `k`, puis les bits de reste doivent être écrits sur `k` bits.
+- Le test utilisait auparavant `folded >> 1` au lieu de `folded >> k`, ce qui encodait mal les résidus positifs et faisait échouer le prédicteur fixe malgré un décodeur Rice correct.
+- Version incrémentée pour isoler cette correction ; la CI Linux et Windows doit confirmer le résultat.
+
 ## Version 0.23.4 — correction des fixtures de résidus FLAC
 
 - Les tests de sous-trames à prédicteur fixe et LPC incluent maintenant le champ obligatoire du paramètre Rice après la méthode et l'ordre de partition.
