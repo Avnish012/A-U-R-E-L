@@ -291,7 +291,7 @@ AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,
             AacSpectralTuple tuple{};
             for (int component=3; component>=0; --component) {
                 const auto digit=index%3U;
-                tuple.values[static_cast<std::size_t>(component)] = static_cast<std::int16_t>(static_cast<int>(digit)-1);
+                tuple.values[static_cast<std::size_t>(component)] = static_cast<std::int16_t>(unsigned_values ? digit : static_cast<int>(digit)-1);
                 index/=3U;
             }
             if (unsigned_values) {
