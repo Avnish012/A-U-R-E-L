@@ -29,6 +29,9 @@ internal sealed class ControlWindow : Form
     private readonly Button start = new();
     private readonly Button stop = new();
     private readonly System.Windows.Forms.Timer poll = new() { Interval = 3000 };
+    private readonly System.Windows.Forms.Timer updateTimer = new() { Interval = 6 * 60 * 60 * 1000 };
+    private readonly Label updateInfo = new();
+    private bool updateCheckRunning;
     private string? nodePath;
 
     public ControlWindow()
@@ -41,9 +44,10 @@ internal sealed class ControlWindow : Form
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
         BuildUi();
-        Shown += async (_, _) => { await CheckForUpdates(); await RefreshStatus(); poll.Start(); };
+        Shown += async (_, _) => { LoadUpdateState(); await CheckForUpdates(); await RefreshStatus(); poll.Start(); updateTimer.Start(); };
         FormClosing += async (_, e) => { if (await IsHealthy()) { e.Cancel = true; MessageBox.Show("Arrête AUREL Media avant de fermer AUREL Control. Tu peux réduire cette fenêtre : le serveur restera surveillé et ses journaux seront enregistrés.", "Serveur encore actif", MessageBoxButtons.OK, MessageBoxIcon.Information); } };
-        FormClosed += (_, _) => { poll.Stop(); http.Dispose(); };
+        FormClosed += (_, _) => { poll.Stop(); updateTimer.Stop(); http.Dispose(); };
+        updateTimer.Tick += async (_, _) => await CheckForUpdates();
         poll.Tick += async (_, _) => await RefreshStatus();
     }
 
@@ -70,7 +74,8 @@ internal sealed class ControlWindow : Form
         state.Text = "Vérification du serveur…"; state.Font = new Font("Segoe UI Semibold", 17); state.ForeColor = Color.FromArgb(235, 239, 247); state.AutoSize = true; state.Location = new Point(22, 42);
         detail.Text = "http://127.0.0.1:8096"; detail.Font = new Font("Segoe UI", 9); detail.ForeColor = Color.FromArgb(157, 169, 190); detail.AutoSize = true; detail.Location = new Point(24, 82);
         var dot = new Label { Text = "●", Font = new Font("Segoe UI", 14), ForeColor = Color.FromArgb(157, 169, 190), AutoSize = true, Location = new Point(780, 45) };
-        statusPanel.Resize += (_, _) => dot.Left = statusPanel.ClientSize.Width - dot.Width - 22; statusPanel.Controls.AddRange(new Control[] { eyebrow, state, detail, dot }); layout.Controls.Add(statusPanel, 0, 1);
+        statusPanel.Resize += (_, _) => dot.Left = statusPanel.ClientSize.Width - dot.Width - 22; updateInfo.Text = "Mise à jour : vérification au démarrage"; updateInfo.Font = new Font("Segoe UI", 8.5f); updateInfo.ForeColor = Color.FromArgb(157, 169, 190); updateInfo.AutoSize = true; updateInfo.Location = new Point(24, 108);
+        statusPanel.Controls.AddRange(new Control[] { eyebrow, state, detail, updateInfo, dot }); layout.Controls.Add(statusPanel, 0, 1);
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Padding = new Padding(0, 16, 0, 0), BackColor = BackColor };
         start.Text = "▶   Démarrer"; start.Width = 150; start.Height = 46; start.BackColor = Color.FromArgb(235, 238, 245); start.ForeColor = Color.FromArgb(20, 23, 31); start.Font = new Font("Segoe UI Semibold", 9.5f); start.FlatAppearance.BorderSize = 0; start.Click += async (_, _) => await StartServer();
         stop.Text = "■   Arrêter"; stop.Click += async (_, _) => await StopServer();
@@ -102,9 +107,35 @@ internal sealed class ControlWindow : Form
         private string PidInfo => Path.Combine(dataDir, "control-process.json");
     private string StdOut => Path.Combine(dataDir, "server.log");
     private string StdErr => Path.Combine(dataDir, "server-error.log");
+    private string UpdateStateFile => Path.Combine(dataDir, "update-status.json");
+
+    private void SaveUpdateState(string status, string message, string version = "")
+    {
+        try
+        {
+            Directory.CreateDirectory(dataDir);
+            var record = new { status, message, version, checkedAt = DateTimeOffset.UtcNow };
+            File.WriteAllText(UpdateStateFile, JsonSerializer.Serialize(record, new JsonSerializerOptions { WriteIndented = true }));
+            updateInfo.Text = "Mise à jour : " + message;
+        }
+        catch (Exception ex) { Log("Impossible d'enregistrer l'état de mise à jour : " + ex.Message); }
+    }
+
+    private void LoadUpdateState()
+    {
+        try
+        {
+            if (!File.Exists(UpdateStateFile)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(UpdateStateFile));
+            if (doc.RootElement.TryGetProperty("message", out var message)) updateInfo.Text = "Mise à jour : " + message.GetString();
+        }
+        catch { updateInfo.Text = "Mise à jour : état précédent illisible"; }
+    }
 
     private async Task CheckForUpdates()
     {
+        if (updateCheckRunning) return;
+        updateCheckRunning = true;
         try
         {
             Log("Recherche automatique des mises à jour GitHub…");
@@ -112,7 +143,7 @@ internal sealed class ControlWindow : Form
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AUREL-Control-Updater/1.0");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             using var response = await client.GetAsync("https://api.github.com/repos/Avnish012/A-U-R-E-L/releases/latest");
-            if (response.StatusCode == HttpStatusCode.NotFound) { Log("Aucune version publiée sur GitHub pour le moment."); return; }
+            if (response.StatusCode == HttpStatusCode.NotFound) { Log("Aucune version publiée sur GitHub pour le moment."); SaveUpdateState("unavailable", "aucune version publiée"); return; }
             response.EnsureSuccessStatusCode();
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var release = document.RootElement;
@@ -121,19 +152,28 @@ internal sealed class ControlWindow : Form
             if (!Version.TryParse(latestText, out var latest) || !Version.TryParse(Application.ProductVersion.Split('+')[0], out var current))
             {
                 Log("Version GitHub ou version installée illisible : mise à jour ignorée.");
+                SaveUpdateState("error", "version impossible à vérifier");
                 return;
             }
             latest = new Version(latest.Major, latest.Minor, Math.Max(0, latest.Build));
             current = new Version(current.Major, current.Minor, Math.Max(0, current.Build));
-            if (latest <= current) { Log("AUREL Media est à jour (version " + current + ")."); return; }
+            if (latest <= current) { Log("AUREL Media est à jour (version " + current + ")."); SaveUpdateState("up-to-date", "à jour · v" + current, current.ToString()); return; }
             var asset = release.GetProperty("assets").EnumerateArray()
                 .FirstOrDefault(a => (a.GetProperty("name").GetString() ?? "").StartsWith("AUREL-Media-Setup-", StringComparison.OrdinalIgnoreCase)
                     && (a.GetProperty("name").GetString() ?? "").EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
-            if (asset.ValueKind == JsonValueKind.Undefined) { Log("Une nouvelle version existe, mais son installateur n'est pas encore disponible."); return; }
+            if (asset.ValueKind == JsonValueKind.Undefined) { Log("Une nouvelle version existe, mais son installateur n'est pas encore disponible."); SaveUpdateState("pending", "nouvelle version disponible · installateur absent", latest.ToString()); return; }
             var downloadUrl = asset.GetProperty("browser_download_url").GetString();
             if (string.IsNullOrWhiteSpace(downloadUrl) || !downloadUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Adresse de téléchargement GitHub non valide.");
+            var digest = asset.TryGetProperty("digest", out var digestElement) ? digestElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(digest) || !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            {
+                Log("GitHub ne fournit pas d'empreinte SHA-256 pour cet installateur : installation refusée par sécurité.");
+                SaveUpdateState("error", "empreinte SHA-256 absente · installation refusée", latest.ToString());
+                return;
+            }
             Log("Nouvelle version " + latest + " trouvée. Téléchargement automatique…");
+            SaveUpdateState("downloading", "téléchargement de v" + latest, latest.ToString());
             var installerPath = Path.Combine(Path.GetTempPath(), "AUREL-Media-Setup-" + latest + ".exe");
             using (var download = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead))
             {
@@ -144,6 +184,17 @@ internal sealed class ControlWindow : Form
             }
             if (!File.Exists(installerPath) || new FileInfo(installerPath).Length < 1024 * 1024)
                 throw new InvalidOperationException("Le fichier d'installation téléchargé est incomplet.");
+            await using (var verifyStream = File.OpenRead(installerPath))
+            {
+                var actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(verifyStream));
+                var expected = digest["sha256:".Length..].Trim();
+                if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("L'empreinte SHA-256 de l'installateur ne correspond pas à celle publiée par GitHub.");
+            }
+            Log("Téléchargement vérifié : empreinte SHA-256 correcte.");
+            SaveUpdateState("verified", "téléchargement vérifié · v" + latest, latest.ToString());
+            Log("Sauvegarde des données avant la mise à jour…");
+            await RunBackup();
             if (await IsHealthy())
             {
                 await StopServer();
@@ -154,7 +205,8 @@ internal sealed class ControlWindow : Form
                 }
             }
             Log("Installation de la mise à jour " + latest + "…");
-            Process.Start(new ProcessStartInfo(installerPath, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS")
+            SaveUpdateState("installing", "installation de v" + latest + " en cours", latest.ToString());
+            Process.Start(new ProcessStartInfo(installerPath, "/VERYSILENT /SUPPRESSMSGBOXES /RESTARTAPPLICATIONS /CLOSEAPPLICATIONS")
             {
                 UseShellExecute = true,
                 WorkingDirectory = Path.GetDirectoryName(installerPath)!
@@ -163,8 +215,10 @@ internal sealed class ControlWindow : Form
         }
         catch (Exception ex)
         {
-            Log("Vérification des mises à jour impossible : " + ex.Message);
+            Log("Vérification / mise à jour impossible : " + ex.Message);
+            SaveUpdateState("error", "échec · " + ex.Message);
         }
+        finally { updateCheckRunning = false; }
     }
 
     private async Task<bool> IsHealthy()
