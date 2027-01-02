@@ -1,3 +1,12 @@
+## Version 0.22.0 — décodage des résidus FLAC
+
+- Ajout du décodage des résidus FLAC avec les méthodes Rice-4 et Rice-5.
+- Prise en charge du codage d'échappement (valeurs signées de largeur fixe), du découpage en partitions et de l'exclusion des échantillons prédicteurs.
+- Contrôles des méthodes réservées, des partitions incompatibles, des entrées tronquées et des codes unary excessifs.
+- Tests dédiés pour Rice, échappement signé et paramètres invalides.
+
+**Limite :** cette étape produit les résidus entiers, pas encore les échantillons audio finaux. Le parseur des sous-trames doit encore lire les échantillons warm-up, appliquer les prédicteurs fixes/LPC et reconstruire les canaux avant la conversion PCM.
+
 ## Version 0.21.1 — analyseur d'en-têtes de trames FLAC
 
 - Ajout d'un analyseur natif des en-têtes de trames FLAC : numéro de trame/échantillon, mode de blocage, taille du bloc, fréquence, affectation des canaux et profondeur sonore.
