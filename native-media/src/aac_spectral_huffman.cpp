@@ -257,6 +257,27 @@ constexpr std::array<Entry, 81> kCodebook3{{
     {0x7ffa,15,80}
 }};
 
+// ISO/IEC 13818-7:2004, Annex A, Table A.5 (unsigned quadruplets).
+constexpr std::array<Entry, 81> kCodebook4{{
+    {0x7,4,0},{0x16,5,1},{0xf6,8,2},{0x18,5,3},{0x8,4,4},
+    {0xef,8,5},{0x1ef,9,6},{0xf3,8,7},{0x7f8,11,8},{0x19,5,9},
+    {0x17,5,10},{0xed,8,11},{0x15,5,12},{0x1,4,13},{0xe2,8,14},
+    {0xf0,8,15},{0x70,7,16},{0x3f0,10,17},{0x1ee,9,18},{0xf1,8,19},
+    {0x7fa,11,20},{0xee,8,21},{0xe4,8,22},{0x3f2,10,23},{0x7f6,11,24},
+    {0x3ef,10,25},{0x7fd,11,26},{0x5,4,27},{0x14,5,28},{0xf2,8,29},
+    {0x9,4,30},{0x4,4,31},{0xe5,8,32},{0xf4,8,33},{0xe8,8,34},
+    {0x3f4,10,35},{0x6,4,36},{0x2,4,37},{0xe7,8,38},{0x3,4,39},
+    {0x0,4,40},{0x6b,7,41},{0xe3,8,42},{0x69,7,43},{0x1f3,9,44},
+    {0xeb,8,45},{0xe6,8,46},{0x3f6,10,47},{0x6e,7,48},{0x6a,7,49},
+    {0x1f4,9,50},{0x3ec,10,51},{0x1f0,9,52},{0x3f9,10,53},{0xf5,8,54},
+    {0xec,8,55},{0x7fb,11,56},{0xea,8,57},{0x6f,7,58},{0x3f7,10,59},
+    {0x7f9,11,60},{0x3f3,10,61},{0xfff,12,62},{0xe9,8,63},{0x6d,7,64},
+    {0x3f8,10,65},{0x6c,7,66},{0x68,7,67},{0x1f5,9,68},{0x3ee,10,69},
+    {0x1f2,9,70},{0x7f4,11,71},{0x7f7,11,72},{0x3f1,10,73},{0xffe,12,74},
+    {0x3ed,10,75},{0x1f1,9,76},{0x7f5,11,77},{0x7fe,11,78},{0x3f5,10,79},
+    {0x7fc,11,80}
+}};
+
 template <std::size_t N>
 constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
     for (std::size_t i=0;i<table.size();++i) {
@@ -274,6 +295,7 @@ constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
 static_assert(valid_table(kCodebook1), "AAC spectral codebook 1 must be prefix-free");
 static_assert(valid_table(kCodebook2), "AAC spectral codebook 2 must be prefix-free");
 static_assert(valid_table(kCodebook3), "AAC spectral codebook 3 must be prefix-free");
+static_assert(valid_table(kCodebook4), "AAC spectral codebook 4 must be prefix-free");
 
 template <std::size_t N>
 AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table, bool unsigned_values=false) noexcept {
@@ -313,6 +335,7 @@ AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::ui
     if (codebook==1U) return decode_quad(bits,kCodebook1);
     if (codebook==2U) return decode_quad(bits,kCodebook2);
     if (codebook==3U) return decode_quad(bits,kCodebook3,true);
+    if (codebook==4U) return decode_quad(bits,kCodebook4,true);
     return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
 }
 }
