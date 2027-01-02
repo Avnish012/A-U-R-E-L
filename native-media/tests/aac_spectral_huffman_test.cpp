@@ -2,7 +2,8 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
-namespace { int fail(int code) { std::fprintf(stderr, "AAC spectral Huffman test failed at check %d\\n", code); return code; } }
+namespace { int fail(int code) { std::fprintf(stderr, "AAC spectral Huffman test failed at check %d\
+", code); return code; } }
 int main() {
     using namespace aurel::codec;
     const std::array<std::uint8_t,2> zero_bits{0x00U,0x00U};
@@ -105,5 +106,12 @@ int main() {
         AacSpectralHuffmanStatus::truncated ||
         book7_truncated_reader.bit_position()!=0U) return fail(15);
 
-    const std::array<std::uint8_t,1> book8_zero_bits{0x70U};\n    AacBitReader book8_zero_reader(book8_zero_bits);\n    const auto book8_zero=decode_aac_spectral_huffman(book8_zero_reader,8U);\n    if (book8_zero.status!=AacSpectralHuffmanStatus::success ||\n        book8_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||\n        book8_zero_reader.bit_position()!=5U) return fail(16);\n\n    return 0;
+    const std::array<std::uint8_t,1> book8_zero_bits{0x70U};
+    AacBitReader book8_zero_reader(book8_zero_bits);
+    const auto book8_zero=decode_aac_spectral_huffman(book8_zero_reader,8U);
+    if (book8_zero.status!=AacSpectralHuffmanStatus::success ||
+        book8_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book8_zero_reader.bit_position()!=5U) return fail(16);
+
+    return 0;
 }
