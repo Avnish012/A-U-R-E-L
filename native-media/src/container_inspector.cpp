@@ -171,6 +171,7 @@ void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t en
       if(track->kind==TrackKind::video){track->width=(std::uint32_t(e[32])<<8U)|e[33];track->height=(std::uint32_t(e[34])<<8U)|e[35];}
       if(track->kind==TrackKind::audio){
        track->channels=(std::uint32_t(e[24])<<8U)|e[25];
+       track->bits_per_sample=(std::uint32_t(e[26])<<8U)|e[27];
        const auto rate_fixed=u32(e.data()+32);track->sample_rate=static_cast<double>(rate_fixed)/65536.0;
       }
      }
@@ -218,6 +219,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
       case 0xBA:track->height=static_cast<std::uint32_t>(num);break;
       case 0x9F:track->channels=static_cast<std::uint32_t>(num);break;
+      case 0x6264:track->bits_per_sample=static_cast<std::uint32_t>(num);break;
       case 0xB5:track->sample_rate=float_value(v);break;
       case 0x88:track->is_default=num!=0;break;
       default:break;
