@@ -1,3 +1,12 @@
+## Version 0.30.0 — analyseur des en-têtes ICS AAC-LC
+
+- Ajout d'un analyseur borné des informations ICS AAC-LC : séquence de fenêtres, forme de fenêtre, nombre maximal de bandes scalefactor et regroupement des huit fenêtres courtes.
+- Reconstruction des longueurs de groupes de fenêtres à partir des sept bits de regroupement, avec validation du bit réservé.
+- Le bitstream est lu directement par le lecteur borné existant ; les données tronquées sont signalées sans lecture hors limites.
+- Les flux qui activent la prédiction sont explicitement signalés comme non pris en charge à cette étape.
+- Tests dédiés pour les fenêtres longues, les fenêtres courtes et leurs groupes, le bit réservé, la troncature et la prédiction non prise en charge.
+- **Limite :** ce composant ne parse que l'en-tête ICS. Les éléments SCE/CPE complets, les sections, facteurs d'échelle, données spectrales Huffman, IMDCT et la sortie audio AAC restent à construire. Aucun son AAC n'est encore décodé.
+
 ## Version 0.29.0 — analyseur des éléments de trame AAC
 
 - Ajout d'un parseur C++ natif borné des éléments de premier niveau de `raw_data_block`.
