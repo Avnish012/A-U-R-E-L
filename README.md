@@ -639,7 +639,12 @@ Le moteur multimédia tiers et ses appels ont été retirés du serveur et de l�
 - Le grand visuel utilise maintenant un cadrage panoramique qui remplit la bannière, au lieu de laisser des zones vides autour de l'image.
 - Ajout de dégradés sombres, d'ombres douces et d'une légère harmonisation des couleurs sur les bords pour fondre l'image dans le fond de l'accueil, sur ordinateur et mobile.
 
-# AUREL Media\n\n## Moteur multimédia natif — AAC spectral Huffman\n- Codebooks spectraux 1 à 8 disponibles : quadruplets signés/non signés et paires signées/non signées selon la table AAC.\n- Codebook 8 ajouté depuis la Table A.9 de l’ISO/IEC 13818-7:2004, avec vérification de préfixe et test du couple nul.\n- Les codebooks 9 à 11 et les étapes restantes du décodeur AAC sont encore à implémenter ; cela ne constitue pas encore un décodeur AAC complet.\n
+## Moteur multimédia natif — AAC spectral Huffman
+- Codebooks spectraux 1 à 11 intégrés : quadruplets signés/non signés et paires signées/non signées.
+- Codebooks 7 à 10 utilisent les tables de paires non signées et leurs bits de signe ; le codebook 11 gère aussi les valeurs d'échappement jusqu'à 8191.
+- Vérifications de préfixe à la compilation et tests ciblés des tables et de la séquence d'échappement.
+- Cette étape couvre le décodage Huffman spectral uniquement. L'inverse quantification, le traitement stéréo, TNS, l'IMDCT et la reconstruction/sortie audio restent à compléter : AUREL ne possède donc pas encore un décodeur AAC complet.
+
 
 ## Version 1.6.2 — Vignettes réellement horizontales
 - Retour des cartes d'accueil au format panoramique 16:9, plus larges que hautes.
