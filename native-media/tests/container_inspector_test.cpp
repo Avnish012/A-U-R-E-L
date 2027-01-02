@@ -36,7 +36,7 @@ int main(){
   ebml(entry,{0xD7},{0x01}); // TrackNumber
   ebml(entry,{0x83},{0x02}); // TrackType: audio
   ebml(entry,{0x86},{'A','_','A','A','C'}); // CodecID
-  ebml(entry,{0x63,0xA2},{0xF0,0x00,0x7A,0x11}); // CodecPrivate bytes
+  ebml(entry,{0x63,0xA2},{0x12,0x10}); // AAC-LC 44.1 kHz stereo AudioSpecificConfig
   ebml(entry,{0x22,0xB5,0x9D},{'e','n','g'}); // LanguageIETF
   std::vector<std::uint8_t> audio;ebml(audio,{0x9F},{0x02}); // Channels
   ebml(audio,{0xB5},{0x46,0x6A,0x60,0x00}); // 15000.0 Hz float32
@@ -63,7 +63,7 @@ int main(){
    aurel::io::FileReader f(mkv_path);const auto m=aurel::container::inspect_media(f);
    if(!m||m->tracks.size()!=2){std::cerr<<"MKV track count/container mismatch\\n";++failed;}
    else {const auto& x=m->tracks[0];const auto& y=m->tracks[1];
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||x.codec_private_data!=std::vector<std::uint8_t>{0xF0,0x00,0x7A,0x11}||
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="A_AAC"||x.number!=1||x.channels!=2||x.language!="eng"||x.sample_rate<14999.0||x.sample_rate>15001.0||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
        y.kind!=aurel::container::TrackKind::video||y.codec!="V_MPEG4/ISO/AVC"||y.number!=2||y.width!=1920||y.height!=1080||m->duration_ms!=120000)++failed;}
   }
 
@@ -75,7 +75,7 @@ int main(){
   std::vector<std::uint8_t> sample(28,0);sample[16]=0;sample[17]=2;const std::uint32_t rate=48000U<<16U;
   sample[24]=static_cast<std::uint8_t>(rate>>24U);sample[25]=static_cast<std::uint8_t>(rate>>16U);sample[26]=static_cast<std::uint8_t>(rate>>8U);sample[27]=static_cast<std::uint8_t>(rate);
   const auto dfla=mp4box("dfLa",{0,0,0,0,0xF8,0x00,0x10,0x00});
-  auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",join({sample,dfla}))}));
+  auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",join({sample,esds}))}));
   const auto stsz=mp4box("stsz",{0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,4,0,0,0,3});
   const auto stsc=mp4box("stsc",{0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,1});
   const auto stts=mp4box("stts",{0,0,0,0,0,0,0,1,0,0,0,2,0,0,3,232});
@@ -101,7 +101,7 @@ int main(){
    else {const auto& x=m->tracks[0];
     const auto first=x.mp4_samples?x.mp4_samples->locate(0):std::nullopt;
     const auto second=x.mp4_samples?x.mp4_samples->locate(1):std::nullopt;
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0||x.codec_private_data!=std::vector<std::uint8_t>{0,0,0,0,0xF8,0x00,0x10,0x00}||
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
        !x.mp4_samples||x.mp4_samples->sample_count!=2||!first||!second||
        first->offset!=mdat_payload_offset||first->size!=4||first->dts!=0||first->duration!=1000||!first->is_sync||
        second->offset!=mdat_payload_offset+4U||second->size!=3||second->dts!=1000||second->duration!=1000||second->is_sync)++failed;}
