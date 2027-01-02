@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.25.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.26.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -16,6 +16,7 @@ add_library(aurel_media
   src/pcm_s16le_decoder.cpp
   src/pcm_integer_decoder.cpp
   src/pcm_float_decoder.cpp
+  src/aac_audio_specific_config.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
@@ -71,6 +72,9 @@ if(BUILD_TESTING)
  add_executable(aurel-pcm-float-tests tests/pcm_float_decoder_test.cpp)
  target_link_libraries(aurel-pcm-float-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-float-tests COMMAND aurel-pcm-float-tests)
+ add_executable(aurel-aac-config-tests tests/aac_audio_specific_config_test.cpp)
+ target_link_libraries(aurel-aac-config-tests PRIVATE aurel_media)
+ add_test(NAME aurel-aac-config-tests COMMAND aurel-aac-config-tests)
  add_executable(aurel-pcm-s16le-tests tests/pcm_s16le_decoder_test.cpp)
  target_link_libraries(aurel-pcm-s16le-tests PRIVATE aurel_media)
  add_test(NAME aurel-pcm-s16le-tests COMMAND aurel-pcm-s16le-tests)
