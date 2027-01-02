@@ -1,3 +1,9 @@
+## Version 0.23.4 — correction des fixtures de résidus FLAC
+
+- Les tests de sous-trames à prédicteur fixe et LPC incluent maintenant le champ obligatoire du paramètre Rice après la méthode et l'ordre de partition.
+- Le test précédent échouait parce que les bits du code Rice étaient lus à la place de ce champ ; la correction porte sur les données de test, pas sur le décodeur.
+- Nouvelle validation CI requise sur Linux et Windows.
+
 ## Version 0.23.3 — correction du test FLAC Rice-0
 
 - Correction du générateur de fixture du test de sous-trame FLAC : un paramètre Rice `k=0` ne contient aucun bit de reste. Le test ajoutait à tort un bit supplémentaire, ce qui décalait les résidus et provoquait l'échec du prédicteur fixe.
