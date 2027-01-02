@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.22.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.23.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -17,6 +17,7 @@ add_library(aurel_media
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
+  src/flac_subframe_decoder.cpp
   src/pcm_audio_pipeline.cpp
   src/pcm_audio_playback_session.cpp
   src/audio_sample_clock.cpp
@@ -73,6 +74,9 @@ if(BUILD_TESTING)
  add_executable(aurel-flac-residual-decoder-tests tests/flac_residual_decoder_test.cpp)
  target_link_libraries(aurel-flac-residual-decoder-tests PRIVATE aurel_media)
  add_test(NAME aurel-flac-residual-decoder-tests COMMAND aurel-flac-residual-decoder-tests)
+ add_executable(aurel-flac-subframe-decoder-tests tests/flac_subframe_decoder_test.cpp)
+ target_link_libraries(aurel-flac-subframe-decoder-tests PRIVATE aurel_media)
+ add_test(NAME aurel-flac-subframe-decoder-tests COMMAND aurel-flac-subframe-decoder-tests)
  add_executable(aurel-audio-output-contract-tests tests/audio_output_contract_test.cpp)
  target_link_libraries(aurel-audio-output-contract-tests PRIVATE aurel_media)
  add_test(NAME aurel-audio-output-contract-tests COMMAND aurel-audio-output-contract-tests)
