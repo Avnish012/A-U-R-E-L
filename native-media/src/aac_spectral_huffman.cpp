@@ -278,6 +278,175 @@ constexpr std::array<Entry, 81> kCodebook4{{
     {0x7fc,11,80}
 }};
 
+
+// ISO/IEC 13818-7:2004 Annex A, Tables A.6 and A.7 (signed pairs).
+constexpr std::array<Entry,81> kCodebook5{{
+    {0x1fff,13,0},
+    {0xff7,12,1},
+    {0x7f4,11,2},
+    {0x7e8,11,3},
+    {0x3f1,10,4},
+    {0x7ee,11,5},
+    {0x7f9,11,6},
+    {0xff8,12,7},
+    {0x1ffd,13,8},
+    {0xffd,12,9},
+    {0x7f1,11,10},
+    {0x3e8,10,11},
+    {0x1e8,9,12},
+    {0xf0,8,13},
+    {0x1ec,9,14},
+    {0x3ee,10,15},
+    {0x7f2,11,16},
+    {0xffa,12,17},
+    {0xff4,12,18},
+    {0x3ef,10,19},
+    {0x1f2,9,20},
+    {0xe8,8,21},
+    {0x70,7,22},
+    {0xec,8,23},
+    {0x1f0,9,24},
+    {0x3ea,10,25},
+    {0x7f3,11,26},
+    {0x7eb,11,27},
+    {0x1eb,9,28},
+    {0xea,8,29},
+    {0x1a,5,30},
+    {0x8,4,31},
+    {0x19,5,32},
+    {0xee,8,33},
+    {0x1ef,9,34},
+    {0x7ed,11,35},
+    {0x3f0,10,36},
+    {0xf2,8,37},
+    {0x73,7,38},
+    {0xb,4,39},
+    {0x0,1,40},
+    {0xa,4,41},
+    {0x71,7,42},
+    {0xf3,8,43},
+    {0x7e9,11,44},
+    {0x7ef,11,45},
+    {0x1ee,9,46},
+    {0xef,8,47},
+    {0x18,5,48},
+    {0x9,4,49},
+    {0x1b,5,50},
+    {0xeb,8,51},
+    {0x1e9,9,52},
+    {0x7ec,11,53},
+    {0x7f6,11,54},
+    {0x3eb,10,55},
+    {0x1f3,9,56},
+    {0xed,8,57},
+    {0x72,7,58},
+    {0xe9,8,59},
+    {0x1f1,9,60},
+    {0x3ed,10,61},
+    {0x7f7,11,62},
+    {0xff6,12,63},
+    {0x7f0,11,64},
+    {0x3e9,10,65},
+    {0x1ed,9,66},
+    {0xf1,8,67},
+    {0x1ea,9,68},
+    {0x3ec,10,69},
+    {0x7f8,11,70},
+    {0xff9,12,71},
+    {0x1ffc,13,72},
+    {0xffc,12,73},
+    {0xff5,12,74},
+    {0x7ea,11,75},
+    {0x3f3,10,76},
+    {0x3f2,10,77},
+    {0x7f5,11,78},
+    {0xffb,12,79},
+    {0x1ffe,13,80}
+}};
+constexpr std::array<Entry,81> kCodebook6{{
+    {0x7fe,11,0},
+    {0x3fd,10,1},
+    {0x1f1,9,2},
+    {0x1eb,9,3},
+    {0x1f4,9,4},
+    {0x1ea,9,5},
+    {0x1f0,9,6},
+    {0x3fc,10,7},
+    {0x7fd,11,8},
+    {0x3f6,10,9},
+    {0x1e5,9,10},
+    {0xea,8,11},
+    {0x6c,7,12},
+    {0x71,7,13},
+    {0x68,7,14},
+    {0xf0,8,15},
+    {0x1e6,9,16},
+    {0x3f7,10,17},
+    {0x1f3,9,18},
+    {0xef,8,19},
+    {0x32,6,20},
+    {0x27,6,21},
+    {0x28,6,22},
+    {0x26,6,23},
+    {0x31,6,24},
+    {0xeb,8,25},
+    {0x1f7,9,26},
+    {0x1e8,9,27},
+    {0x6f,7,28},
+    {0x2e,6,29},
+    {0x8,4,30},
+    {0x4,4,31},
+    {0x6,4,32},
+    {0x29,6,33},
+    {0x6b,7,34},
+    {0x1ee,9,35},
+    {0x1ef,9,36},
+    {0x72,7,37},
+    {0x2d,6,38},
+    {0x2,4,39},
+    {0x0,4,40},
+    {0x3,4,41},
+    {0x2f,6,42},
+    {0x73,7,43},
+    {0x1fa,9,44},
+    {0x1e7,9,45},
+    {0x6e,7,46},
+    {0x2b,6,47},
+    {0x7,4,48},
+    {0x1,4,49},
+    {0x5,4,50},
+    {0x2c,6,51},
+    {0x6d,7,52},
+    {0x1ec,9,53},
+    {0x1f9,9,54},
+    {0xee,8,55},
+    {0x30,6,56},
+    {0x24,6,57},
+    {0x2a,6,58},
+    {0x25,6,59},
+    {0x33,6,60},
+    {0xec,8,61},
+    {0x1f2,9,62},
+    {0x3f8,10,63},
+    {0x1e4,9,64},
+    {0xed,8,65},
+    {0x6a,7,66},
+    {0x70,7,67},
+    {0x69,7,68},
+    {0x74,7,69},
+    {0xf1,8,70},
+    {0x3fa,10,71},
+    {0x7ff,11,72},
+    {0x3f9,10,73},
+    {0x1f6,9,74},
+    {0x1ed,9,75},
+    {0x1f8,9,76},
+    {0x1e9,9,77},
+    {0x1f5,9,78},
+    {0x3fb,10,79},
+    {0x7fc,11,80}
+}};
+
 template <std::size_t N>
 constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
     for (std::size_t i=0;i<table.size();++i) {
@@ -296,6 +465,8 @@ static_assert(valid_table(kCodebook1), "AAC spectral codebook 1 must be prefix-f
 static_assert(valid_table(kCodebook2), "AAC spectral codebook 2 must be prefix-free");
 static_assert(valid_table(kCodebook3), "AAC spectral codebook 3 must be prefix-free");
 static_assert(valid_table(kCodebook4), "AAC spectral codebook 4 must be prefix-free");
+static_assert(valid_table(kCodebook5), "AAC spectral codebook 5 must be prefix-free");
+static_assert(valid_table(kCodebook6), "AAC spectral codebook 6 must be prefix-free");
 
 template <std::size_t N>
 AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table, bool unsigned_values=false) noexcept {
@@ -330,12 +501,38 @@ AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,
     }
     return {AacSpectralHuffmanStatus::invalid_codeword, {}};
 }
+
+template <std::size_t N>
+AacSpectralHuffmanResult decode_pair_signed(AacBitReader& bits, const std::array<Entry,N>& table) noexcept {
+    AacBitReader candidate = bits;
+    std::uint32_t code=0U;
+    std::uint8_t max_length=0U;
+    for (const auto& entry:table) if (entry.length>max_length) max_length=entry.length;
+    for (std::uint8_t length=1U; length<=max_length; ++length) {
+        std::uint32_t bit{};
+        if (!candidate.read_bits(1U, bit)) return {AacSpectralHuffmanStatus::truncated, {}};
+        code=(code<<1U)|bit;
+        for (const auto& entry:table) {
+            if (entry.length != length || entry.code != code) continue;
+            const auto index=static_cast<int>(entry.index);
+            AacSpectralTuple tuple{};
+            tuple.values[0]=static_cast<std::int16_t>((index % 9)-4);
+            tuple.values[1]=static_cast<std::int16_t>((index / 9)-4);
+            bits=candidate;
+            return {AacSpectralHuffmanStatus::success, tuple};
+        }
+    }
+    return {AacSpectralHuffmanStatus::invalid_codeword, {}};
+}
+
 }
 AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::uint8_t codebook) noexcept {
     if (codebook==1U) return decode_quad(bits,kCodebook1);
     if (codebook==2U) return decode_quad(bits,kCodebook2);
     if (codebook==3U) return decode_quad(bits,kCodebook3,true);
     if (codebook==4U) return decode_quad(bits,kCodebook4,true);
+    if (codebook==5U) return decode_pair_signed(bits,kCodebook5);
+    if (codebook==6U) return decode_pair_signed(bits,kCodebook6);
     return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
 }
 }
