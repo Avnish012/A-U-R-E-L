@@ -3,6 +3,7 @@
 #include "aurel/container/media_packet_queue.hpp"
 #include "aurel/io/file_reader.hpp"
 #include <atomic>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
