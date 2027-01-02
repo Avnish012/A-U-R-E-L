@@ -1,3 +1,9 @@
+## Version 0.40.0 — codebook spectral AAC-LC 7
+
+- Ajout de la table Huffman des paires non signées (LAV=7), avec lecture des bits de signe après le symbole pour chaque coefficient non nul.
+- La validation compile-time vérifie maintenant l’unicité des indices de symbole même lorsque la table est ordonnée par codeword.
+- **Limite :** les codebooks 8–11 (dont l’échappement du 11), l’assemblage des bandes spectrales et le décodage AAC complet restent à faire.
+
 ## Version 0.39.0 — codebooks spectraux AAC-LC 5 et 6
 
 - Ajout des tables Huffman normatives A.6 et A.7 pour les codebooks 5 et 6 (paires signées, 81 symboles chacune).
