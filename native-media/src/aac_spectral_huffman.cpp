@@ -447,6 +447,28 @@ constexpr std::array<Entry,81> kCodebook6{{
     {0x7fc,11,80}
 }};
 
+// ISO/IEC 13818-7:2004 Annex A, Table A.8 (unsigned pairs, LAV=7).
+// Index packs the first coefficient in the low 3 bits and the second in the high 3 bits.
+constexpr std::array<Entry,64> kCodebook7{{
+    {0x0,1,0}, {0x4,3,1}, {0x5,3,8}, {0xC,4,9},
+    {0x34,6,10}, {0x35,6,17}, {0x36,6,2}, {0x37,6,16},
+    {0x70,7,11}, {0x71,7,25}, {0x72,7,18}, {0x73,7,3}, {0x74,7,24},
+    {0xEA,8,26}, {0xEB,8,19}, {0xEC,8,33}, {0xED,8,12},
+    {0xEE,8,41}, {0xEF,8,13}, {0xF0,8,27}, {0xF1,8,34},
+    {0xF2,8,32}, {0xF3,8,4},
+    {0x1E8,9,20}, {0x1E9,9,42}, {0x1EA,9,21}, {0x1EB,9,40},
+    {0x1EC,9,14}, {0x1ED,9,5}, {0x1EE,9,48}, {0x1EF,9,28},
+    {0x1F0,9,43}, {0x1F1,9,35}, {0x1F2,9,29}, {0x1F3,9,50},
+    {0x1F4,9,22}, {0x1F5,9,57},
+    {0x3EC,10,51}, {0x3ED,10,48}, {0x3EE,10,6}, {0x3EF,10,36},
+    {0x3F0,10,15}, {0x3F1,10,44}, {0x3F2,10,23}, {0x3F3,10,37},
+    {0x3F4,10,30}, {0x3F5,10,58}, {0x3F6,10,31}, {0x3F7,10,38},
+    {0x3F8,10,45}, {0x3F9,10,52}, {0x3FA,10,59},
+    {0x7F6,11,7}, {0x7F7,11,56}, {0x7F8,11,46}, {0x7F9,11,53},
+    {0x7FA,11,39}, {0x7FB,11,60}, {0x7FC,11,61}, {0x7FD,11,47},
+    {0xFFC,12,55}, {0xFFD,12,54}, {0xFFE,12,62}, {0xFFF,12,63}
+}};
+
 template <std::size_t N>
 constexpr bool valid_table(const std::array<Entry,N>& table) noexcept {
     for (std::size_t i=0;i<table.size();++i) {
@@ -467,6 +489,7 @@ static_assert(valid_table(kCodebook3), "AAC spectral codebook 3 must be prefix-f
 static_assert(valid_table(kCodebook4), "AAC spectral codebook 4 must be prefix-free");
 static_assert(valid_table(kCodebook5), "AAC spectral codebook 5 must be prefix-free");
 static_assert(valid_table(kCodebook6), "AAC spectral codebook 6 must be prefix-free");
+static_assert(valid_table(kCodebook7), "AAC spectral codebook 7 must be prefix-free");
 
 template <std::size_t N>
 AacSpectralHuffmanResult decode_quad(AacBitReader& bits, const std::array<Entry,N>& table, bool unsigned_values=false) noexcept {
@@ -525,6 +548,36 @@ AacSpectralHuffmanResult decode_pair_signed(AacBitReader& bits, const std::array
     return {AacSpectralHuffmanStatus::invalid_codeword, {}};
 }
 
+template <std::size_t N>
+AacSpectralHuffmanResult decode_pair_unsigned(AacBitReader& bits, const std::array<Entry,N>& table, std::uint8_t lav) noexcept {
+    AacBitReader candidate = bits;
+    std::uint32_t code=0U;
+    std::uint8_t max_length=0U;
+    for (const auto& entry:table) if (entry.length>max_length) max_length=entry.length;
+    for (std::uint8_t length=1U; length<=max_length; ++length) {
+        std::uint32_t bit{};
+        if (!candidate.read_bits(1U, bit)) return {AacSpectralHuffmanStatus::truncated, {}};
+        code=(code<<1U)|bit;
+        for (const auto& entry:table) {
+            if (entry.length != length || entry.code != code) continue;
+            const auto radix=static_cast<int>(lav)+1;
+            const auto index=static_cast<int>(entry.index);
+            AacSpectralTuple tuple{};
+            tuple.values[0]=static_cast<std::int16_t>(index % radix);
+            tuple.values[1]=static_cast<std::int16_t>(index / radix);
+            for (std::size_t i=0;i<2U;++i) {
+                if (tuple.values[i]==0) continue;
+                std::uint32_t sign{};
+                if (!candidate.read_bits(1U,sign)) return {AacSpectralHuffmanStatus::truncated,{}};
+                if (sign!=0U) tuple.values[i]=static_cast<std::int16_t>(-tuple.values[i]);
+            }
+            bits=candidate;
+            return {AacSpectralHuffmanStatus::success,tuple};
+        }
+    }
+    return {AacSpectralHuffmanStatus::invalid_codeword,{}};
+}
+
 }
 AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::uint8_t codebook) noexcept {
     if (codebook==1U) return decode_quad(bits,kCodebook1);
@@ -533,6 +586,7 @@ AacSpectralHuffmanResult decode_aac_spectral_huffman(AacBitReader& bits, std::ui
     if (codebook==4U) return decode_quad(bits,kCodebook4,true);
     if (codebook==5U) return decode_pair_signed(bits,kCodebook5);
     if (codebook==6U) return decode_pair_signed(bits,kCodebook6);
+    if (codebook==7U) return decode_pair_unsigned(bits,kCodebook7,7U);
     return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
 }
 }
