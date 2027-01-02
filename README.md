@@ -1,3 +1,10 @@
+## Version 0.33.0 — parseur AAC-LC des sections spectrales
+
+- Ajout d'un parseur borné de `section_data()` pour les fenêtres longues et courtes : largeur des longueurs de section adaptée à la séquence de fenêtres, extensions de longueur, groupes de fenêtres et affectation des codebooks par bande.
+- Les codebooks réservés (12 à 15) et les longueurs qui dépassent `max_sfb` sont rejetés ; les entrées tronquées sont signalées explicitement.
+- Tests dédiés pour sections longues, groupes courts, codebook 11, codebook réservé, troncature et dépassement.
+- **Limite actuelle :** ce composant ne décode pas encore les scalefactors, TNS, prédiction, coefficients Huffman ni le son AAC. Il n'est pas encore raccordé au parcours complet SCE/CPE du raw_data_block. Aucun moteur tiers n'est utilisé.
+
 ## Pont natif C++ ↔ serveur — inspection réelle des pistes
 
 - Le binaire `aurel-media-inspect` expose désormais un mode `--json` pour renvoyer les métadonnées MP4/Matroska (conteneur, durée, pistes, codecs, langues, dimensions, canaux et échantillons MP4).
