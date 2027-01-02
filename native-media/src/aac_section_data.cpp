@@ -5,14 +5,17 @@ namespace aurel::codec {
 AacSectionDataResult
 parse_aac_lc_section_data(AacBitReader& bits, const AacIcsInfo& ics) noexcept {
     AacSectionDataResult result{};
-    if (ics.window_group_count == 0U || ics.window_group_count > 8U ||
-        ics.max_sfb > 64U) {
+    const bool short_window = ics.window_sequence == 2U;
+    const unsigned max_allowed_sfb = short_window ? 15U : 51U;
+    if (ics.window_sequence > 3U || ics.window_group_count == 0U ||
+        ics.window_group_count > 8U || ics.max_sfb > max_allowed_sfb ||
+        (!short_window && ics.window_group_count != 1U)) {
         result.status = AacSectionDataStatus::invalid_ics;
         return result;
     }
     result.data.window_group_count = ics.window_group_count;
     result.data.max_sfb = ics.max_sfb;
-    const unsigned length_bits = ics.window_sequence == 2U ? 3U : 5U;
+    const unsigned length_bits = short_window ? 3U : 5U;
     const std::uint32_t escape_value = (1U << length_bits) - 1U;
 
     for (unsigned group = 0; group < ics.window_group_count; ++group) {
