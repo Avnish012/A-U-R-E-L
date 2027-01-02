@@ -1,3 +1,11 @@
+## Version 0.31.0 — préfixe des éléments audio AAC-LC SCE
+
+- Ajout d'un parseur borné du début d'un élément Single Channel Element (SCE) : identifiant d'instance, `global_gain` et en-tête ICS.
+- Réutilisation de l'analyseur ICS AAC-LC de la version 0.30.0 ; les paramètres de fenêtres et de groupes sont retournés dans une structure typée.
+- Les données tronquées et les fonctions ICS non prises en charge sont distinguées explicitement.
+- Tests dédiés pour un SCE long valide, les données vides/tronquées et la prédiction non prise en charge.
+- **Limite :** le parseur s'arrête après l'en-tête ICS. Il ne consomme pas encore les sections, facteurs d'échelle, outils de canal ni données spectrales. Le SCE n'est donc pas encore intégré au parcours complet de `raw_data_block` et aucun son AAC n'est décodé.
+
 ## Version 0.30.0 — analyseur des en-têtes ICS AAC-LC
 
 - Ajout d'un analyseur borné des informations ICS AAC-LC : séquence de fenêtres, forme de fenêtre, nombre maximal de bandes scalefactor et regroupement des huit fenêtres courtes.
