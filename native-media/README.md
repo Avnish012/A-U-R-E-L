@@ -1,3 +1,10 @@
+## Version 0.38.0 — quatrième codebook spectral AAC-LC
+
+- Ajout du codebook spectral AAC-LC numéro 4, avec quadruplets non signés et lecture d'un bit de signe pour chaque coefficient non nul.
+- Table de 81 symboles ajoutée depuis la table normative A.5 d'ISO/IEC 13818-7:2004 ; validation à la compilation de l'ordre des indices et de l'absence de préfixes ambigus.
+- Tests du symbole nul et d'un quadruplet avec trois coefficients positifs ; les codebooks non encore implémentés restent refusés.
+- **Limite :** les codebooks 5–11 (dont les paires et le codebook à échappement), l'assemblage complet des bandes spectrales, l'inverse quantification, l'IMDCT, le fenêtrage et la sortie audio AAC restent à réaliser. Aucun son AAC complet n'est encore décodé.
+
 ## Version 0.37.0 — troisième codebook spectral AAC-LC
 
 - Ajout du codebook spectral AAC-LC numéro 3 : quadruplets non signés, avec lecture d'un bit de signe pour chaque coefficient non nul.
