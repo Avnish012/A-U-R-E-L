@@ -18,11 +18,16 @@ public:
         samples.insert(samples.end(), values.begin(), values.end());
         error.clear(); return true;
     }
+    bool get_played_frames(std::uint64_t& frames, std::string& error) override {
+        if (!running) { frames = 0; error = "stopped"; return false; }
+        frames = played_frames; error.clear(); return true;
+    }
     void stop() noexcept override { running = false; }
     bool is_running() const noexcept override { return running; }
     aurel::audio::AudioFormat format{};
     std::vector<float> samples;
     int starts{};
+    std::uint64_t played_frames{};
     bool running{};
 };
 }
