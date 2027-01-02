@@ -23,6 +23,7 @@ add_library(aurel_media
   src/aac_channel_element.cpp
   src/aac_section_data.cpp
   src/aac_scalefactor_huffman.cpp
+  src/aac_scalefactor_data.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
