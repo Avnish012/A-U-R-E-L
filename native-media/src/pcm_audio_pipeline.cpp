@@ -1,6 +1,7 @@
 #include "aurel/audio/pcm_audio_pipeline.hpp"
 #include "aurel/codec/pcm_s16le_decoder.hpp"
 #include "aurel/codec/pcm_integer_decoder.hpp"
+#include "aurel/codec/pcm_float_decoder.hpp"
 #include "aurel/codec/flac_stream_info.hpp"
 #include "aurel/codec/flac_frame_decoder.hpp"
 #include <cmath>
@@ -13,6 +14,7 @@ constexpr std::uint64_t kMaxPcmPacketBytes = 64ULL * 1024ULL * 1024ULL;
 struct PcmCodecFormat {
     std::uint32_t bits_per_sample{};
     bool big_endian{};
+    bool floating_point{};
 };
 std::optional<PcmCodecFormat> pcm_codec_format(const std::string& codec,
                                                 std::uint32_t declared_bits) {
@@ -23,7 +25,11 @@ std::optional<PcmCodecFormat> pcm_codec_format(const std::string& codec,
     if (codec == "sowt") return PcmCodecFormat{16U, false};
     if (codec == "twos") return PcmCodecFormat{16U, true};
     if (codec == "in24") return PcmCodecFormat{24U, true};
-    if (codec == "in32") return PcmCodecFormat{32U, true};
+    if (codec == "in32") return PcmCodecFormat{32U, true, false};
+    if (codec == "A_PCM/FLOAT/IEEE")
+        return PcmCodecFormat{declared_bits == 0U ? 32U : declared_bits, false, true};
+    if (codec == "fl32") return PcmCodecFormat{32U, true, true};
+    if (codec == "fl64") return PcmCodecFormat{64U, true, true};
     return std::nullopt;
 }
 bool supported_flac_codec(const std::string& codec) {
@@ -186,10 +192,13 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
         }
     }
 
-    auto decoded = aurel::codec::decode_pcm_integer(
-        bytes, track.channels, pcm_format->bits_per_sample, pcm_format->big_endian);
+    auto decoded = pcm_format->floating_point
+        ? aurel::codec::decode_pcm_float(
+            bytes, track.channels, pcm_format->bits_per_sample, pcm_format->big_endian)
+        : aurel::codec::decode_pcm_integer(
+            bytes, track.channels, pcm_format->bits_per_sample, pcm_format->big_endian);
     if (!decoded) {
-        error = "Integer PCM packet has an unsupported bit depth or is not aligned to complete audio frames.";
+        error = "PCM packet has an unsupported sample format, invalid floating-point value, or is not aligned to complete audio frames.";
         return std::nullopt;
     }
 
