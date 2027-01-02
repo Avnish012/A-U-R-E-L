@@ -46,7 +46,7 @@ void print_json(const aurel::container::MediaInfo& info) {
            <<",\"title\":"<<json_string(t.name)
            <<",\"durationMs\":"<<t.duration_ms
            <<",\"width\":"<<t.width<<",\"height\":"<<t.height
-           <<",\"channels\":"<<t.channels
+           <<",\"channels\":"<<t.channels<<",\"bitsPerSample\":"<<t.bits_per_sample
            <<",\"sampleRate\":"<<t.sample_rate
            <<",\"default\":"<<(t.is_default?"true":"false");
   if(t.mp4_samples)std::cout<<",\"sampleCount\":"<<t.mp4_samples->sample_count;
