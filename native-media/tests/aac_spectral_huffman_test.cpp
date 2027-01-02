@@ -37,8 +37,22 @@ int main() {
         book2_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
         book2_zero_reader.bit_position()!=3U) return 5;
 
+    const std::array<std::uint8_t,1> book3_zero_bits{0x00U};
+    AacBitReader book3_zero_reader(book3_zero_bits);
+    const auto book3_zero=decode_aac_spectral_huffman(book3_zero_reader,3U);
+    if (book3_zero.status!=AacSpectralHuffmanStatus::success ||
+        book3_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book3_zero_reader.bit_position()!=1U) return 6;
+
+    const std::array<std::uint8_t,1> book3_signed_bits{0x90U};
+    AacBitReader book3_signed_reader(book3_signed_bits);
+    const auto book3_signed=decode_aac_spectral_huffman(book3_signed_reader,3U);
+    if (book3_signed.status!=AacSpectralHuffmanStatus::success ||
+        book3_signed.tuple.values != std::array<std::int16_t,4>{0,0,0,1} ||
+        book3_signed_reader.bit_position()!=5U) return 7;
+
     AacBitReader unsupported_reader(zero_bits);
-    if (decode_aac_spectral_huffman(unsupported_reader,3U).status!=
+    if (decode_aac_spectral_huffman(unsupported_reader,4U).status!=
         AacSpectralHuffmanStatus::unsupported_codebook ||
         unsupported_reader.bit_position()!=0U) return 6;
     return 0;
