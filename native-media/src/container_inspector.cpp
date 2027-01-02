@@ -48,6 +48,29 @@ void finalize_mp4_track(TrackInfo& track){
   table.sample_prefix_offsets.push_back(previous+size);
  }
 }
+void parse_mp4_sample_entry_config(const FileReader& f, std::uint64_t entry_payload,
+                                      std::uint64_t entry_end, TrackInfo& track) {
+ // ISO-BMFF AudioSampleEntry has a 28-byte fixed section before child boxes.
+ // VideoSampleEntry has a 78-byte fixed section.
+ const std::uint64_t fixed_size = track.kind == TrackKind::audio ? 28U :
+                                  track.kind == TrackKind::video ? 78U : entry_end - entry_payload;
+ if (fixed_size > entry_end - entry_payload) return;
+ for (auto p = entry_payload + fixed_size; p <= entry_end && entry_end - p >= 8U;) {
+  Box child;
+  if (!box_at(f, p, entry_end, child)) return;
+  const auto payload_size = child.end - child.payload;
+  const bool codec_config = child.type == "dfLa" || child.type == "esds" ||
+      child.type == "dOps" || child.type == "alac" || child.type == "dac3" ||
+      child.type == "dec3" || child.type == "avcC" || child.type == "hvcC" ||
+      child.type == "av1C" || child.type == "vpcC";
+  if (codec_config && payload_size <= 1024U * 1024U &&
+      payload_size <= std::numeric_limits<std::size_t>::max()) {
+   if (read_bytes(f, child.payload, static_cast<std::size_t>(payload_size),
+                  track.codec_private_data)) return;
+  }
+  p = child.end;
+ }
+}
 void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t end,MediaInfo& out,TrackInfo* track,unsigned depth){
  if(depth>8)return;
  for(auto p=begin;p<=end&&end-p>=8;){
@@ -141,13 +164,17 @@ void parse_mp4_children(const FileReader& f,std::uint64_t begin,std::uint64_t en
    std::vector<std::uint8_t> h;if(read_bytes(f,b.payload+8,8,h)){
     const auto entry_size=u32(h.data());track->codec.assign(reinterpret_cast<const char*>(h.data()+4),4);
     if(entry_size>=8&&entry_size<=payload_size-8){
-     std::vector<std::uint8_t> e;if(read_bytes(f,b.payload+8,static_cast<std::size_t>(std::min<std::uint64_t>(entry_size,64)),e)&&e.size()>=36){
+     const auto entry_payload=b.payload+16U;
+     const auto entry_end=b.payload+8U+entry_size;
+     std::vector<std::uint8_t> e;
+     if(read_bytes(f,b.payload+8,static_cast<std::size_t>(std::min<std::uint64_t>(entry_size,128)),e)&&e.size()>=36){
       if(track->kind==TrackKind::video){track->width=(std::uint32_t(e[32])<<8U)|e[33];track->height=(std::uint32_t(e[34])<<8U)|e[35];}
-      if(track->kind==TrackKind::audio&&e.size()>=36){
+      if(track->kind==TrackKind::audio){
        track->channels=(std::uint32_t(e[24])<<8U)|e[25];
        const auto rate_fixed=u32(e.data()+32);track->sample_rate=static_cast<double>(rate_fixed)/65536.0;
       }
      }
+     parse_mp4_sample_entry_config(f,entry_payload,entry_end,*track);
     }
    }
   }
@@ -185,6 +212,7 @@ void parse_mkv_level(const FileReader& f,std::uint64_t begin,std::uint64_t end,M
       case 0xD7:track->number=num;break;
       case 0x83:track->kind=num==1?TrackKind::video:num==2?TrackKind::audio:num==17?TrackKind::subtitles:TrackKind::other;break;
       case 0x86:track->codec=text(v);break;
+      case 0x63A2:if(n<=1024U*1024U&&n<=std::numeric_limits<std::size_t>::max())track->codec_private_data=std::move(v);break;
       case 0x22B59C:case 0x22B59D:track->language=text(v);break;
       case 0x23E383:track->default_duration_ns=num;break;
       case 0xB0:track->width=static_cast<std::uint32_t>(num);break;
