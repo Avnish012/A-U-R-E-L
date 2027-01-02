@@ -25,6 +25,7 @@ add_library(aurel_media
   src/aac_scalefactor_huffman.cpp
   src/aac_scalefactor_data.cpp
   src/aac_spectral_huffman.cpp
+  src/aac_spectral_data.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
@@ -92,6 +93,9 @@ if(BUILD_TESTING)
  add_executable(aurel-aac-spectral-huffman-tests tests/aac_spectral_huffman_test.cpp)
  target_link_libraries(aurel-aac-spectral-huffman-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-spectral-huffman-tests COMMAND aurel-aac-spectral-huffman-tests)
+ add_executable(aurel-aac-spectral-data-tests tests/aac_spectral_data_test.cpp)
+ target_link_libraries(aurel-aac-spectral-data-tests PRIVATE aurel_media)
+ add_test(NAME aurel-aac-spectral-data-tests COMMAND aurel-aac-spectral-data-tests)
  add_executable(aurel-aac-scalefactor-huffman-tests tests/aac_scalefactor_huffman_test.cpp)
  target_link_libraries(aurel-aac-scalefactor-huffman-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-scalefactor-huffman-tests COMMAND aurel-aac-scalefactor-huffman-tests)
