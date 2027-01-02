@@ -1,3 +1,9 @@
+## Version 0.23.3 — correction du test FLAC Rice-0
+
+- Correction du générateur de fixture du test de sous-trame FLAC : un paramètre Rice `k=0` ne contient aucun bit de reste. Le test ajoutait à tort un bit supplémentaire, ce qui décalait les résidus et provoquait l'échec du prédicteur fixe.
+- Le code du décodeur n'a pas été modifié pour masquer l'erreur : seule la fixture de test a été corrigée.
+- La compilation et les 15 tests doivent être revalidés par CI après ce changement.
+
 ## Version 0.19.1 — tests et intégration du consommateur audio
 
 - Correction de l'intégration CMake : le nouveau fichier d'implémentation de session est désormais compilé dans la bibliothèque native (la compilation 0.19.0 ne couvrait pas encore ce fichier).
