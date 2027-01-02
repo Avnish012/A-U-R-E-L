@@ -1,3 +1,11 @@
+## Pont natif C++ ↔ serveur — inspection réelle des pistes
+
+- Le binaire `aurel-media-inspect` expose désormais un mode `--json` pour renvoyer les métadonnées MP4/Matroska (conteneur, durée, pistes, codecs, langues, dimensions, canaux et échantillons MP4).
+- Le serveur Node.js appelle ce binaire local via un processus borné (délai maximal et taille de sortie limitée) après avoir validé le chemin du média dans une bibliothèque autorisée.
+- `GET /api/media-info` renvoie les pistes réellement détectées par le moteur natif. Si le binaire n'est pas installé, l'API signale explicitement que le moteur manque au lieu d'inventer des pistes.
+- Le workflow de l'installateur Windows compile et teste le moteur C++, puis inclut le binaire dans le paquet installé sous `native-media/build/Release`.
+- Cette étape branche l'inspection des pistes, pas encore leur décodage ni leur sélection audio en lecture. Les codecs audio compressés, le démultiplexage piloté par la piste choisie, les sous-titres intégrés, le rendu vidéo et le transport synchronisé vers le navigateur restent à construire. Aucun FFmpeg/GStreamer ou moteur multimédia tiers n'est ajouté.
+
 ## Version 0.23.5 — correction du générateur de codes Rice FLAC
 
 - Correction du générateur de bits des fixtures : le quotient unaire doit être calculé avec le paramètre Rice `k`, puis les bits de reste doivent être écrits sur `k` bits.
