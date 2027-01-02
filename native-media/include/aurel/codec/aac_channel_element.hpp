@@ -1,5 +1,6 @@
 #pragma once
-#include <array>\n#include <cstdint>
+#include <array>
+#include <cstdint>
 #include <span>
 #include "aurel/codec/aac_ics_info.hpp"
 
