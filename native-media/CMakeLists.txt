@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AurelNativeMedia VERSION 0.28.0 LANGUAGES CXX)
+project(AurelNativeMedia VERSION 0.29.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -17,7 +17,7 @@ add_library(aurel_media
   src/pcm_integer_decoder.cpp
   src/pcm_float_decoder.cpp
   src/aac_audio_specific_config.cpp
-  src/aac_bit_reader.cpp
+  src/aac_bit_reader.cpp\n  src/aac_raw_data_block.cpp
   src/flac_stream_info.cpp
   src/flac_frame_header.cpp
   src/flac_residual_decoder.cpp
@@ -76,7 +76,7 @@ if(BUILD_TESTING)
  add_executable(aurel-aac-bit-reader-tests tests/aac_bit_reader_test.cpp)
  target_link_libraries(aurel-aac-bit-reader-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-bit-reader-tests COMMAND aurel-aac-bit-reader-tests)
- add_executable(aurel-aac-config-tests tests/aac_audio_specific_config_test.cpp)
+ add_executable(aurel-aac-raw-data-block-tests tests/aac_raw_data_block_test.cpp)\n target_link_libraries(aurel-aac-raw-data-block-tests PRIVATE aurel_media)\n add_test(NAME aurel-aac-raw-data-block-tests COMMAND aurel-aac-raw-data-block-tests)\n add_executable(aurel-aac-config-tests tests/aac_audio_specific_config_test.cpp)
  target_link_libraries(aurel-aac-config-tests PRIVATE aurel_media)
  add_test(NAME aurel-aac-config-tests COMMAND aurel-aac-config-tests)
  add_executable(aurel-pcm-s16le-tests tests/pcm_s16le_decoder_test.cpp)
