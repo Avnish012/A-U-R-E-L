@@ -1,3 +1,18 @@
+## Version 0.20.0 — extraction des données d'initialisation des codecs
+
+- `TrackInfo::codec_private_data` conserve maintenant les données binaires d'initialisation des codecs.
+- Matroska : lecture complète et bornée de l'élément `CodecPrivate` (EBML `0x63A2`).
+- MP4 : extraction des boîtes de configuration présentes dans l'entrée d'échantillon, dont `dfLa` (FLAC), `esds` (AAC), `dOps`, `avcC`, `hvcC` et autres configurations reconnues.
+- Taille de configuration limitée à 1 Mio ; les entrées mal formées ou trop grandes ne sont pas copiées.
+- Tests du contenu exact extrait depuis un fichier MKV synthétique et une entrée audio MP4 synthétique.
+- Cette étape prépare les décodeurs logiciels AUREL ; elle ne décode pas encore FLAC/AAC et ne rend pas les films lisibles.
+
+## Version 0.19.1 — intégration et test de la session audio PCM
+
+- Ajout effectif de `pcm_audio_playback_session.cpp` à la bibliothèque CMake (la source avait été créée en 0.19.0 mais n'était pas encore compilée).
+- Test d'intégration de la session : filtrage de la piste audio choisie, exclusion des paquets vidéo et des autres pistes, soumission PCM, arrêt et rejet d'un second démarrage.
+- Compilation et tests CI Windows et Linux réussis.
+
 ## Version 0.18.0 — position de lecture audio raccordée à l'horloge matérielle
 
 - `PcmAudioRenderer` interroge maintenant `AudioOutput::get_played_frames` et convertit les frames réellement jouées en timestamp média via `AudioSampleClock`.
