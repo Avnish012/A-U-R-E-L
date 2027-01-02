@@ -1,3 +1,11 @@
+## Version 0.37.0 — troisième codebook spectral AAC-LC
+
+- Ajout du codebook spectral AAC-LC numéro 3 : quadruplets non signés, avec lecture d'un bit de signe pour chaque coefficient non nul.
+- Décodage Huffman borné et transactionnel : une entrée tronquée ne consomme aucun bit.
+- Validation à la compilation de la structure préfixe des tables 1, 2 et 3 ; tests dédiés au symbole nul et à un quadruplet signé du codebook 3.
+- Compilation et tests natifs réussis sur Linux et Windows via GitHub Actions.
+- **Limite :** les codebooks 4–11, l'assemblage des coefficients spectraux, les outils TNS/PNS/intensité complets, l'IMDCT, le fenêtrage et le raccordement à la sortie audio restent à réaliser. Le décodage AAC complet n'est pas encore disponible.
+
 ## Version 0.36.0 — deuxième codebook spectral AAC-LC
 
 - Ajout de la table Huffman spectrale AAC-LC numéro 2 (quadruplets signés), en complément du codebook 1.
