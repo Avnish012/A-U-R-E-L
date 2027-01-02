@@ -74,7 +74,7 @@ int main(){
   std::vector<std::uint8_t> hdlr(12,0);hdlr[8]='s';hdlr[9]='o';hdlr[10]='u';hdlr[11]='n';
   std::vector<std::uint8_t> sample(28,0);sample[16]=0;sample[17]=2;const std::uint32_t rate=48000U<<16U;
   sample[24]=static_cast<std::uint8_t>(rate>>24U);sample[25]=static_cast<std::uint8_t>(rate>>16U);sample[26]=static_cast<std::uint8_t>(rate>>8U);sample[27]=static_cast<std::uint8_t>(rate);
-  const auto dfla=mp4box("dfLa",{0,0,0,0,0xF8,0x00,0x10,0x00});
+  const auto esds=mp4box("esds",{0,0,0,0,3,22,0,1,0,4,17,64,21,0,0,0,0,0,0,0,0,0,0,0,5,2,18,16});
   auto stsd=mp4box("stsd",join({{0,0,0,0,0,0,0,1},mp4box("mp4a",join({sample,esds}))}));
   const auto stsz=mp4box("stsz",{0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,4,0,0,0,3});
   const auto stsc=mp4box("stsc",{0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,1});
@@ -101,7 +101,7 @@ int main(){
    else {const auto& x=m->tracks[0];
     const auto first=x.mp4_samples?x.mp4_samples->locate(0):std::nullopt;
     const auto second=x.mp4_samples?x.mp4_samples->locate(1):std::nullopt;
-    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.sample_rate<47999.0||x.sample_rate>48001.0||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
+    if(x.kind!=aurel::container::TrackKind::audio||x.codec!="mp4a"||x.number!=7||x.channels!=2||x.duration_ms!=500||x.codec_private_data!=std::vector<std::uint8_t>{0x12,0x10}||x.codec_profile!="AAC-LC"||x.sample_rate<44099.0||x.sample_rate>44101.0||
        !x.mp4_samples||x.mp4_samples->sample_count!=2||!first||!second||
        first->offset!=mdat_payload_offset||first->size!=4||first->dts!=0||first->duration!=1000||!first->is_sync||
        second->offset!=mdat_payload_offset+4U||second->size!=3||second->dts!=1000||second->duration!=1000||second->is_sync)++failed;}
