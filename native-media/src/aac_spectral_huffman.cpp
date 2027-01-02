@@ -50,10 +50,13 @@ static_assert(valid_table(), "AAC spectral codebook 1 must be prefix-free");
 AacSpectralHuffmanResult decode_aac_spectral_huffman(
     AacBitReader& bits, std::uint8_t codebook) noexcept {
     if (codebook != 1U) return {AacSpectralHuffmanStatus::unsupported_codebook, {}};
+    // Decode against a copy so a truncated/invalid symbol never consumes
+    // part of the caller's bitstream. Commit the cursor only on success.
+    AacBitReader candidate = bits;
     std::uint32_t code=0U;
     for (std::uint8_t length=1U; length<=11U; ++length) {
         std::uint32_t bit{};
-        if (!bits.read_bits(1U, bit))
+        if (!candidate.read_bits(1U, bit))
             return {AacSpectralHuffmanStatus::truncated, {}};
         code=(code<<1U)|bit;
         for (const auto& entry:kCodebook1) {
@@ -66,6 +69,7 @@ AacSpectralHuffmanResult decode_aac_spectral_huffman(
                     static_cast<std::int16_t>(static_cast<int>(digit)-1);
                 index/=3U;
             }
+            bits = candidate;
             return {AacSpectralHuffmanStatus::success, tuple};
         }
     }
