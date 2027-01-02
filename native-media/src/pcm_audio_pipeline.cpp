@@ -1,5 +1,7 @@
 #include "aurel/audio/pcm_audio_pipeline.hpp"
 #include "aurel/codec/pcm_s16le_decoder.hpp"
+#include "aurel/codec/flac_stream_info.hpp"
+#include "aurel/codec/flac_frame_decoder.hpp"
 #include <cmath>
 #include <limits>
 
@@ -9,6 +11,9 @@ constexpr std::uint64_t kMaxPcmPacketBytes = 64ULL * 1024ULL * 1024ULL;
 
 bool supported_pcm_codec(const std::string& codec) {
     return codec == "A_PCM/INT/LIT" || codec == "sowt";
+}
+bool supported_flac_codec(const std::string& codec) {
+    return codec == "A_FLAC" || codec == "fLaC";
 }
 
 bool append_range(const aurel::io::FileReader& file,
@@ -30,6 +35,94 @@ bool append_range(const aurel::io::FileReader& file,
 }
 }
 
+std::optional<DecodedAudioChunk> decode_flac_audio_packet(
+    const aurel::io::FileReader& file,
+    const aurel::container::TrackInfo& track,
+    const aurel::container::MediaPacket& packet,
+    std::string& error) {
+    const auto stream = aurel::codec::parse_flac_stream_info(track.codec_private_data);
+    if (!stream) {
+        error = "FLAC track is missing valid STREAMINFO codec initialization data.";
+        return std::nullopt;
+    }
+    if (track.channels != 0U && track.channels != stream->channels) {
+        error = "FLAC channel count does not match the container track.";
+        return std::nullopt;
+    }
+    if (track.sample_rate > 0.0 &&
+        std::floor(track.sample_rate) != track.sample_rate) {
+        error = "FLAC track sample rate is not an integer.";
+        return std::nullopt;
+    }
+    if (track.sample_rate > 0.0 &&
+        static_cast<std::uint32_t>(track.sample_rate) != stream->sample_rate) {
+        error = "FLAC sample rate does not match STREAMINFO.";
+        return std::nullopt;
+    }
+
+    std::vector<std::uint8_t> bytes;
+    if (!packet.frames.empty()) {
+        for (const auto& frame : packet.frames) {
+            if (!append_range(file, frame, bytes)) {
+                error = "Unable to read Matroska FLAC frame or packet exceeds the 64 MiB safety limit.";
+                return std::nullopt;
+            }
+        }
+    } else {
+        if (packet.size == 0U || packet.size > kMaxPcmPacketBytes ||
+            packet.size > std::numeric_limits<std::size_t>::max()) {
+            error = "MP4 FLAC sample has an invalid size.";
+            return std::nullopt;
+        }
+        bytes.resize(static_cast<std::size_t>(packet.size));
+        if (!file.read_at(packet.file_offset, bytes)) {
+            error = "Unable to read MP4 FLAC sample from the media file.";
+            return std::nullopt;
+        }
+    }
+    if (bytes.empty()) {
+        error = "FLAC packet is empty.";
+        return std::nullopt;
+    }
+
+    DecodedAudioChunk chunk;
+    chunk.format = {stream->sample_rate, stream->channels};
+    chunk.track_id = packet.track_id;
+    chunk.timestamp_ns = packet.timestamp_ns;
+    chunk.duration_ns = packet.duration_ns;
+    chunk.has_duration = packet.has_duration;
+
+    std::size_t offset = 0;
+    constexpr std::size_t kMaxDecodedSamples = 32U * 1024U * 1024U;
+    while (offset < bytes.size()) {
+        const auto decoded = aurel::codec::decode_flac_frame(
+            std::span<const std::uint8_t>(bytes).subspan(offset),
+            stream->sample_rate, stream->channels, stream->bits_per_sample);
+        if (!decoded || decoded->bytes_consumed == 0U ||
+            decoded->bytes_consumed > bytes.size() - offset) {
+            error = "FLAC frame is invalid, incomplete, or failed CRC validation.";
+            return std::nullopt;
+        }
+        if (decoded->interleaved_samples.size() >
+            kMaxDecodedSamples - chunk.samples.size()) {
+            error = "Decoded FLAC packet exceeds the 32-million-sample safety limit.";
+            return std::nullopt;
+        }
+        const double scale = std::ldexp(1.0, static_cast<int>(stream->bits_per_sample) - 1);
+        for (const auto sample : decoded->interleaved_samples) {
+            chunk.samples.push_back(static_cast<float>(static_cast<double>(sample) / scale));
+        }
+        offset += decoded->bytes_consumed;
+    }
+    if (chunk.samples.empty() ||
+        chunk.samples.size() % stream->channels != 0U) {
+        error = "FLAC packet did not produce complete PCM audio frames.";
+        return std::nullopt;
+    }
+    error.clear();
+    return chunk;
+}
+
 std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
     const aurel::io::FileReader& file,
     const aurel::container::TrackInfo& track,
@@ -40,6 +133,9 @@ std::optional<DecodedAudioChunk> decode_pcm_audio_packet(
         track.number != packet.track_id) {
         error = "Packet and audio track do not match.";
         return std::nullopt;
+    }
+    if (supported_flac_codec(track.codec) && packet.codec == track.codec) {
+        return decode_flac_audio_packet(file, track, packet, error);
     }
     if (!supported_pcm_codec(track.codec) || packet.codec != track.codec) {
         error = "Unsupported audio codec: this pipeline currently decodes PCM S16LE only.";
