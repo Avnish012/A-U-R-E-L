@@ -1,5 +1,6 @@
 #include "aurel/audio/pcm_audio_pipeline.hpp"
 #include "aurel/codec/flac_stream_info.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -140,7 +141,7 @@ int main() {
             track.codec_private_data[10U + i] =
                 static_cast<std::uint8_t>(packed >> (56U - i * 8U));
         std::vector<std::uint8_t> flac_frame{
-            0xFFU, 0xF8U, 0x60U, 0x00U, 0x00U, 0x01U, 0x00U,
+            0xFFU, 0xF8U, 0x60U, 0x00U, 0x00U, 0x0FU, 0x00U,
             0x00U, 0x05U
         };
         std::uint8_t header_crc = 0U;
@@ -172,9 +173,9 @@ int main() {
         packet.frames.push_back({8U, static_cast<std::uint64_t>(flac_frame.size())});
         auto flac_chunk = aurel::audio::decode_pcm_audio_packet(file, track, packet, error);
         if (!flac_chunk || flac_chunk->format.sample_rate != 44100U ||
-            flac_chunk->format.channels != 1U || flac_chunk->samples.size() != 2U ||
-            std::abs(flac_chunk->samples[0] - (5.0F / 128.0F)) > 0.00001F ||
-            std::abs(flac_chunk->samples[1] - (5.0F / 128.0F)) > 0.00001F) {
+            flac_chunk->format.channels != 1U || flac_chunk->samples.size() != 16U ||
+            !std::all_of(flac_chunk->samples.begin(), flac_chunk->samples.end(),
+                [](float value) { return std::abs(value - (5.0F / 128.0F)) <= 0.00001F; })) {
             std::cerr << "Matroska FLAC packet decode failed: " << error << "\\n";
             result = 1;
         }
