@@ -113,5 +113,35 @@ int main() {
         book8_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
         book8_zero_reader.bit_position()!=5U) return fail(16);
 
+
+    const std::array<std::uint8_t,1> book9_zero_bits{0x00U};
+    AacBitReader book9_zero_reader(book9_zero_bits);
+    const auto book9_zero=decode_aac_spectral_huffman(book9_zero_reader,9U);
+    if (book9_zero.status!=AacSpectralHuffmanStatus::success ||
+        book9_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book9_zero_reader.bit_position()!=1U) return fail(17);
+
+    const std::array<std::uint8_t,1> book10_zero_bits{0x88U};
+    AacBitReader book10_zero_reader(book10_zero_bits);
+    const auto book10_zero=decode_aac_spectral_huffman(book10_zero_reader,10U);
+    if (book10_zero.status!=AacSpectralHuffmanStatus::success ||
+        book10_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book10_zero_reader.bit_position()!=6U) return fail(18);
+
+    const std::array<std::uint8_t,1> book11_zero_bits{0x00U};
+    AacBitReader book11_zero_reader(book11_zero_bits);
+    const auto book11_zero=decode_aac_spectral_huffman(book11_zero_reader,11U);
+    if (book11_zero.status!=AacSpectralHuffmanStatus::success ||
+        book11_zero.tuple.values != std::array<std::int16_t,4>{0,0,0,0} ||
+        book11_zero_reader.bit_position()!=4U) return fail(19);
+
+    // Codebook 11 index 272 decodes to (16,0); sign=positive and escape N=0 => magnitude 16.
+    const std::array<std::uint8_t,2> book11_escape_bits{0xE1U,0x00U};
+    AacBitReader book11_escape_reader(book11_escape_bits);
+    const auto book11_escape=decode_aac_spectral_huffman(book11_escape_reader,11U);
+    if (book11_escape.status!=AacSpectralHuffmanStatus::success ||
+        book11_escape.tuple.values != std::array<std::int16_t,4>{16,0,0,0} ||
+        book11_escape_reader.bit_position()!=15U) return fail(20);
+
     return 0;
 }
