@@ -26,7 +26,7 @@ parse_aac_lc_section_data(AacBitReader& bits, const AacIcsInfo& ics) noexcept {
                 result.status = AacSectionDataStatus::truncated;
                 return result;
             }
-            if (codebook > 11U) {
+            if (codebook == 12U || codebook > 15U) {
                 result.status = AacSectionDataStatus::invalid_codebook;
                 return result;
             }
